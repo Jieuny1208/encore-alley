@@ -19,6 +19,8 @@ const km = (a: Me, b: Me) => {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 };
 const far = (d: number) => (d < 1 ? `${Math.round(d * 100) * 10}m` : `${d.toFixed(1)}km`);
+// 걸어서 걸리는 시간 어림: 직선거리에 1.3을 곱해 길을 돌아가는 만큼 더하고, 1분에 67m(시속 4km)로 나눈다. 5km를 넘으면 적지 않는다
+const walk = (d: number) => (d <= 5 ? `, 걸어서 약 ${Math.max(1, Math.round((d * 1000 * 1.3) / 67))}분` : "");
 
 type Crowd = { area: string; level: string | null; min: number | null; max: number | null; time: string | null };
 
@@ -90,9 +92,9 @@ export default function MapPage() {
               {loc === "fail" && <span className="text-bad">위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.</span>}
               {loc === "none" && <span className="text-bad">이 브라우저는 위치 찾기를 지원하지 않아요.</span>}
               {(loc === "idle" || loc === "busy") && me && nearest && (
-                <>가장 가까운 골목은 <b className="text-ink">{nearest.name}</b>({far(km(me, nearest))})입니다.{!inSeoul(me) && " 서울 밖이라 지도는 그대로 두었어요."}</>
+                <>가장 가까운 골목은 <b className="text-ink">{nearest.name}</b>({far(km(me, nearest))}{walk(km(me, nearest))})입니다.{!inSeoul(me) && " 서울 밖이라 지도는 그대로 두었어요."}</>
               )}
-              {(loc === "idle" || loc === "busy") && !me && "가까운 골목부터 보여 드려요. 위치는 이 기기 안에서만 쓰고 서버로 보내지 않습니다."}
+              {(loc === "idle" || loc === "busy") && !me && "가까운 골목부터, 걸어서 몇 분인지와 함께 보여 드려요. 위치는 이 기기 안에서만 쓰고 서버로 보내지 않습니다."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-3 text-xs text-dim">
@@ -119,7 +121,7 @@ export default function MapPage() {
               <li key={a.id} id={"alley-" + a.id} onMouseEnter={() => setSel(a.id)}>
                 <Card glow={on} className={sel === a.id && !on ? "border-dim" : ""}>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-bold">{a.name} <span className="ml-1 text-xs font-normal text-dim">{a.district}{dist(a) != null && ` · 내 위치에서 ${far(dist(a)!)}`}</span></h2>
+                    <h2 className="text-base font-bold">{a.name} <span className="ml-1 text-xs font-normal text-dim">{a.district}{dist(a) != null && ` · 내 위치에서 ${far(dist(a)!)}${walk(dist(a)!)}`}</span></h2>
                     <div className="flex shrink-0 gap-1.5">
                       <Tag tone={a.stage === "live" ? "ok" : "dim"}>{STAGE[a.stage]}</Tag>
                       <Tag tone={on ? "glow" : "dim"}>{a.phase === "confirmed" ? "오늘 밤 확정" : a.phase === "failed" ? "무산" : a.lit > 0 ? "조건 충족" : `확정까지 ${a.need > 0 ? a.need : "–"}팀`}</Tag>

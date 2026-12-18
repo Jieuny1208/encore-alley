@@ -142,11 +142,13 @@ export function useRole(set?: Role) {
     if (set && isEmbed()) return setRole(set);
     if (set) window.localStorage.setItem("encore.role", set);
     const v = window.localStorage.getItem("encore.role");
+    document.documentElement.dataset.role = v ?? "";
     setRole(v === "audience" || v === "owner" ? v : null);
   }, [set]);
   const choose = (r: Role | null) => {
     if (r) window.localStorage.setItem("encore.role", r);
     else window.localStorage.removeItem("encore.role");
+    document.documentElement.dataset.role = r ?? "";
     setRole(r);
   };
   return [role, choose] as const;

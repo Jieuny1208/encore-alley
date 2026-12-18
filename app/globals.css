@@ -334,3 +334,9 @@ html[data-theme="dark"] .hero-fade { height: 28px; }
 @media (prefers-reduced-motion: reduce) {
   .page-band .hero-title.lamp-on, .page-band .band-bulbs span, .lamp-title { animation: none; }
 }
+
+/* 사장님으로 들어온 사람에게는 관객용 첫 화면을 그리기 전에 가려 둔다 (화면이 바뀌며 깜빡이지 않게) */
+html[data-role="owner"] .home-aud { visibility: hidden; }
+
+/* 예약·공유 같은 창이 떠 있을 때는 챗봇 단추가 내용을 가리지 않게 숨긴다 */
+body:has([aria-modal="true"]) .chat-fab { display: none; }

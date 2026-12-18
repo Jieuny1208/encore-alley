@@ -156,7 +156,7 @@ export default function DemoPage() {
 
   const steps = [
     { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${igniter?.name ?? "가게"}를 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
-    { t: "입장 확인 · 식대 청구", d: "오른쪽 점주 화면의 예약 목록에서 입장 확인 → 식대 청구", done: s.billed > 0, tab: "owner" as Tab },
+    { t: "입장 확인 · 식대 청구", d: "오른쪽 사장님 화면의 예약 목록에서 입장 확인 → 식대 청구", done: s.billed > 0, tab: "owner" as Tab },
     { t: "식대 결제", d: "왼쪽 관객 화면에서 결제하기 (미리 낸 돈은 없습니다)", done: s.paidCount > 0, tab: "audience" as Tab },
     { t: "남는 숫자 확인", d: "아래 자치구 지표와 운영사 수입이 바뀐 것을 확인", done: s.paidCount > 0, tab: "ops" as Tab },
   ];
@@ -201,7 +201,7 @@ export default function DemoPage() {
       </div>
 
       <div role="tablist" aria-label="보는 화면" className={`mb-4 grid-cols-3 gap-1 rounded-xl bg-panel2 p-1 xl:hidden ${easy ? "hidden" : "grid"}`}>
-        {([["audience", "관객"], ["ops", "운영"], ["owner", "점주"]] as [Tab, string][]).map(([k, t]) => (
+        {([["audience", "관객"], ["ops", "운영"], ["owner", "사장님"]] as [Tab, string][]).map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-10 rounded-lg text-sm font-bold ${tab === k ? "bg-panel text-ink shadow-sm" : "text-dim"}`}>{t}</button>
         ))}
       </div>
@@ -426,7 +426,7 @@ export default function DemoPage() {
           </Card>
         </div>
 
-        <Phone title={easy ? "사장님 화면" : "점주 화면"} src={ownerSrc} k={frames} show={easy ? who === "owner" : tab === "owner"} solo={easy} focus={easy ? (focus === "owner" ? true : focus === "audience" ? false : null) : focus ? focus === "owner" : null} />
+        <Phone title={"사장님 화면"} src={ownerSrc} k={frames} show={easy ? who === "owner" : tab === "owner"} solo={easy} focus={easy ? (focus === "owner" ? true : focus === "audience" ? false : null) : focus ? focus === "owner" : null} />
       </div>
     </main>
   );

@@ -2,7 +2,7 @@ import { breakEvenTeams, CARD, type Reservation, type Shop, type State } from ".
 import { REAL_SHOPS } from "./realShops";
 
 // 일정은 시연용 가상 일정이다. 가게는 실제 가게(공개 영업시간 조사에서 읽은 곳)지만 모두 제휴 전이고,
-// 약정·예약·메뉴는 시연용 가정이다.
+// 약정·예약·앙코르 세트는 시연용 가정이다. 가게의 실제 메뉴는 realMenus.ts(지도 서비스 공개 정보)에서 가져온다.
 const ev = (venue: string, title: string, endsAt: string, alley: string, openHours: string) => ({
   venue, title, endsAt, alley, openHours, deadline: "공연 전날 18:00", note: "시연용 가상 일정 · 실제 가게(제휴 전)",
 });

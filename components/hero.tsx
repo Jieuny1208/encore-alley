@@ -112,11 +112,11 @@ export function NightHero() {
             <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
             서울 야간경제 · 공연이 끝난 뒤의 골목
           </p>
-          {/* 멘토 피드백: 서비스 설명이 아니라 손님이 겪는 일에서 시작한다. 가게의 한마디(취소선)와 손님의 대답 */}
+          {/* 큰 제목: 지금의 골목(취소선)과 이 서비스가 하는 일 한 줄 */}
           <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.15] tracking-tight sm:text-6xl lg:text-[3.3rem]">
-            <span className="hero-off">죄송한데 10시 마감이세요🙏</span>
+            <span className="hero-off">밤 10시, 불 꺼진 골목.</span>
             <br />
-            <span className="hero-title">아닌데 앙코르 예약했는데요?</span>
+            <span className="hero-title">예약 하나로 골목을 깨웁니다.</span>
           </h1>
         </div>
 
@@ -160,7 +160,7 @@ export function NightHero() {
                   {near?.[pick]?.all ? ` · 오늘 주변 행사 ${near[pick].all}건` : ""}
                 </p>
                 <div className="mt-auto pt-4">
-                  <p className="mb-2 text-sm font-bold text-[#ffd58a]">딱 1팀만 더 모이면 열려요 <span className="font-medium text-white/45">(예시)</span></p>
+                  <p className="mb-2 text-sm font-bold text-[#ffd58a]">1팀만 더 모이면 열립니다 <span className="font-medium text-white/45">(예시)</span></p>
                   <button type="button" onClick={() => setStep("lit")} className="hero-cta flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffb019] px-4 text-base font-extrabold text-[#1a1200]">
                     <span aria-hidden="true">🔥</span> 내 예약 1건으로 불 켜기
                   </button>

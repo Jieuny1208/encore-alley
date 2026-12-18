@@ -58,11 +58,11 @@ export default function GuPage() {
                   <thead className="text-xs text-dim">
                     <tr className="border-b border-line">
                       <th className="py-2 pr-3 font-medium">골목</th>
-                      <th className="py-2 pr-3 font-medium">상태</th>
-                      <th className="py-2 pr-3 text-right font-medium">약정</th>
-                      <th className="py-2 pr-3 text-right font-medium">확정 점포</th>
-                      <th className="py-2 pr-3 text-right font-medium">영업률</th>
-                      <th className="py-2 text-right font-medium">예약</th>
+                      <th className="py-2 pr-3 text-center font-medium">상태</th>
+                      <th className="py-2 pr-3 text-center font-medium">약정</th>
+                      <th className="py-2 pr-3 text-center font-medium">확정 점포</th>
+                      <th className="py-2 pr-3 text-center font-medium">영업률</th>
+                      <th className="py-2 text-center font-medium">예약</th>
                     </tr>
                   </thead>
                   <tbody className="tabular-nums">
@@ -72,15 +72,15 @@ export default function GuPage() {
                           <Link href={`/gu?alley=${r.id}`} onClick={() => setPicked(r.id)} className="font-bold underline decoration-line underline-offset-2 hover:decoration-dim">{r.name}</Link>
                           <span className="ml-1.5 text-xs text-dim">{r.district}</span>
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-2 pr-3 text-center">
                           <Tag tone={r.phase === "confirmed" ? "glow" : r.phase === "failed" ? "bad" : "dim"}>
                             {r.phase === "confirmed" ? "확정" : r.phase === "failed" ? "무산" : r.need > 0 ? `확정까지 ${r.need}팀` : "조건 충족"}
                           </Tag>
                         </td>
-                        <td className="py-2 pr-3 text-right">{r.pledged}/{r.shopCount}곳</td>
-                        <td className="py-2 pr-3 text-right">{r.lit}곳</td>
-                        <td className="py-2 pr-3 text-right">{r.shopCount ? pct(r.lit / r.shopCount) : "–"}</td>
-                        <td className="py-2 text-right">{r.reservations}건 · {r.people}명</td>
+                        <td className="py-2 pr-3 text-center">{r.pledged}/{r.shopCount}곳</td>
+                        <td className="py-2 pr-3 text-center">{r.lit}곳</td>
+                        <td className="py-2 pr-3 text-center">{r.shopCount ? pct(r.lit / r.shopCount) : "–"}</td>
+                        <td className="py-2 text-center">{r.reservations}건 · {r.people}명</td>
                       </tr>
                     ))}
                   </tbody>
@@ -135,7 +135,7 @@ export default function GuPage() {
           </ul>
         </Card>
         <p className="text-center text-xs leading-5 text-dim">
-          목표치는 시범 운영 계획의 성과 지표입니다. 점주별 조건은 자치구에도 공개하지 않고 집계만 보여 줍니다. 모든 골목의 일정과 점포는 시연용 가상 자료입니다.
+          목표치는 시범 운영 계획의 성과 지표입니다. 점주별 조건은 자치구에도 공개하지 않고 집계만 보여 줍니다. 모든 골목의 일정과 약정·예약은 시연용 가정이고, 가게는 실제 가게(제휴 전)입니다.
         </p>
       </div>
     </Shell>

@@ -14,7 +14,7 @@ export default function OwnerPage() {
   // 체험 화면은 ?shop= 으로 가게를 정해 연다. 직접 다른 가게를 고르면 그때부터는 고른 가게를 따른다
   const [linked, setLinked] = useState<string | null>(null);
   useEffect(() => setLinked(new URLSearchParams(window.location.search).get("shop")), []);
-  if (!ready) return <Shell title="점주 화면"><Loading /></Shell>;
+  if (!ready) return <Shell title="사장님 화면"><Loading /></Shell>;
   const id = linked ?? shopId;
   return id ? <Board shopId={id} leave={() => { setLinked(null); setShopId(null); }} /> : <PickShop pick={(v) => { setLinked(null); setShopId(v); }} />;
 }
@@ -22,7 +22,7 @@ export default function OwnerPage() {
 function PickShop({ pick }: { pick: (id: string) => void }) {
   const { data, error } = useLive<AudienceView>("role=audience&cid=");
   return (
-    <Shell title="점주 화면" sub={data ? `${data.event.alley} · 내 가게를 골라 주세요` : "내 가게를 골라 주세요"}>
+    <Shell title="사장님 화면" sub={data ? `${data.event.alley} · 내 가게를 골라 주세요` : "내 가게를 골라 주세요"}>
       {!data ? (
         <Loading error={error} />
       ) : (
@@ -96,8 +96,8 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
     else if (!data.reservations.some((r) => r.id === id)) setMsg("이 가게의 예약이 아니에요.");
   }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error && !data) return <Shell title="점주 화면"><Loading error={error} /><Btn kind="ghost" onClick={leave}>가게 다시 고르기</Btn></Shell>;
-  if (!data) return <Shell title="점주 화면"><Loading /></Shell>;
+  if (error && !data) return <Shell title="사장님 화면"><Loading error={error} /><Btn kind="ghost" onClick={leave}>가게 다시 고르기</Btn></Shell>;
+  if (!data) return <Shell title="사장님 화면"><Loading /></Shell>;
 
   const { shop, card } = data;
   const open = data.phase === "open";
@@ -114,7 +114,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
             : { t: "조건을 기다리는 중", d: `예약 ${data.count}/${shop.pledge.x}팀 · 함께 여는 가게 ${data.litCount}/${shop.pledge.n}곳`, glow: false };
 
   return (
-    <Shell title={shop.name} sub={`점주 화면 · ${data.event.venue} ${data.event.title}`}>
+    <Shell title={shop.name} sub={`사장님 화면 · ${data.event.venue} ${data.event.title}`}>
       <div className="flex flex-col gap-4">
         <Card glow={status.glow} className="order-1">
           <h2 className={`text-xl font-extrabold ${status.glow ? "text-glow2" : ""}`}>{status.t}</h2>
@@ -156,7 +156,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
 
         <Card className="order-3">
           <h2 className="text-sm font-bold">손익 카드 · 연장영업 2시간<Help k="실수령" /></h2>
-          <p className="mt-1 text-xs text-dim">내 앙코르 메뉴 {won(card.ticket)} 기준 실수령 · 1팀이 메뉴 하나를 주문한다고 봤어요</p>
+          <p className="mt-1 text-xs text-dim">내 앙코르 메뉴 {won(card.ticket)} 기준 실수령 · 1팀이 메뉴 하나만 주문한다고 본 가장 적은 금액이에요. 추가 주문은 넣지 않았어요</p>
           <table className="mt-3 w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-dim"><th className="pb-1 font-normal">예약</th><th className="pb-1 text-right font-normal">매출</th><th className="pb-1 text-right font-normal">실수령</th></tr>

@@ -20,15 +20,15 @@ export function HaechiCredit({ className = "" }: { className?: string }) {
 }
 
 /**
- * 해치 안내: 해치 옆에 말풍선 카드를 나란히 둔다.
+ * 해치 안내: 해치 옆에 말풍선 카드를 나란히 둔다. 해치는 상자 없이 말풍선 꼬리 옆에 세운다.
  * 그림 위에 글자나 도형을 겹치지 않고, 그림 둘레에 여백을 둔다(변경금지 조건).
  * 해치를 끄면(SHOW_HAECHI=false) 말풍선 카드만 남는다.
  */
 export function HaechiGuide({ pose = "idea", height = 132, title, children, className = "" }: { pose?: keyof typeof POSE; height?: number; title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`flex items-stretch gap-4 sm:gap-6 ${className}`}>
+    <div className={`flex items-end gap-3 sm:gap-5 ${className}`}>
       {SHOW_HAECHI && (
-        <div className="haechi-stage hidden shrink-0 sm:flex">
+        <div className="hidden shrink-0 pb-2 sm:block">
           <Haechi pose={pose} height={height} />
         </div>
       )}

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
-import { TEXT_SIZE_BOOT, THEME_BOOT } from "@/lib/boot";
+import { TEXT_SIZE_BOOT, THEME_BOOT, ROLE_BOOT } from "@/lib/boot";
 
 export const metadata: Metadata = {
   title: "앙코르 골목",
@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT + ";" + THEME_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT + ";" + THEME_BOOT + ";" + ROLE_BOOT }} />
       </head>
       <body className="min-h-full">{children}</body>
     </html>

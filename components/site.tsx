@@ -24,9 +24,9 @@ const navFor = (role: "audience" | "owner" | null) => (role === "audience" ? [MI
 const tabsFor = (role: "audience" | "owner" | null) => (role === "owner" ? navFor(role) : [MINE.audience, MY, REST[0], REST[2]]);
 // 머리글에만 나오는 안내 메뉴
 const INFO = [
-  { href: "/#about", t: "서비스 소개" },
-  { href: "/#business", t: "사업 모델" },
-  { href: "/#policy", t: "정책 연계" },
+  { href: "/about", t: "서비스 소개" },
+  { href: "/business", t: "사업 모델" },
+  { href: "/policy", t: "정책 연계" },
   { href: "/inquiry", t: "문의" },
 ];
 
@@ -166,9 +166,9 @@ export function SiteFooter() {
             {NAV.map((n) => (
               <li key={n.href}><Link href={n.href} className="text-white/85 hover:text-[#ffd98a]">{n.t}</Link></li>
             ))}
-            <li><Link href="/#about" className="text-white/85 hover:text-[#ffd98a]">서비스 소개</Link></li>
-            <li><Link href="/#business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
-            <li><Link href="/#policy" className="text-white/85 hover:text-[#ffd98a]">정책 연계</Link></li>
+            <li><Link href="/about" className="text-white/85 hover:text-[#ffd98a]">서비스 소개</Link></li>
+            <li><Link href="/business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
+            <li><Link href="/policy" className="text-white/85 hover:text-[#ffd98a]">정책 연계</Link></li>
             <li><Link href="/join" className="text-white/85 hover:text-[#ffd98a]">골목 참여 신청</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
             <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>

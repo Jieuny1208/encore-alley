@@ -116,11 +116,23 @@ export default function AudiencePage() {
   // 공유 글: 받는 사람이 "왜 지금 같이 가야 하는지"를 알 수 있게 내 예약·남은 팀 수·결제 조건을 담는다
   const mineNow = data.mine[0];
   const until = ev.openHours.split("~").pop()!.trim(); // "22:00 ~ 24:00" → "24:00"
-  const where = mineNow ? `${ev.alley} ${mineNow.shopName}에 자리 잡아 놨어. ${mineNow.menu} 먹으면서 공연 얘기하자.` : `${ev.alley}에 공연 끝나고 갈 가게를 미리 잡을 수 있더라.`;
-  const shareText =
+  const hh = parseInt(until, 10);
+  const late = hh === 24 || hh === 0 ? "밤 12시" : hh > 12 ? `밤 ${hh - 12}시` : `${hh}시`; // 친구에게 말하듯 "밤 12시"
+  // 친구에게 보내는 말투로 쓴다. 안내문처럼 읽히지 않게 짧게, 한 줄에 한 가지만
+  const shareText = (
     data.phase === "confirmed"
-      ? [`${ev.endsAt} 공연 끝나고 바로 집 가기 아쉽지 않아?`, where, "", `원래 일찍 닫던 골목인데 오늘 밤은 가게 ${data.gauge.litCount}곳이 밤 ${until}까지 열기로 확정됐어.`, "자리 남아 있을 때 같이 가자."].join("\n")
-      : [`${ev.endsAt} 공연 끝나고 바로 집 가기 아쉽지 않아?`, where, "", data.gauge.need > 0 ? `지금 딱 ${data.gauge.need}팀만 더 모이면 닫혀 있던 골목 가게들이 밤 ${until}까지 문을 열어. 네가 예약하면 그 한 팀이 돼.` : `예약이 다 모여서 마감(${ev.deadline}) 때 가게 ${data.gauge.litCount}곳이 밤 ${until}까지 열 예정이야.`, "예약금 없이 0원으로 예약하고, 밥값은 먹고 나서 내면 돼. 1분이면 돼."].join("\n");
+      ? [
+          mineNow ? `나 오늘 공연 끝나고 ${mineNow.shopName} 예약해 놨어!` : "오늘 공연 끝나고 그냥 집에 가긴 아쉽잖아.",
+          `${ev.alley} 원래 일찍 닫는 골목인데, 오늘은 가게 ${data.gauge.litCount}곳이 ${late}까지 열기로 확정됐대.`,
+          mineNow ? "자리 아직 남았으니까 너도 와. 같이 먹자!" : "자리 남아 있을 때 하나 잡자. 같이 갈래?",
+        ]
+      : [
+          mineNow ? `나 오늘 공연 끝나고 ${mineNow.shopName} 예약해 놨어!` : "오늘 공연 끝나고 뭐 해? 그냥 집에 가긴 아쉽잖아.",
+          `${ev.alley} 원래 일찍 닫는 골목인데, 예약이 모이면 오늘만 ${late}까지 연대.`,
+          data.gauge.need > 0 ? `지금 ${data.gauge.need}팀만 더 오면 확정이라, ${mineNow ? "너도 오면" : "우리가 하면"} 딱 채워져 ㅋㅋ` : "예약은 벌써 다 모여서 거의 확정이래.",
+          `예약은 공짜고 밥값은 먹고 나서 내면 돼. ${mineNow ? "올 거지?" : "같이 가자!"}`,
+        ]
+  ).join("\n");
 
   return (
     <Shell title={ev.alley} sub={`${ev.venue} · ${ev.title} ${ev.endsAt} 종료 · ${ev.note}`}>
@@ -276,19 +288,33 @@ export default function AudiencePage() {
             }}
           >
             <section aria-label="메뉴판" className="rounded-xl border border-line bg-panel2/60 p-3">
-              <h3 className="flex items-center justify-between text-sm font-bold">메뉴판<span className="text-xs font-medium text-dim">예시 메뉴 · 이 가게의 실제 메뉴·가격이 아니에요</span></h3>
-              <ul className="mt-2 flex flex-col divide-y divide-line/70">
-                {pick.menus.map((m) => (
-                  <li key={m.name} className="flex items-baseline justify-between gap-3 py-2">
-                    <span className={m.main ? "text-base font-extrabold" : "text-sm"}>
-                      {m.main && <span className="mr-1.5 rounded-full bg-glow/20 px-2 py-0.5 text-xs font-bold text-glow2">앙코르 메뉴</span>}
-                      {m.name}
-                    </span>
-                    <span className={`shrink-0 tabular-nums ${m.main ? "text-base font-extrabold text-glow2" : "text-sm text-dim"}`}>{won(m.price)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-1 text-xs leading-5 text-dim">메뉴는 가게에 도착해서 고르면 됩니다. 예약할 때는 인원만 정해요.</p>
+              <h3 className="text-sm font-bold">메뉴판</h3>
+              {pick.menus.filter((m) => m.main).map((m) => (
+                <div key={m.name} className="mt-2 rounded-lg bg-glow/10 px-3 py-2.5">
+                  <p className="flex items-baseline justify-between gap-3">
+                    <span className="text-base font-extrabold"><span className="mr-1.5 rounded-full bg-glow/25 px-2 py-0.5 text-xs font-bold text-glow2">앙코르 세트</span>{m.name}</span>
+                    <span className="shrink-0 text-base font-extrabold tabular-nums text-glow2">{won(m.price)}</span>
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-dim">예약 손님용 세트입니다. 구성과 가격은 사장님이 정하며, 지금 값은 시연용 가정입니다.</p>
+                </div>
+              ))}
+              <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 text-xs font-bold text-dim">
+                <span>이 가게의 메뉴</span>
+                {pick.menus.some((m) => !m.main) && <span className="font-medium">지도 서비스 공개 정보 · {data.menusAt} 확인</span>}
+              </p>
+              {pick.menus.some((m) => !m.main) ? (
+                <ul className="mt-1 flex flex-col divide-y divide-line/70">
+                  {pick.menus.filter((m) => !m.main).map((m) => (
+                    <li key={m.name} className="flex items-baseline justify-between gap-3 py-2">
+                      <span className="text-sm">{m.name}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-dim">{won(m.price)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 rounded-lg border border-dashed border-line px-3 py-2.5 text-sm text-dim">지도 서비스에 공개된 메뉴 정보가 없는 가게입니다.</p>
+              )}
+              <p className="mt-1 text-xs leading-5 text-dim">메뉴는 가게에 도착해서 고르면 됩니다. 예약할 때는 인원만 정합니다. 실제 가격은 가게에서 달라질 수 있습니다.</p>
             </section>
             {pick.perk && <p className={`text-sm ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? `티켓 혜택 · ${pick.perk}` : `티켓 인증하면 · ${pick.perk}`}</p>}
             <div className="flex items-center justify-between">

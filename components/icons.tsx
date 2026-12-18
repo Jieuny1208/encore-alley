@@ -41,14 +41,22 @@ export function LitHouse({ size = 22 }: { size?: number }) {
   );
 }
 
-/** 서비스 표지: 골목 지붕 아래 켜진 창 (자체 제작) */
+/** 서비스 표지: 밤 골목에서 열리는 가게 문과 쏟아지는 불빛 (자체 제작). app/icon.svg 와 같은 그림이다 */
 export function Mark({ size = 28 }: { size?: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="shrink-0">
-      <rect width="32" height="32" rx="9" fill="#151d36" />
-      <path d="M6 15 16 7l10 8" fill="none" stroke="#ffd98a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="9" y="15" width="14" height="10" rx="1.5" fill="#ffb53a" />
-      <rect x="14" y="19" width="4" height="6" rx="0.8" fill="#7a3a05" />
+      <defs>
+      <linearGradient id="mkn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0a0d1c" /><stop offset="1" stopColor="#2a1250" /></linearGradient>
+      <linearGradient id="mkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3c4" /><stop offset="0.55" stopColor="#ffb019" /><stop offset="1" stopColor="#ff5a3d" /></linearGradient>
+      <radialGradient id="mkg" cx="0.55" cy="0.5" r="0.55"><stop offset="0" stopColor="#ffb019" stopOpacity="0.55" /><stop offset="1" stopColor="#ffb019" stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#mkn)" />
+      <rect width="32" height="32" rx="8" fill="url(#mkg)" />
+      <path d="M12.5 25 22 25 30 31 7 31Z" fill="#ffb019" opacity="0.38" />
+      <rect x="12.5" y="5" width="9.5" height="20" rx="1.2" fill="url(#mkd)" />
+      <path d="M12.5 5 6.5 8.2V28.2L12.5 25Z" fill="#ff5a8a" />
+      <circle cx="8.4" cy="17.6" r="1" fill="#2a1250" />
+      <path d="M26 4.2 26.9 6.6 29.3 7.5 26.9 8.4 26 10.8 25.1 8.4 22.7 7.5 25.1 6.6Z" fill="#fff3c4" />
     </svg>
   );
 }

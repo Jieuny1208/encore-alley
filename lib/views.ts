@@ -2,8 +2,9 @@ import { perkOf,
   CARD, DEPOSIT_PER_PERSON, breakEvenTeams, computeBundle, countByShop, needForSize, netIncome, recommend, relaxOptions,
   type Reservation, type State,
 } from "./engine";
-import { ALLEYS, eventOf } from "./seed";
+import { ALLEYS, alleyId, eventOf } from "./seed";
 import { menuBoard } from "./menu";
+import { REAL_MENUS_AT } from "./realMenus";
 
 /** 예약번호: 관객 입장 QR과 점주 예약 목록을 짝짓는 번호 */
 export const resNo = (id: string) => (id.startsWith("seed") ? `S-${id.slice(4).padStart(3, "0")}` : `A-${id.replace(/\D/g, "").padStart(3, "0")}`);
@@ -47,7 +48,7 @@ export function audienceView(s: State, cid: string) {
     const r = rec.find((x) => x.shopId === v.id);
     const isLit = g.lit.includes(v.id);
     return {
-      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v),
+      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v, alleyId(s.alley)),
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:
@@ -55,7 +56,7 @@ export function audienceView(s: State, cid: string) {
     };
   });
   return {
-    role: "audience" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant, deposit: DEPOSIT_PER_PERSON,
+    role: "audience" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant, deposit: DEPOSIT_PER_PERSON, menusAt: REAL_MENUS_AT,
     gauge: { need: g.need, have: g.have, total: g.total, moreNeed: g.moreNeed, litCount: g.lit.length },
     shops,
     mine: s.reservations.filter((r) => r.cid === cid && r.status !== "cancelled").map((r) => mine(r, s)),
@@ -89,7 +90,8 @@ export function ownerView(s: State, shopId: string) {
     count, inBundle: g.lit.includes(shop.id), litCount: g.lit.length,
     pledgedCount: s.shops.filter((v) => v.pledge).length, shopCount: s.shops.length,
     alleyNeed: g.need,
-    relax: s.phase === "open" ? relaxOptions(s.shops, counts, shop.id) : [],
+    // 손익분기보다 낮은 예약 팀 수로 낮추라는 제안은 하지 않는다 (낮추면 열수록 손해가 된다)
+    relax: s.phase === "open" ? relaxOptions(s.shops, counts, shop.id).filter((r) => r.field !== "x" || r.to >= breakEvenTeams({ ...CARD, ticket: shop.menuPrice })) : [],
     reservations: list,
     lateCancel: s.reservations.filter((r) => r.shopId === shop.id && r.status === "cancelled" && r.late).length,
     card: {
