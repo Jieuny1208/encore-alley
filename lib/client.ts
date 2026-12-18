@@ -1,0 +1,126 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Action } from "./actions";
+
+const ALLEY_KEY = "encore.alley";
+/** 지금 보는 골목. 주소의 ?alley= 가 먼저이고, 없으면 마지막으로 고른 골목. 둘 다 없으면 null(기본 골목) */
+export const currentAlley = () => {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search).get("alley");
+  try {
+    if (q) window.localStorage.setItem(ALLEY_KEY, q);
+    return q ?? window.localStorage.getItem(ALLEY_KEY);
+  } catch {
+    return q;
+  }
+};
+/** 골목을 고른다. 이후 모든 화면이 이 골목을 따른다 */
+export const chooseAlley = (id: string) => {
+  try {
+    window.localStorage.setItem(ALLEY_KEY, id);
+  } catch {}
+};
+/** 다른 골목을 보고 있으면 주소에 골목을 붙인다 */
+export const withAlley = (path: string) => {
+  const a = currentAlley();
+  return a ? `${path}${path.includes("?") ? "&" : "?"}alley=${encodeURIComponent(a)}` : path;
+};
+
+/** 서버 상태를 1.2초마다 다시 읽는다 */
+export function useLive<T>(query: string | null) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const alive = useRef(true);
+
+  const load = useCallback(async () => {
+    if (!query) return;
+    try {
+      const r = await fetch(withAlley(`/api/state?${query}`), { cache: "no-store" });
+      const j = await r.json();
+      if (!alive.current) return;
+      if (!r.ok) setError(j.error ?? "불러오지 못했어요.");
+      else {
+        setData(j as T);
+        setError(null);
+      }
+    } catch {
+      if (alive.current) setError("서버에 연결하지 못했어요. 다시 시도하는 중이에요.");
+    }
+  }, [query]);
+
+  useEffect(() => {
+    alive.current = true;
+    load();
+    const t = setInterval(load, 1200);
+    return () => {
+      alive.current = false;
+      clearInterval(t);
+    };
+  }, [load]);
+
+  return { data, error, reload: load };
+}
+
+/** 동작 요청. 실패하면 사용자에게 보여 줄 문장을 돌려준다 */
+export async function act(action: Action): Promise<string | null> {
+  try {
+    const r = await fetch("/api/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...action, alley: currentAlley() ?? undefined }),
+    });
+    if (r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    return j.error ?? "요청을 처리하지 못했어요.";
+  } catch {
+    return "서버에 연결하지 못했어요.";
+  }
+}
+
+/** 브라우저에 저장하는 값 (기기 식별자, 별명, 고른 가게) */
+export function useStored(key: string, make?: () => string) {
+  const [value, setValue] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let v = localStorage.getItem(key);
+    if (!v && make) {
+      v = make();
+      localStorage.setItem(key, v);
+    }
+    setValue(v);
+    setReady(true);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- make는 처음 한 번만 쓴다
+  const set = useCallback(
+    (v: string | null) => {
+      if (v == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, v);
+      setValue(v);
+    },
+    [key],
+  );
+  return [value, set, ready] as const;
+}
+
+export const newId = () => "c" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+export const won = (n: number) => n.toLocaleString("ko-KR") + "원";
+export const man = (n: number) => {
+  const v = Math.round(n / 1000) / 10;
+  return (v > 0 ? "+" : "") + v.toLocaleString("ko-KR") + "만 원";
+};
+
+export type Role = "audience" | "owner";
+/** 첫 화면에서 고른 역할 (관객 / 사장님). set 을 주면 그 화면에 들어올 때 역할을 그걸로 맞춘다 */
+export function useRole(set?: Role) {
+  const [role, setRole] = useState<Role | null>(null);
+  useEffect(() => {
+    if (set) window.localStorage.setItem("encore.role", set);
+    const v = window.localStorage.getItem("encore.role");
+    setRole(v === "audience" || v === "owner" ? v : null);
+  }, [set]);
+  const choose = (r: Role | null) => {
+    if (r) window.localStorage.setItem("encore.role", r);
+    else window.localStorage.removeItem("encore.role");
+    setRole(r);
+  };
+  return [role, choose] as const;
+}
