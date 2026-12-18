@@ -10,7 +10,7 @@
 [![Data](https://img.shields.io/badge/Data-서울%20열린데이터광장-0B5FFF)](https://data.seoul.go.kr)
 [![Demo](https://img.shields.io/badge/Live%20Demo-encore--alley--eta.vercel.app-F7A51C)](https://encore-alley-eta.vercel.app)
 
-[라이브 데모](https://encore-alley-eta.vercel.app) · [심사위원 체험](https://encore-alley-eta.vercel.app/demo) · [데이터 출처](https://encore-alley-eta.vercel.app/sources)
+[웹사이트](https://encore-alley-eta.vercel.app) · [데모 화면](https://encore-alley-eta.vercel.app/demo) · [데이터 출처](https://encore-alley-eta.vercel.app/sources)
 
 2026 서울 야간경제 활성화 해커톤 (Dopamine Seoul 24) · 01 골목 연결 · 팀 해치 24시
 
