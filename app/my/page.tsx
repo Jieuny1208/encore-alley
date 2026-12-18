@@ -20,7 +20,7 @@ function stateOf(r: Item): { tag: string; tone: "glow" | "ok" | "bad" | "dim"; l
   if (r.paid) return { tag: "식대 정산 완료", tone: "ok", line: `식대 ${won(r.due ?? 0)}을 결제했어요. 다녀와 주셔서 고맙습니다.` };
   if (r.bill != null) return { tag: "식대 결제 필요", tone: "glow", line: `식대 ${won(r.due ?? 0)}이 청구됐어요. 예약 화면에서 결제해 주세요.` };
   if (r.checkedIn) return { tag: "입장 완료", tone: "ok", line: "가게에 도착했어요. 식사 뒤에 이 예약에서 식대를 결제합니다." };
-  return { tag: "예약 확정 · 방문 전", tone: "ok", line: "가게가 이 예약을 믿고 문을 엽니다. 예약 화면의 QR을 가게에서 보여 주세요." };
+  return { tag: "예약 확정 · 방문 전", tone: "ok", line: r.canCancel ? "가게가 이 예약을 믿고 문을 엽니다. 못 오게 되면 공연 시작 전까지 취소해 주세요." : "공연이 시작돼 취소는 닫혔어요. 예약 화면의 QR을 가게에서 보여 주세요." };
 }
 
 export default function MyPage() {
@@ -29,6 +29,7 @@ export default function MyPage() {
   const [room, setRoom] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [ask, setAsk] = useState<string | null>(null); // 확정 예약 취소는 한 번 더 묻는다
   useEffect(() => setRoom(currentRoom()), []);
 
   const title = "내 예약";
@@ -106,11 +107,15 @@ export default function MyPage() {
                     </div>
                   )}
                   {r.status !== "cancelled" && (
-                    <div className={`mt-3 grid gap-2 ${r.status === "held" ? "grid-cols-2" : ""}`}>
+                    <div className={`mt-3 grid gap-2 ${r.canCancel ? "grid-cols-2" : ""}`}>
                       <Link href={open(r)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-glow px-4 text-sm font-bold text-[#1a1200] hover:bg-[#ffbd4d]">
                         {r.status === "needs_move" ? "다른 가게로 옮기기" : r.status === "held" ? "일행에게 공유하기" : r.bill != null && !r.paid ? "식대 결제하러 가기" : r.paid ? "정산 내역 보기" : "입장 QR 보기"}
                       </Link>
-                      {r.status === "held" && <Btn kind="ghost" disabled={busy} onClick={() => send(r, { type: "cancel", cid, resId: r.id })}>예약 취소</Btn>}
+                      {r.canCancel && (ask === `${r.alley}-${r.id}` ? (
+                        <Btn kind="danger" disabled={busy} onClick={async () => { await send(r, { type: "cancel", cid, resId: r.id }); setAsk(null); }}>정말 취소하기</Btn>
+                      ) : (
+                        <Btn kind="ghost" disabled={busy} onClick={() => (r.status === "held" ? send(r, { type: "cancel", cid, resId: r.id }) : setAsk(`${r.alley}-${r.id}`))}>{r.status === "held" ? "예약 취소" : "못 가요 · 취소"}</Btn>
+                      ))}
                     </div>
                   )}
                 </Card>

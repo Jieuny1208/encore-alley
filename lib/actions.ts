@@ -21,6 +21,8 @@ export type Action =
   | { type: "reset"; preset: Preset; instant?: boolean }
   // 시연용: 가상 관객 1팀을 넣는다 (가게를 안 고르면 점화 추천 가게로)
   | { type: "ghost"; shopId?: string }
+  // 시연용: 공연 시작 시각으로 넘긴다. 이때부터 확정 예약은 취소할 수 없다
+  | { type: "startShow" }
   // 시연용: 영업 종료(24시). 오지 않은 확정 예약을 미방문으로 넘긴다. one 이면 한 건만
   | { type: "endNight"; one?: boolean };
 
@@ -74,9 +76,14 @@ export function apply(state: State, a: Action, now: number): State {
     case "cancel": {
       const r = resOf(a.resId);
       if (r.cid !== a.cid) fail("내 예약이 아니에요.");
-      if (r.status === "confirmed") fail("확정된 예약은 취소할 수 없어요. 가게가 이 예약을 믿고 문을 열어요.");
       if (r.status === "cancelled") break;
-      patchRes(r.id, { status: "cancelled" });
+      // 확정된 예약은 공연이 시작되기 전까지만 취소할 수 있다. 취소하면 자리는 다시 열린다
+      if (r.status === "confirmed") {
+        if (r.checkedIn || r.bill != null) fail("이미 가게에 도착한 예약이에요.");
+        if (r.noShow) fail("이미 미방문으로 처리된 예약이에요.");
+        if (s.started || s.closed) fail("공연이 시작된 뒤에는 취소할 수 없어요. 못 오시면 가게에 꼭 알려 주세요.");
+      }
+      patchRes(r.id, { status: "cancelled", late: r.status === "confirmed" });
       break;
     }
     case "party": {
@@ -179,6 +186,11 @@ export function apply(state: State, a: Action, now: number): State {
       const n = s.reservations.filter((r) => r.cid.startsWith("ghost-")).length + 1;
       return apply(s, { type: "reserve", cid: `ghost-${s.seq + 1}`, nick: `가상 관객 ${n}`, shopId: target!, party: 2 }, now);
     }
+    case "startShow": {
+      if (s.phase !== "confirmed") fail("골목이 확정된 뒤에 쓸 수 있어요.");
+      s = { ...s, started: true };
+      break;
+    }
     case "endNight": {
       if (s.phase !== "confirmed") fail("골목이 확정된 뒤에 쓸 수 있어요.");
       const left = s.reservations.filter((r) => r.status === "confirmed" && !r.checkedIn && !r.paid && !r.noShow);
@@ -204,7 +216,8 @@ export function describe(prev: State, next: State, a: Action): string[] {
   switch (a.type) {
     case "reserve": out.push(`${a.nick || "관객"} · ${name(a.shopId)} ${a.party}명 예약`); break;
     case "ghost": { const r = next.reservations[next.reservations.length - 1]; if (r) out.push(`${r.nick} · ${name(r.shopId)} ${r.party}명 예약`); break; }
-    case "cancel": out.push("예약 1건 취소"); break;
+    case "cancel": out.push(prev.reservations.find((r) => r.id === a.resId)?.status === "confirmed" ? `${name(res(a.resId)?.shopId)} · 확정 예약 1건 취소(공연 시작 전) · 자리 다시 열림` : "예약 1건 취소"); break;
+    case "startShow": out.push("공연 시작 · 이제 확정 예약은 취소할 수 없음"); break;
     case "party": out.push(`예약 인원을 ${a.party}명으로 변경`); break;
     case "move": out.push(`예약을 ${name(a.shopId)}(으)로 옮김`); break;
     case "pledge": out.push(`${name(a.shopId)} 약정 · 조건 변경`); break;

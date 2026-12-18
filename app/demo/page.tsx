@@ -334,6 +334,7 @@ export default function DemoPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 2번째는 경고, 3번째부터는 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.started} onClick={() => run({ type: "startShow" }, "공연 시작으로 넘겼어요. 이제 확정 예약은 취소할 수 없습니다.")}>공연 시작으로 넘기기</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 오지 않은 예약은 미방문으로 정산됩니다.")}>영업 종료로 넘기기 (24시)</Btn>
               {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
             </div>

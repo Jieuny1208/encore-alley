@@ -243,6 +243,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
         <Card className={open ? "order-last" : "order-2"}>
           <h2 className="text-sm font-bold">예약 {data.reservations.length}팀</h2>
           {data.reservations.length === 0 && <p className="mt-2 text-sm text-dim">아직 예약이 없어요.</p>}
+          {data.lateCancel > 0 && <p className="mt-2 rounded-lg bg-panel2 px-3 py-2 text-sm text-dim">확정 뒤 취소 <b className="text-ink">{data.lateCancel}건</b> · 공연 시작 전에 알려 와서 자리는 다시 예약을 받습니다.</p>}
           <ul className="mt-2 flex flex-col divide-y divide-line">
             {data.reservations.map((r) => (
               <li key={r.id} className="py-3">

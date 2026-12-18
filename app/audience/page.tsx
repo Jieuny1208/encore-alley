@@ -294,11 +294,11 @@ export default function AudiencePage() {
               <div className="flex justify-between"><span className="text-dim">예약할 때 내는 돈<Help k="예약금" /></span><b className="text-ok">{won(party * data.deposit)}</b></div>
               <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-sm leading-6">
                 <li><b className="text-ok">카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤에 냅니다.</li>
-                <li>{data.phase === "open" ? "확정 전에는 언제든 취소할 수 있어요. " : ""}<b>확정된 뒤에는 꼭 와 주세요.</b> 가게가 이 예약을 믿고 문을 엽니다.</li>
+                <li>{data.phase === "open" ? "확정 전에는 언제든 취소할 수 있어요. " : ""}<b>확정된 뒤에는 꼭 와 주세요.</b> 가게가 이 예약을 믿고 문을 엽니다. 못 오게 되면 공연 시작 전까지 취소해 주세요.</li>
               </ul>
               <details className="mt-2 text-xs leading-5 text-dim">
                 <summary className="cursor-pointer font-bold underline underline-offset-2">자세히 보기</summary>
-                <p className="mt-1.5">{data.phase === "open" ? "조건이 안 맞아 골목이 열리지 않으면 예약은 자동으로 취소됩니다." : "이 골목은 이미 영업이 확정됐습니다."} 확정된 뒤 연락 없이 오지 않으면 노쇼로 기록됩니다. 시범 기간에는 보증금이 없습니다. 노쇼 2번째는 경고, 3번째부터는 다음 예약에 보증금을 겁니다(금액은 시범 운영 결과로 정합니다).</p>
+                <p className="mt-1.5">{data.phase === "open" ? "조건이 안 맞아 골목이 열리지 않으면 예약은 자동으로 취소됩니다." : "이 골목은 이미 영업이 확정됐습니다."} 확정된 예약은 공연이 시작되기 전까지 취소할 수 있고, 그 뒤 연락 없이 오지 않으면 노쇼로 기록됩니다. 시범 기간에는 보증금이 없습니다. 노쇼 2번째는 경고, 3번째부터는 다음 예약에 보증금을 겁니다(금액은 시범 운영 결과로 정합니다).</p>
               </details>
             </div>
             <Notice text={msg} />
@@ -324,6 +324,7 @@ export default function AudiencePage() {
 
 function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: AudienceView; origin: string; busy: boolean; cid: string; onShare: () => void; run: (a: Parameters<typeof act>[0]) => Promise<boolean> }) {
   const openShops = data.shops.filter((s) => s.lit && s.seatsLeft > 0);
+  const [ask, setAsk] = useState(false); // 확정 예약 취소는 한 번 더 묻는다
 
   if (my.status === "needs_move")
     return (
@@ -381,6 +382,28 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
           <Stepper value={my.party} set={(n) => { if (!busy) run({ type: "party", cid, resId: my.id, party: n }); }} min={1} max={8} label="인원" />
         </div>
       )}
+
+      {my.canCancel ? (
+        <div className="mt-3 rounded-xl border border-line px-3 py-2.5 text-sm">
+          {ask ? (
+            <>
+              <p className="font-bold">정말 취소할까요?</p>
+              <p className="mt-1 text-xs leading-5 text-dim">공연이 시작되기 전이라 기록 없이 취소됩니다. 자리는 다른 손님에게 다시 열려요.</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Btn kind="danger" disabled={busy} onClick={async () => { await run({ type: "cancel", cid, resId: my.id }); setAsk(false); }}>예약 취소하기</Btn>
+                <Btn kind="ghost" disabled={busy} onClick={() => setAsk(false)}>그대로 둘게요</Btn>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs leading-5 text-dim">못 오게 됐나요? <b className="text-ink">공연 시작 전까지</b>는 취소할 수 있어요.</span>
+              <button type="button" disabled={busy} onClick={() => setAsk(true)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line bg-panel2 px-4 text-sm font-medium">못 가요</button>
+            </div>
+          )}
+        </div>
+      ) : !my.checkedIn && my.bill == null && my.started ? (
+        <p className="mt-3 rounded-xl bg-panel2 px-3 py-2 text-xs leading-5 text-dim">공연이 시작돼 취소는 닫혔어요. 못 오시면 가게에 꼭 알려 주세요. 연락 없이 안 오면 노쇼로 기록됩니다.</p>
+      ) : null}
 
       {my.paid ? (
         <div className="mt-3 rounded-xl bg-night/60 p-3 text-sm">

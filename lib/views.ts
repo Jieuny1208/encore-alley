@@ -31,6 +31,9 @@ const mine = (r: Reservation, s: State) => {
     id: r.id, no: resNo(r.id), shopId: r.shopId, shopName: shop.name, menu: shop.menu, nick: r.nick, party: r.party, status: r.status,
     lit: r.lit, checkedIn: r.checkedIn, bill: r.bill, paid: r.paid, deposit, ticket: !!r.ticket, perk: perkOf(shop),
     due: r.bill == null ? null : Math.max(0, r.bill - deposit),
+    // 확정 전에는 언제든, 확정 뒤에는 공연이 시작되기 전까지 취소할 수 있다
+    canCancel: r.status === "held" || (r.status === "confirmed" && !r.checkedIn && r.bill == null && !r.noShow && !s.started && !s.closed),
+    started: !!s.started || !!s.closed,
     movedFrom: r.movedFrom ? (s.shops.find((v) => v.id === r.movedFrom)?.name ?? null) : null,
   };
 };
@@ -88,6 +91,7 @@ export function ownerView(s: State, shopId: string) {
     alleyNeed: g.need,
     relax: s.phase === "open" ? relaxOptions(s.shops, counts, shop.id) : [],
     reservations: list,
+    lateCancel: s.reservations.filter((r) => r.shopId === shop.id && r.status === "cancelled" && r.late).length,
     card: {
       ...mine, recommendX: breakEvenTeams(mine), areaTicket: CARD.ticket, areaNet2: netIncome(2),
       rows: [0, 1, 2, 3, 4].map((n) => ({ teams: n, sales: n * mine.ticket, net: netIncome(n, mine) })),
@@ -139,7 +143,7 @@ export function adminView(s: State, store: string, reveal = false) {
       noShow: confirmedRes.filter((r) => r.noShow).length,
       // 예상 추가 매출: 확정 예약이 앙코르 메뉴를 한 번씩 먹는다고 볼 때 (청구된 식대가 있으면 그 값)
       expected: confirmedRes.filter((r) => !r.noShow).reduce((t, r) => t + (r.bill ?? price(r.shopId)), 0),
-      closed: !!s.closed,
+      closed: !!s.closed, started: !!s.started || !!s.closed,
     },
     log: [...(s.log ?? [])].reverse(),
     updatedAt: s.updatedAt,

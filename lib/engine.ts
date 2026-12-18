@@ -41,6 +41,7 @@ export type Reservation = {
   paid: boolean;
   movedFrom: string | null;
   ticket?: boolean; // 공연·전시 티켓을 인증하고 예약했는지
+  late?: boolean; // 확정된 뒤(공연 시작 전)에 손님이 취소했는지
 };
 
 export type Phase = "open" | "confirmed" | "failed";
@@ -55,6 +56,7 @@ export type State = {
   seq: number;
   updatedAt: number;
   closed?: boolean; // 시연에서 '영업 종료'로 넘겼는지
+  started?: boolean; // 시연에서 '공연 시작'으로 넘겼는지. 이때부터 확정 예약은 취소할 수 없다
   log?: { t: number; text: string }[]; // 최근 기록 (확정 근거를 보여 주는 데 쓴다)
 };
 
