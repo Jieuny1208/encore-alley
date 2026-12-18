@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useRole } from "@/lib/client";
 import { Icon, Mark } from "./icons";
 import { TextSize } from "./textsize";
@@ -17,39 +18,64 @@ const REST = [
 const NAV = [{ href: "/audience", t: "관객 예약", icon: "ticket" }, { href: "/owner", t: "사장님", icon: "store" }, ...REST];
 // 역할을 골랐으면 그 역할의 메뉴만 보여 준다
 const navFor = (role: "audience" | "owner" | null) => (role ? [MINE[role], ...REST] : NAV);
+// 머리글에만 나오는 안내 메뉴
+const INFO = [
+  { href: "/#about", t: "서비스 소개" },
+  { href: "/#business", t: "사업 모델" },
+  { href: "/inquiry", t: "문의" },
+];
 
 export function SiteHeader() {
   const path = usePathname();
   const [role] = useRole();
+  const [open, setOpen] = useState(false);
+  const items = [INFO[0], ...navFor(role), INFO[1], INFO[2]];
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <Mark />
           <span className="whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight">앙코르 골목</span>
         </Link>
-        <nav aria-label="주 메뉴" className="hidden items-center gap-1 md:flex">
-          {navFor(role).map((n) => {
+        <nav aria-label="주 메뉴" className="hidden items-center lg:flex">
+          {items.map((n) => {
             const on = path === n.href;
             return (
-              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${on ? "bg-panel2 text-glow2" : "text-dim hover:text-ink"}`}>
+              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${on ? "bg-panel2 text-glow2" : "text-dim hover:text-ink"}`}>
                 {n.t}
               </Link>
             );
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-        <TextSize />
-        {role ? (
-          <Link href="/?role=choose" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
-            <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
-            {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
-          </Link>
-        ) : (
-          <Link href="/#start" className="rounded-lg bg-ink px-3.5 py-2 text-sm font-bold text-white hover:bg-[#232c4d]">시작하기</Link>
-        )}
+          <TextSize />
+          {role ? (
+            <Link href="/?role=choose" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
+              <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
+              {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
+            </Link>
+          ) : (
+            <Link href="/#start" className="hidden rounded-lg bg-ink px-3.5 py-2 text-sm font-bold text-white hover:bg-[#232c4d] sm:inline-block">시작하기</Link>
+          )}
+          <button type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-panel text-ink lg:hidden">
+            {open ? <Icon name="close" size={20} /> : (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            )}
+          </button>
         </div>
       </div>
+      {open && (
+        <nav aria-label="전체 메뉴" className="border-t border-line/70 bg-white lg:hidden">
+          <ul className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-1 px-4 py-3 sm:px-6">
+            {items.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} onClick={() => setOpen(false)} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium ${path === n.href ? "bg-panel2 text-glow2" : "text-ink hover:bg-panel2"}`}>{n.t}</Link>
+              </li>
+            ))}
+            <li><Link href="/sources" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-panel2">데이터 출처</Link></li>
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
@@ -96,6 +122,7 @@ export function SiteFooter() {
             {NAV.map((n) => (
               <li key={n.href}><Link href={n.href} className="text-white/85 hover:text-[#ffd98a]">{n.t}</Link></li>
             ))}
+            <li><Link href="/#about" className="text-white/85 hover:text-[#ffd98a]">서비스 소개</Link></li>
             <li><Link href="/#business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
             <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>

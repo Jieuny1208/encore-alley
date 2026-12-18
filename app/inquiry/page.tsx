@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/icons";
 import { HaechiCredit, HaechiGuide } from "@/components/haechi";
 import { useState } from "react";
 import { Btn, Card, Notice, Shell } from "@/components/ui";
@@ -44,6 +45,10 @@ export default function InquiryPage() {
           </HaechiGuide>
         ) : (
           <Card>
+            <div className="mb-5 flex items-start gap-3 rounded-xl bg-panel2/70 p-3.5 text-sm leading-6">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel text-glow2 ring-1 ring-line"><Icon name="users" /></span>
+              <p><b>누가 받나요?</b> 앙코르 골목을 만든 해치 24시 팀이 받습니다. 보낸 내용은 팀만 볼 수 있는 저장소에 모이고, 다른 이용자에게는 건수만 보입니다.</p>
+            </div>
             <form
               className="flex flex-col gap-5"
               onSubmit={(e) => {

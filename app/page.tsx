@@ -55,6 +55,20 @@ const road = [
   { y: "2029", t: "다른 지자체", d: "공연장·경기장을 가진 도시로 확산. 식사와 2차를 묶는 골목 연합 패스" },
 ];
 
+// 서비스 소개: 광화문 시범 골목을 예로 든 이야기
+const about = {
+  now: [
+    ["밤 10시", "세종문화회관 공연이 끝나고 관객이 한꺼번에 나옵니다(대극장 3,022석)."],
+    ["그런데", "뒤 골목 가게 넷 중 셋은 이미 문을 닫았습니다(22시 전 종료 74%)."],
+    ["그래서", "관객은 그냥 집에 가고, 골목은 어둡고, 사장님은 벌 수 있던 두 시간을 놓칩니다."],
+  ],
+  then: [
+    ["공연 전", "관객이 공연 뒤에 갈 가게를 골라 예약합니다. 예약금 1인 5천 원은 걸어만 두고 아직 결제되지 않습니다."],
+    ["사장님은", "「예약이 2건 모이고 옆 가게 2곳도 같이 열면 연다」처럼 조건을 정해 둡니다."],
+    ["조건이 맞으면", "공연 전날 저녁에 확정됩니다. 그날 밤 10시부터 12시까지 가게 여러 곳이 함께 문을 엽니다. 안 맞으면 결제 없이 자동 취소됩니다."],
+  ],
+};
+
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-glow2"><span className="h-px w-6 bg-glow" />{children}</p>
 );
@@ -106,8 +120,9 @@ export default function Home() {
               <span className="bg-gradient-to-r from-[#e8870a] to-[#b25500] bg-clip-text text-transparent">골목에 불을 켭니다</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-8 text-dim sm:text-lg">
-              관객은 열린 가게를 모르고, 점주는 손님이 올지 몰라 문을 닫습니다. 앙코르 골목은 관객 예약과 점주 약정을 맞춰 그날 밤의 영업을 미리 확정합니다.
+              <b className="font-bold text-ink">앙코르 골목</b>은 공연이 끝난 뒤에 갈 식당과 주점을 미리 예약으로 모아, 원래 일찍 닫던 가게들이 그날 밤만 함께 문을 열게 하는 서비스입니다.
             </p>
+            <a href="#about" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">어떤 서비스인지 1분 만에 보기 <Icon name="arrow" /></a>
             <div id="start" className="mt-8 scroll-mt-24">
               <p className="text-sm font-bold">어떤 분이신가요?</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -155,6 +170,38 @@ export default function Home() {
           </div>
         </div>
         </section>
+
+        {/* 서비스 소개 */}
+        <section id="about" className="scroll-mt-20 border-y border-line/70 bg-panel/60">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+            <Eyebrow>서비스 소개</Eyebrow>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">앙코르 골목이 뭔가요?</h2>
+            <p className="mt-3 max-w-3xl text-[1.0625rem] leading-8 text-ink/85">
+              공연이 끝나고 「뭐 좀 먹고 갈까」 하고 나왔는데 근처 가게가 다 닫혀 있던 적 있으신가요? 사장님도 손님이 올지 몰라서 닫은 것입니다.
+              앙코르 골목은 <b>관객의 예약</b>과 <b>사장님의 「이 정도 모이면 열게요」</b>를 미리 맞춰서, 공연 날 밤 그 골목의 가게들이 함께 문을 열게 합니다.
+            </p>
+            <div className="mt-8 grid gap-4 lg:grid-cols-2">
+              <div className="rounded-2xl border border-line/80 bg-panel2/60 p-6">
+                <p className="text-sm font-bold text-dim">지금은</p>
+                <ol className="mt-4 flex flex-col gap-4">
+                  {about.now.map((t, i) => (
+                    <li key={i} className="flex gap-3 text-[0.9375rem] leading-7"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-line text-xs font-bold text-dim">{i + 1}</span><span><b className="mr-1.5">{t[0]}</b>{t[1]}</span></li>
+                  ))}
+                </ol>
+              </div>
+              <div className="rounded-2xl border border-glow/50 bg-gradient-to-b from-[#fff3d6] to-[#fffaf0] p-6 shadow-[0_8px_30px_rgba(247,165,28,0.14)]">
+                <p className="text-sm font-bold text-glow2">앙코르 골목이 있으면</p>
+                <ol className="mt-4 flex flex-col gap-4">
+                  {about.then.map((t, i) => (
+                    <li key={i} className="flex gap-3 text-[0.9375rem] leading-7"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-glow text-xs font-bold text-[#1a1200]">{i + 1}</span><span><b className="mr-1.5">{t[0]}</b>{t[1]}</span></li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+            <p className="mt-5 text-sm leading-7 text-dim"><b className="text-ink">이름의 뜻</b> · 앙코르는 공연이 끝난 뒤 한 번 더 이어지는 무대입니다. 공연이 끝난 골목에도 한 시간을 더 잇자는 뜻으로 붙였습니다.</p>
+          </div>
+        </section>
+        <div className="h-12 md:h-16" />
 
         {/* 골목 소개: 해치가 안내한다 */}
         <section aria-label="골목 소개" className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
