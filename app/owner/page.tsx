@@ -1,4 +1,5 @@
 "use client";
+import { HaechiGuide } from "@/components/haechi";
 import { useEffect, useRef, useState } from "react";
 import { Help } from "@/components/term";
 import { Btn, Card, Loading, Notice, Qr, Shell, Stepper, Tag } from "@/components/ui";
@@ -21,6 +22,11 @@ function PickShop({ pick }: { pick: (id: string) => void }) {
         <Loading error={error} />
       ) : (
         <ul className="flex flex-col gap-2">
+          <li className="mb-2">
+            <HaechiGuide pose="basic" height={104} title={<h2 className="text-base font-extrabold">사장님, 가게를 골라 주세요</h2>}>
+              <p className="text-sm leading-6 text-dim">가게를 고르면 예약 건수별 실수령을 보여 주는 손익 카드와, 「이 정도 모이면 열게요」를 정하는 약정 보드가 열립니다.</p>
+            </HaechiGuide>
+          </li>
           {data.shops.map((s) => (
             <li key={s.id}>
               <button onClick={() => pick(s.id)} className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-line bg-panel px-4 text-left">

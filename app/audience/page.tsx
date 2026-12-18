@@ -83,8 +83,9 @@ export default function AudiencePage() {
             <p className="text-sm leading-6 text-dim">
               {data.phase === "confirmed"
                 ? `가게 ${data.gauge.litCount}곳이 ${ev.openHours} 문을 엽니다. 예약한 분은 아래 입장 QR을 가게에서 보여 주세요.`
-                : "걸어 둔 예약금은 결제되지 않고 모두 취소됐습니다. 다음 공연 때 다시 열립니다."}
+                : "걸어 둔 예약금은 결제되지 않고 모두 취소됐습니다. 그래서 지금은 예약 버튼이 나오지 않습니다."}
             </p>
+            {data.phase === "failed" && <Link href="/demo" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">체험 화면에서 처음 상태로 되돌리기 <Icon name="arrow" /></Link>}
           </HaechiGuide>
         )}
         <Card glow={data.phase === "confirmed"}>
@@ -144,8 +145,12 @@ export default function AudiencePage() {
                       {s.pledged ? `예약 ${s.count}팀 · 남은 자리 ${s.seatsLeft}팀` : "아직 약정 전이에요"}
                     </p>
                   </div>
-                  {s.canReserve && !my && (
-                    <Btn onClick={() => { setMsg(null); setPick(s); }} className={s.grows > 0 ? "pulse-glow shrink-0" : "shrink-0"}>예약</Btn>
+                  {s.canReserve && !my ? (
+                    <Btn onClick={() => { setMsg(null); setPick(s); }} className={s.grows > 0 ? "pulse-glow shrink-0" : "shrink-0"}>예약하기</Btn>
+                  ) : (
+                    <span className="shrink-0 rounded-lg bg-panel2 px-2.5 py-1.5 text-xs font-medium text-dim">
+                      {my ? (my.shopId === s.id ? "내 예약" : "이미 예약함") : data.phase === "failed" ? "예약 마감" : !s.pledged ? "약정 전" : s.seatsLeft <= 0 ? "자리 마감" : "예약 불가"}
+                    </span>
                   )}
                 </div>
                 {data.phase === "open" && s.grows > 0 && (
