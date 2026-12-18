@@ -1,4 +1,6 @@
+"use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 /** 첫 화면 맨 위: 밤 골목에 불이 하나씩 켜지는 그림. 움직임은 CSS 만 쓴다 */
 const BUILDINGS = [
@@ -23,21 +25,48 @@ const TALK = [
   "공연 끝났는데 벌써 집 가라고요?",
   "여운 100%인데 연 가게 0곳 실화냐",
   "2차 어디 가? …다 닫았는데?",
-  "막차는 아직인데 골목은 이미 퇴근함",
 ];
 
+const SPARKS = Array.from({ length: 18 }, (_, i) => ({ left: 4 + ((i * 53) % 92), delay: (i % 6) * 0.5, dur: 3 + (i % 4) * 0.7, size: 3 + (i % 3) * 2 }));
+const BAND = ["ENCORE ALLEY", "공연 뒤 한 시간 더", "오늘 밤 문 여는 골목", "예약이 모이면 불이 켜진다", "안 열리면 0원"];
+
 export function NightHero() {
+  const [lit, setLit] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [count, setCount] = useState(0);
+  // 처음에는 불 꺼진 골목을 잠깐 보여 준 뒤 스스로 켠다
+  useEffect(() => {
+    if (touched) return;
+    const t = setTimeout(() => setLit(true), 1800);
+    return () => clearTimeout(t);
+  }, [touched]);
+  useEffect(() => {
+    if (!lit) return;
+    let n = 0;
+    const t = setInterval(() => {
+      n += 1;
+      setCount(n);
+      if (n >= BUILDINGS.length) clearInterval(t);
+    }, 220);
+    return () => clearInterval(t);
+  }, [lit]);
+  const shown = lit ? count : 0;
   return (
-    <section className="night-hero relative overflow-hidden text-white">
+    <section className={`night-hero relative overflow-hidden text-white ${lit ? "is-lit" : ""}`}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {SPARKS.map((k, i) => (
+          <span key={i} className="hero-spark" style={{ left: `${k.left}%`, width: k.size, height: k.size, animationDelay: `${k.delay}s`, animationDuration: `${k.dur}s` }} />
+        ))}
+      </div>
       <div aria-hidden="true" className="night-hero-glow pointer-events-none absolute inset-x-0 bottom-0 h-2/3" />
-      <div className="relative mx-auto grid w-full max-w-6xl items-end gap-x-10 px-4 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_260px]">
+      <div className="relative mx-auto grid w-full max-w-6xl items-end gap-x-10 px-4 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_280px]">
         <div>
         <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold tracking-wide text-[#ffd58a]">
           <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
           서울 야간경제 · 공연이 끝난 뒤의 골목
         </p>
-        <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-[4.25rem]">
-          <span className="text-white/55">밤 10시, 골목의 불이 꺼집니다.</span>
+        <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-6xl">
+          <span className="hero-off">밤 10시, 골목의 불이 꺼집니다.</span>
           <br />
           <span className="hero-title">앙코르 골목이 다시 켭니다.</span>
         </h1>
@@ -57,18 +86,33 @@ export function NightHero() {
           ))}
         </ul>
         </div>
-        <dl className="mt-8 grid grid-cols-3 gap-3 text-left lg:mt-0 lg:grid-cols-1">
+        <div className="mt-8 lg:mt-0">
+        <div className="flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
+          <button type="button" role="switch" aria-checked={lit} onClick={() => { setTouched(true); setLit((v) => !v); }} className="hero-switch group inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] py-2 pl-2 pr-5 text-left">
+            <span className="hero-switch-track"><span className="hero-switch-knob" /></span>
+            <span>
+              <span className="block text-[11px] font-bold text-white/60">직접 눌러 보세요</span>
+              <span className="block text-base font-extrabold">{lit ? "골목 불 끄기" : "골목 불 켜기"}</span>
+            </span>
+          </button>
+          <p aria-live="polite" className="hero-board justify-center">
+            <span className="hero-board-time">PM 10:00</span>
+            <span className="hero-board-msg">{lit ? `문 연 가게 ${shown}곳 · 24:00까지` : "전 점포 소등"}</span>
+          </p>
+        </div>
+        <dl className="mt-3 grid grid-cols-3 gap-3 text-left lg:grid-cols-1">
           {[
             ["74%", "새문안로5길 가게가 밤 10시 전에 닫음"],
             ["1,067곳", "팀이 직접 조사한 골목 가게 영업시간"],
             ["0원", "골목이 안 열리면 관객·점주 비용"],
           ].map(([n, t]) => (
-            <div key={n} className="rounded-2xl border border-white/12 bg-white/[0.05] p-3 backdrop-blur sm:p-4">
-              <dt className="text-2xl font-extrabold tabular-nums text-[#ffc24d] sm:text-4xl">{n}</dt>
+            <div key={n} className="rounded-2xl border border-white/12 bg-white/[0.05] p-3 backdrop-blur lg:px-4 lg:py-2.5">
+              <dt className="text-2xl font-extrabold tabular-nums text-[#ffc24d] sm:text-3xl">{n}</dt>
               <dd className="mt-1 text-[11px] leading-4 text-white/65 sm:text-sm sm:leading-5">{t}</dd>
             </div>
           ))}
         </dl>
+        </div>
       </div>
 
       <div aria-hidden="true" className="relative mx-auto mt-6 w-full max-w-6xl px-0 sm:px-6">
@@ -78,28 +122,37 @@ export function NightHero() {
           ))}
           {placed.map((b) => {
             const top = GROUND - b.h;
-            const d = `${0.9 + b.i * 0.42}s`;
+            const d = `${b.i * 0.2}s`;
             const cols = b.w > 90 ? 3 : 2;
             const rows = Math.max(2, Math.floor((b.h - 62) / 30));
             const cw = (b.w - 20 - (cols - 1) * 8) / cols;
             return (
               <g key={b.i}>
-                <ellipse cx={b.x + b.w / 2} cy={GROUND + 6} rx={b.w * 0.75} ry="16" className="hero-pool" style={{ animationDelay: d }} />
+                <ellipse cx={b.x + b.w / 2} cy={GROUND + 6} rx={b.w * 0.75} ry="16" className="hero-pool" style={{ transitionDelay: d }} />
                 {b.roof === "tri" && <path d={`M${b.x - 4} ${top} L${b.x + b.w / 2} ${top - 22} L${b.x + b.w + 4} ${top} Z`} fill="#232c55" />}
                 <rect x={b.x} y={top} width={b.w} height={b.h} rx="4" fill="#1b2347" stroke="#2f3a6b" />
                 {b.roof === "flat" && <rect x={b.x - 3} y={top - 6} width={b.w + 6} height="8" rx="3" fill="#2a3463" />}
                 {Array.from({ length: rows * cols }).map((_, k) => (
-                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ animationDelay: `${0.9 + b.i * 0.42 + (k % 3) * 0.12}s` }} />
+                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ transitionDelay: `${b.i * 0.2 + (k % 3) * 0.08}s` }} />
                 ))}
-                {b.roof === "awning" && <path d={`M${b.x - 5} ${GROUND - 44} h${b.w + 10} l-6 12 h-${b.w - 2} Z`} className="hero-awning" style={{ animationDelay: d }} />}
-                <rect x={b.x + b.w / 2 - 11} y={GROUND - 30} width="22" height="30" rx="2" className="hero-door" style={{ animationDelay: d }} />
-                <text x={b.x + b.w / 2} y={GROUND - 36} textAnchor="middle" className="hero-sign" style={{ animationDelay: d }}>{b.name}</text>
+                {b.roof === "awning" && <path d={`M${b.x - 5} ${GROUND - 44} h${b.w + 10} l-6 12 h-${b.w - 2} Z`} className="hero-awning" style={{ transitionDelay: d }} />}
+                <rect x={b.x + b.w / 2 - 11} y={GROUND - 30} width="22" height="30" rx="2" className="hero-door" style={{ transitionDelay: d }} />
+                <text x={b.x + b.w / 2} y={GROUND - 36} textAnchor="middle" className="hero-sign" style={{ transitionDelay: d }}>{b.name}</text>
               </g>
             );
           })}
           <rect x="0" y={GROUND} width={width} height="26" fill="#0a0e20" />
           <rect x="0" y={GROUND} width={width} height="1.5" fill="#39457a" />
         </svg>
+      </div>
+      <div aria-hidden="true" className="hero-band">
+        <div className="hero-band-run">
+          {[0, 1].map((r) => (
+            <span key={r} className="flex shrink-0 items-center">
+              {BAND.map((t) => <span key={t} className="flex items-center"><span className="px-5">{t}</span><span>✦</span></span>)}
+            </span>
+          ))}
+        </div>
       </div>
     </section>
   );
