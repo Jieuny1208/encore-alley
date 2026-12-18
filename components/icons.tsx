@@ -1,0 +1,42 @@
+// 선 아이콘 모음 (직접 그린 것). 크기와 색은 글자 크기와 글자색을 따른다.
+const P: Record<string, React.ReactNode> = {
+  bulb: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.200A6 6 0 0 0 12 3Z" /></>,
+  flame: <path d="M12 3c.5 3-2.5 4.5-2.5 7.500a2.5 2.5 0 0 0 5 0c0-.8-.3-1.5-.7-2 2.2 1 3.7 3.2 3.7 5.700a5.5 5.5 0 0 1-11 0C6.5 9.5 10.5 7.5 12 3Z" />,
+  ticket: <><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" /><path d="M14 6v12" strokeDasharray="2 2" /></>,
+  store: <><path d="M4 10v9h16v-9" /><path d="M3 10l1.5-5h15l1.5 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" /><path d="M10 19v-5h4v5" /></>,
+  map: <><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" /><path d="M9 4v14M15 6v14" /></>,
+  chart: <><path d="M4 20V4M4 20h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></>,
+  share: <><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="6" r="2.5" /><circle cx="18" cy="18" r="2.5" /><path d="m8.2 10.9 7.6-3.800M8.2 13.100l7.6 3.8" /></>,
+  check: <path d="m5 12.5 4.5 4.500L19 7.5" />,
+  arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+  back: <path d="M19 12H5m5-5-5 5 5 5" />,
+  home: <><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /></>,
+  play: <path d="M7 5v14l12-7L7 5Z" />,
+  users: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20a6 6 0 0 1 12 0" /><path d="M16 5.200a3.2 3.2 0 0 1 0 5.600M17 14.500a6 6 0 0 1 4 5.5" /></>,
+  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  bag: <><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V7a3 3 0 0 1 6 0v1" /></>,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.500V12l3 2" /></>,
+};
+
+export type IconName = keyof typeof P;
+
+export function Icon({ name, className = "", size = "1.1em" }: { name: IconName | string; className?: string; size?: string | number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`inline-block shrink-0 align-[-0.15em] ${className}`}>
+      {P[name]}
+    </svg>
+  );
+}
+
+/** 서비스 표지: 골목 지붕 아래 켜진 창 (자체 제작) */
+export function Mark({ size = 28 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="shrink-0">
+      <rect width="32" height="32" rx="9" fill="#151d36" />
+      <path d="M6 15 16 7l10 8" fill="none" stroke="#ffd98a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="9" y="15" width="14" height="10" rx="1.5" fill="#ffb53a" />
+      <rect x="14" y="19" width="4" height="6" rx="0.8" fill="#7a3a05" />
+    </svg>
+  );
+}

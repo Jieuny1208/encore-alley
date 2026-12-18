@@ -1,0 +1,112 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRole } from "@/lib/client";
+import { Icon, Mark } from "./icons";
+import { TextSize } from "./textsize";
+
+const MINE = {
+  audience: { href: "/audience", t: "예약", icon: "ticket" },
+  owner: { href: "/owner", t: "내 가게", icon: "store" },
+};
+const REST = [
+  { href: "/map", t: "골목 지도", icon: "map" },
+  { href: "/gu", t: "자치구", icon: "chart" },
+  { href: "/demo", t: "체험", icon: "play" },
+];
+const NAV = [{ href: "/audience", t: "관객 예약", icon: "ticket" }, { href: "/owner", t: "사장님", icon: "store" }, ...REST];
+// 역할을 골랐으면 그 역할의 메뉴만 보여 준다
+const navFor = (role: "audience" | "owner" | null) => (role ? [MINE[role], ...REST] : NAV);
+
+export function SiteHeader() {
+  const path = usePathname();
+  const [role] = useRole();
+  return (
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-night/85 backdrop-blur">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <Mark />
+          <span className="whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight">앙코르 골목</span>
+        </Link>
+        <nav aria-label="주 메뉴" className="hidden items-center gap-1 md:flex">
+          {navFor(role).map((n) => {
+            const on = path === n.href;
+            return (
+              <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${on ? "bg-panel2 text-glow2" : "text-dim hover:text-ink"}`}>
+                {n.t}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex shrink-0 items-center gap-2">
+        <TextSize />
+        {role ? (
+          <Link href="/?role=choose" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
+            <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
+            {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
+          </Link>
+        ) : (
+          <Link href="/#start" className="rounded-lg bg-glow px-3.5 py-2 text-sm font-bold text-[#1a1200]">시작하기</Link>
+        )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** 휴대폰 하단 메뉴 */
+export function TabBar() {
+  const path = usePathname();
+  const [role] = useRole();
+  const tabs = [{ href: "/", t: "홈", icon: "home" }, ...navFor(role)].slice(0, 5);
+  return (
+    <nav aria-label="하단 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+        {tabs.map((n) => {
+          const on = path === n.href;
+          return (
+            <li key={n.href}>
+              <Link href={n.href} aria-current={on ? "page" : undefined} className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] ${on ? "font-bold text-glow2" : "text-dim"}`}>
+                <Icon name={n.icon} size={20} />
+                {n.t}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-16 border-t border-line/70">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Mark size={24} />
+            <span className="font-extrabold">앙코르 골목</span>
+          </div>
+          <p className="mt-3 max-w-sm leading-6 text-dim">공연 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫힌 골목에 불이 켜지는 서비스.</p>
+          <p className="mt-3 text-xs leading-5 text-dim">시연용 가상 일정과 가상 점포로 동작합니다. 결제는 모두 모의 결제이며 실제로 청구되지 않습니다.</p>
+        </div>
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-dim">서비스</h2>
+          <ul className="mt-3 flex flex-col gap-2">
+            {NAV.map((n) => (
+              <li key={n.href}><Link href={n.href} className="text-ink/90 hover:text-glow2">{n.t}</Link></li>
+            ))}
+            <li><Link href="/sources" className="text-ink/90 hover:text-glow2">데이터 출처</Link></li>
+            <li><Link href="/inquiry" className="text-ink/90 hover:text-glow2">문의·기능 요청</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-dim">만든 팀</h2>
+          <p className="mt-3 font-bold">해치 24시</p>
+          <p className="mt-1 leading-6 text-dim">2026 서울 야간경제 활성화 해커톤<br />01 골목 연결</p>
+          <p className="mt-3 text-xs leading-5 text-dim">데이터: 서울 열린데이터광장</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

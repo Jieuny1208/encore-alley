@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: #f5f6fb;
+  --color-panel: #ffffff;
+  --color-panel2: #eef1f8;
+  --color-line: #d9deec;
+  --color-ink: #151b30;
+  --color-dim: #5a6585;
+  --color-glow: #f7a51c;
+  --color-glow2: #9a5200;
+  --color-ok: #0c8f61;
+  --color-bad: #cf3d3d;
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: #f5f6fb;
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(1100px 520px at 50% -220px, #ffe9bd 0%, #f5f6fb 62%) fixed;
+  color: #151b30;
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  letter-spacing: -0.01em;
+  font-feature-settings: "tnum" 0, "ss06";
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.2; }
+  15% { opacity: 1; }
+  25% { opacity: 0.4; }
+  40% { opacity: 1; }
+  100% { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 181, 58, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 181, 58, 0); }
+}
+.lit-on { animation: flicker 1.1s ease-out both; }
+.rise { animation: rise 0.35s ease-out both; }
+.pulse-glow { animation: pulseGlow 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-on, .rise, .pulse-glow { animation: none; }
+}
+
+/* 지도 위 골목 이름표 */
+.leaflet-tooltip.alley-label {
+  background: #ffffff;
+  border: 1px solid #d9deec;
+  border-radius: 8px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #151b30;
+  box-shadow: 0 1px 3px rgba(21, 27, 48, 0.12);
+}
+.leaflet-tooltip.alley-label::before {
+  display: none;
+}
+.leaflet-container {
+  font-family: inherit;
 }

@@ -1,0 +1,64 @@
+"use client";
+import { useEffect, useId, useRef, useState } from "react";
+
+/** 서비스에서 쓰는 낯선 말 풀이 */
+export const GLOSS: Record<string, string> = {
+  약정: "사장님이 미리 정해 두는 조건부 약속입니다. \"예약이 이만큼 모이면 연장해서 연다\"고 걸어 두는 것이고, 조건이 안 맞으면 열지 않아도 됩니다.",
+  문턱: "가게가 문을 열기로 한 최소 조건입니다. 예: 내 가게 예약 2건 이상, 함께 여는 가게 3곳 이상.",
+  점등: "조건이 맞아 가게의 연장영업이 확정된 상태입니다. 여러 가게가 함께 확정되면 골목에 불이 켜졌다고 표시합니다.",
+  "확정까지": "골목의 연장영업이 확정되려면 더 필요한 예약 팀 수입니다. 0이 되면 예약과 영업이 함께 확정됩니다.",
+  예약금: "예약할 때 거는 1인 5,000원입니다. 가게가 확정되기 전에는 결제되지 않고, 확정되면 결제된 뒤 식대에서 그대로 빠집니다. 조건이 안 맞으면 자동으로 취소됩니다.",
+  실수령: "매출에서 식재료 원가, 수수료, 연장 시간 인건비와 공과금을 뺀 뒤 사장님에게 남는 돈입니다.",
+  손익분기: "남는 돈이 0원이 되는 지점입니다. 예약이 이보다 많으면 이익, 적으면 손해입니다.",
+  노쇼: "예약하고 오지 않는 것입니다. 이 경우 예약금은 돌려주지 않고 가게에 지급됩니다.",
+  "골목 야간 영업률": "골목 점포 가운데 오늘 밤 연장영업이 확정된 곳의 비율입니다.",
+  "전체 야간 영업률": "모든 골목의 점포 가운데 오늘 밤 연장영업이 확정된 곳의 비율입니다.",
+  "연장 참여 전환율": "안내를 받은 점포 가운데 약정을 건 곳의 비율입니다.",
+  "점포 확정률": "약정을 건 점포 가운데 실제로 조건이 맞아 확정된 곳의 비율입니다.",
+  이행률: "확정된 예약 가운데 손님이 실제로 가게에 온 비율입니다.",
+  "확정 근접도": "확정까지 남은 예약이 적을수록 높은 점수입니다. 조금만 더 모으면 열리는 골목을 먼저 보여 주기 위한 값입니다.",
+};
+
+/** 낯선 말 옆에 붙는 물음표. 누르면 풀이가 나온다. */
+export function Help({ k }: { k: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  if (!GLOSS[k]) return null;
+  return (
+    <span ref={ref} className="relative inline-block align-middle">
+      <button
+        type="button"
+        aria-label={`${k} 뜻 보기`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className="ml-1 grid h-[1.15rem] w-[1.15rem] place-items-center rounded-full border border-dim/50 bg-panel text-[0.6875rem] font-bold leading-none text-dim hover:border-glow2 hover:text-glow2"
+      >
+        ?
+      </button>
+      {open && (
+        <span id={id} role="note" className="absolute left-1/2 top-full z-40 mt-2 block w-64 max-w-[78vw] -translate-x-1/2 rounded-xl border border-line bg-panel p-3 text-left text-xs font-normal leading-5 text-ink shadow-[0_12px_30px_rgba(21,27,48,0.18)]">
+          <b className="mb-0.5 block text-glow2">{k}</b>
+          {GLOSS[k]}
+        </span>
+      )}
+    </span>
+  );
+}
