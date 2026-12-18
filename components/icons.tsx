@@ -42,6 +42,22 @@ export function LitHouse({ size = 22 }: { size?: number }) {
 }
 
 /** 서비스 표지: 밤 골목에서 열리는 가게 문과 쏟아지는 불빛 (자체 제작). app/icon.svg 와 같은 그림이다 */
+/** 챗봇 단추: 앱 아이콘과 같은 밤 색·불빛 색으로 그린 말풍선. 점 세 개로 「대화」임을 바로 알 수 있게 한다 */
+export function ChatMark({ size = 56 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 56 56" width={size} height={size} aria-hidden="true" className="shrink-0">
+      <defs>
+        <linearGradient id="cbn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0a0d1c" /><stop offset="1" stopColor="#2a1250" /></linearGradient>
+        <radialGradient id="cbg" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stopColor="#ffb019" stopOpacity="0.5" /><stop offset="1" stopColor="#ffb019" stopOpacity="0" /></radialGradient>
+        <linearGradient id="cbd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff3c4" /><stop offset="0.5" stopColor="#ffb019" /><stop offset="1" stopColor="#ff5a8a" /></linearGradient>
+      </defs>
+      <path d="M14 5h28a11 11 0 0 1 11 11v15a11 11 0 0 1-11 11h-3l1.5 9.5L28 42H14A11 11 0 0 1 3 31V16A11 11 0 0 1 14 5Z" fill="url(#cbn)" stroke="#ffb019" strokeOpacity="0.9" strokeWidth="2" />
+      <path d="M14 5h28a11 11 0 0 1 11 11v15a11 11 0 0 1-11 11h-3l1.5 9.5L28 42H14A11 11 0 0 1 3 31V16A11 11 0 0 1 14 5Z" fill="url(#cbg)" />
+      <g fill="url(#cbd)"><circle cx="17" cy="23.5" r="4" /><circle cx="28" cy="23.5" r="4" /><circle cx="39" cy="23.5" r="4" /></g>
+    </svg>
+  );
+}
+
 export function Mark({ size = 28 }: { size?: number }) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="shrink-0">

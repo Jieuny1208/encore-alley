@@ -94,6 +94,7 @@ export default function MyPage() {
                     <dd className="font-medium">{r.district} {r.alleyName}</dd>
                     <dt className="text-dim">공연</dt>
                     <dd className="font-medium">{r.event.venue} · {r.event.title}</dd>
+                    {r.walk != null && <><dt className="text-dim">가는 길</dt><dd className="font-medium">공연장에서 걸어서 약 {r.walk}분 <span className="text-xs font-normal text-dim">(직선거리 어림)</span></dd></>}
                     <dt className="text-dim">여는 시간</dt>
                     <dd className="font-medium tabular-nums">{r.event.openHours}</dd>
                     <dt className="text-dim">예약번호</dt>

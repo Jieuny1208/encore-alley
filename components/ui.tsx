@@ -46,7 +46,7 @@ export function Shell({ title, sub, children, action }: { title: string; sub?: s
       <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-8">
         {children}
         <p className="mt-8 text-center text-xs text-dim md:hidden">
-          <Link href="/inquiry" className="underline underline-offset-2">문의·기능 요청</Link>
+          <Link href="/inquiry" className="underline underline-offset-2">문의</Link>
           <span className="mx-2">·</span>
           <Link href="/sources" className="underline underline-offset-2">데이터 출처</Link>
         </p>

@@ -1,4 +1,4 @@
-// 문의·기능 요청 보관. 상태와 같은 표(encore_state)의 "inquiries" 줄에 모아 둔다. Supabase가 없으면 서버 메모리.
+// 문의 보관. 상태와 같은 표(encore_state)의 "inquiries" 줄에 모아 둔다. Supabase가 없으면 서버 메모리.
 export const KINDS = ["문의", "기능 요청", "오류 신고"] as const;
 /** 골목 단위 참여 신청(/join). 문의 양식의 구분에는 나오지 않고 문의함에만 모인다 */
 export const JOIN = "참여 신청" as const;

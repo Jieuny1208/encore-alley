@@ -653,7 +653,7 @@ export function Landing({ view = "home" }: { view?: LandingView }) {
             </div>
             <div className="flex flex-col gap-2 justify-self-center md:justify-self-end">
               <Link href="/sources" className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-panel2/60 px-4 text-sm font-medium hover:border-dim/60">데이터 출처 <Icon name="arrow" /></Link>
-              <Link href="/inquiry" className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-panel2/60 px-4 text-sm font-medium hover:border-dim/60">문의·기능 요청 <Icon name="arrow" /></Link>
+              <Link href="/inquiry" className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-panel2/60 px-4 text-sm font-medium hover:border-dim/60">문의 <Icon name="arrow" /></Link>
             </div>
           </div>
         </section>

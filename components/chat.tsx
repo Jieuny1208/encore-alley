@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { currentAlley, isEmbed } from "@/lib/client";
-import { Mark } from "@/components/icons";
+import { ChatMark, Mark } from "@/components/icons";
 
 type Msg = { role: "user" | "assistant"; content: string; ai?: boolean };
 const HINTS = ["골목이 안 열리면 어떻게 되나요?", "점주는 얼마를 내나요?", "팝업도 등록할 수 있나요?", "서울시 정책과 어떻게 이어지나요?"];
@@ -56,10 +56,10 @@ export function ChatHelper() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="안내 도우미 열기"
-          className="chat-fab fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-14 w-14 place-items-center overflow-hidden rounded-[14px] shadow-[0_8px_24px_rgba(21,27,48,0.35)] transition-transform hover:scale-105 md:bottom-6 md:right-6"
+          className="chat-fab fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-14 w-14 place-items-center drop-shadow-[0_8px_14px_rgba(21,27,48,0.4)] transition-transform hover:scale-105 md:bottom-6 md:right-6"
           title="무엇이든 물어보세요"
         >
-          <Mark size={56} />
+          <ChatMark size={56} />
         </button>
       )}
       {open && (

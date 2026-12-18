@@ -35,7 +35,7 @@ export default function InquiryPage() {
   };
 
   return (
-    <Shell title="문의·기능 요청" sub="쓰다가 막힌 점, 있었으면 하는 기능을 알려 주세요.">
+    <Shell title="문의" sub="쓰다가 막힌 점, 있었으면 하는 기능을 알려 주세요.">
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {done ? (
           <HaechiGuide pose="basic" height={128} title={<h2 className="text-lg font-extrabold">잘 받았습니다</h2>}>

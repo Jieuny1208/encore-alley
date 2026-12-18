@@ -171,7 +171,7 @@ export function SiteFooter() {
             <li><Link href="/policy" className="text-white/85 hover:text-[#ffd98a]">정책 연계</Link></li>
             <li><Link href="/join" className="text-white/85 hover:text-[#ffd98a]">골목 참여 신청</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
-            <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>
+            <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의</Link></li>
           </ul>
         </div>
         <div>

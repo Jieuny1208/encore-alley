@@ -5,6 +5,10 @@ import { perkOf,
 import { ALLEYS, alleyId, eventOf } from "./seed";
 import { menuBoard } from "./menu";
 import { REAL_MENUS_AT } from "./realMenus";
+import { REAL_WALK } from "./realWalk";
+
+/** 공연장에서 이 가게까지 걸어서 몇 분인지(직선거리로 어림). 공연장이 한 곳으로 정해지지 않은 골목과 위치를 모르는 가게는 null */
+const walkOf = (alley: string | undefined, name: string): number | null => REAL_WALK[alleyId(alley)]?.[name]?.[1] ?? null;
 
 /** 예약번호: 관객 입장 QR과 점주 예약 목록을 짝짓는 번호 */
 export const resNo = (id: string) => (id.startsWith("seed") ? `S-${id.slice(4).padStart(3, "0")}` : `A-${id.replace(/\D/g, "").padStart(3, "0")}`);
@@ -29,7 +33,7 @@ const mine = (r: Reservation, s: State) => {
   const shop = s.shops.find((v) => v.id === r.shopId)!;
   const deposit = r.party * DEPOSIT_PER_PERSON;
   return {
-    id: r.id, no: resNo(r.id), shopId: r.shopId, shopName: shop.name, menu: shop.menu, nick: r.nick, party: r.party, status: r.status,
+    id: r.id, no: resNo(r.id), shopId: r.shopId, shopName: shop.name, menu: shop.menu, walk: walkOf(s.alley, shop.name), nick: r.nick, party: r.party, status: r.status,
     lit: r.lit, checkedIn: r.checkedIn, bill: r.bill, paid: r.paid, deposit, ticket: !!r.ticket, perk: perkOf(shop),
     due: r.bill == null ? null : Math.max(0, r.bill - deposit),
     // 확정 전에는 언제든, 확정 뒤에는 공연이 시작되기 전까지 취소할 수 있다
@@ -48,7 +52,7 @@ export function audienceView(s: State, cid: string) {
     const r = rec.find((x) => x.shopId === v.id);
     const isLit = g.lit.includes(v.id);
     return {
-      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v, alleyId(s.alley)),
+      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v, alleyId(s.alley)), walk: walkOf(s.alley, v.name),
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:

@@ -206,7 +206,7 @@ export default function AudiencePage() {
         </div>
 
         <p className="rounded-xl border border-line bg-panel2/60 px-3 py-2 text-sm leading-6 text-dim">
-          <b className="text-ink">실제 가게 · 제휴 전</b> — 이 골목에서 평소 일찍 닫는 실제 가게입니다(공개 영업시간 {REAL_SHOPS_AT} 확인). 아직 제휴 전이라 열겠다는 조건과 메뉴는 시연용 가정이고, 여기서 한 예약은 가게에 전달되지 않습니다.
+          <b className="text-ink">실제 가게 · 제휴 전</b> — 이 골목에서 평소 일찍 닫는 실제 가게입니다(공개 영업시간 {REAL_SHOPS_AT} 확인). 아직 제휴 전이라 열겠다는 조건과 앙코르 세트는 시연용 가정이고, 여기서 한 예약은 가게에 전달되지 않습니다.{data.shops.some((s) => s.walk != null) && " 도보 시간은 공연장에서 가게까지의 직선거리로 어림한 값입니다."}
         </p>
 
         {groups.map((g) => ({ ...g, list: g.list.filter((s) => kind === "전체" || s.kind === kind) })).filter((g) => g.list.length > 0).map((g) => {
@@ -224,6 +224,7 @@ export default function AudiencePage() {
                       {s.pickup && <Tag tone="ok">포장 픽업</Tag>}
                     </div>
                     {s.addr && <p className="mt-1 text-sm text-dim">{s.addr}{s.closes && <> · 평소 <b className="text-ink">{s.closes}</b>에 닫는 가게</>}</p>}
+                    {s.walk != null && <p className="mt-1 flex items-start gap-1 text-sm font-bold leading-6 text-ink"><span className="text-glow2"><Icon name="map" /></span><span>{ev.venue}에서 <span className="whitespace-nowrap">걸어서 약 {s.walk}분</span></span></p>}
                     <p className="mt-1.5 text-base font-bold leading-6">{s.menu} <span className="ml-1 whitespace-nowrap font-extrabold text-glow2">{won(s.menuPrice)}</span></p>
                     {s.perk && <p className={`mt-1 text-sm ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? "티켓 혜택" : "티켓 인증하면"} · {s.perk}</p>}
                     <p className="mt-1 text-sm text-dim">
@@ -287,6 +288,7 @@ export default function AudiencePage() {
               if (await run({ type: "reserve", cid, nick: n, shopId: pick.id, party, ticket })) setPick(null);
             }}
           >
+            {pick.walk != null && <p className="flex items-center gap-1.5 text-sm font-bold"><span className="text-glow2"><Icon name="map" /></span>{ev.venue}에서 걸어서 약 {pick.walk}분 <span className="font-medium text-dim">· {pick.addr}</span></p>}
             <section aria-label="메뉴판" className="rounded-xl border border-line bg-panel2/60 p-3">
               <h3 className="text-sm font-bold">메뉴판</h3>
               {pick.menus.filter((m) => m.main).map((m) => (
