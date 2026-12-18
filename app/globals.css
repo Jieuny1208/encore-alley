@@ -232,6 +232,8 @@ button:disabled {
 .is-lit .hero-spark { animation-name: hero-rise; animation-timing-function: ease-out; animation-iteration-count: infinite; }
 @keyframes hero-rise { 0% { transform: translateY(0) scale(1); opacity: 0; } 12% { opacity: 0.95; } 100% { transform: translateY(-420px) scale(0.3); opacity: 0; } }
 .hero-band { position: relative; overflow: hidden; background: #ffb019; color: #1a1200; font-weight: 900; font-size: 15px; letter-spacing: 0.04em; padding: 11px 0; transform: rotate(-1.2deg) scale(1.03); margin-top: -8px; box-shadow: 0 -6px 40px rgba(255, 150, 20, 0.45); }
+/* 좁은 화면에서는 기울어진 띠가 골목 바닥선 위로 올라와 가게 문과 해치 발을 가리지 않게 한다 */
+@media (max-width: 1023px) { .hero-band { margin-top: 0; } }
 .hero-band-run { display: flex; width: max-content; animation: hero-run 26s linear infinite; }
 @keyframes hero-run { to { transform: translateX(-50%); } }
 @keyframes hero-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
@@ -278,6 +280,11 @@ html[data-theme="dark"] .haechi-stage { background: transparent; border-color: t
 @media (prefers-reduced-motion: reduce) { .hero-chip, .hero-hit { animation: none; } }
 
 /* 가로등: 꺼진 골목에서도 은은하게, 불이 켜지면 더 환하게 */
+/* 해치: 꺼진 골목에서는 아예 보이지 않고, 옆 가게에 불이 들어오는 순간 제 색 그대로 나타난다.
+   흐리게 섞이는 중간 단계가 없도록 투명도는 건드리지 않고 보임·숨김만 바꾼다. 색·밝기 효과도 주지 않는다 */
+.hero-haechi { visibility: hidden; }
+.is-lit .hero-haechi { visibility: visible; transition: visibility 0s var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { .is-lit .hero-haechi { transition: none; } }
 .hero-lamp { fill: #ffd98a; filter: drop-shadow(0 0 6px #ffb019) drop-shadow(0 0 16px rgba(255, 160, 40, 0.9)); }
 .hero-lamp-cone { fill: #ffb84a; opacity: 0.1; transition: opacity 0.6s; }
 .hero-lamp-pool { fill: #ffb019; opacity: 0.32; filter: blur(5px); transition: opacity 0.6s; }

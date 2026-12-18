@@ -20,8 +20,17 @@ const GAP = 14;
 const GROUND = 210;
 const STARS = [[40, 30], [130, 62], [215, 22], [300, 80], [388, 38], [470, 14], [545, 70], [640, 30], [720, 58], [810, 20], [880, 74], [955, 36], [60, 96], [760, 100], [500, 104]];
 
-const placed = BUILDINGS.map((b, i) => ({ ...b, i, x: 20 + BUILDINGS.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) }));
-const width = 26 + BUILDINGS.reduce((a, v) => a + v.w + GAP, 0);
+// 해치(서울특별시, 공공누리 제4유형): 건물 사이에 따로 자리를 내어 세운다. 원본 그림을 비율 그대로 줄이기만 하고,
+// 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않고 불이 켜지면 제 색 그대로 나타난다.
+const HAECHI = [
+  { after: 2, file: "sit", w: 76, h: 92 }, // 원본 427×518
+  { after: 4, file: "idea", w: 71, h: 116 }, // 원본 432×705
+  { after: 6, file: "basic", w: 88, h: 98 }, // 원본 519×575
+] as const;
+const slotBefore = (i: number) => HAECHI.filter((h) => h.after < i).reduce((a, h) => a + h.w + GAP, 0);
+const placed = BUILDINGS.map((b, i) => ({ ...b, i, x: 20 + BUILDINGS.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) + slotBefore(i) }));
+const haechi = HAECHI.map((h) => ({ ...h, x: placed[h.after].x + placed[h.after].w + GAP }));
+const width = 26 + BUILDINGS.reduce((a, v) => a + v.w + GAP, 0) + slotBefore(BUILDINGS.length);
 // 공연 끝난 관객의 한마디. 유행어는 금방 바뀌니 여기 문장만 바꾸면 된다
 const TALK = [
   "공연 끝났는데 벌써 집 가라고요?",
@@ -246,6 +255,9 @@ export function NightHero() {
           ))}
           <rect x="0" y={GROUND} width={width} height="26" fill="#0a0e20" />
           <rect x="0" y={GROUND} width={width} height="1.5" fill="#39457a" />
+          {haechi.map((h) => (
+            <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--d": `${h.after * 0.09}s` } as React.CSSProperties} />
+          ))}
         </svg>
       </div>
       <div aria-hidden="true" className="hero-band">

@@ -179,6 +179,7 @@ export function SiteFooter() {
           <p className="mt-3 font-bold">해치 24시</p>
           <p className="mt-1 leading-6 text-white/60">2026 서울 야간경제 활성화 해커톤<br />01 골목 연결</p>
           <p className="mt-3 text-xs leading-5 text-white/60">데이터: 서울 열린데이터광장</p>
+          <p className="mt-1 text-xs leading-5 text-white/60">캐릭터 「해치」 ⓒ 서울특별시 · 공공누리 제4유형, 원본 그대로 사용</p>
           <p className="mt-3 text-xs"><Link href="/admin" className="text-white/60 underline underline-offset-2 hover:text-[#ffd98a]">관리자 페이지 (팀원 전용 · 암호 필요)</Link></p>
         </div>
       </div>
