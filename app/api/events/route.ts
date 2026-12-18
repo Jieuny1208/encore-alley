@@ -1,6 +1,7 @@
 // 서울시 문화행사 정보(OA-15486). 오늘 열리는 실제 행사 가운데 각 골목 가까이에서 열리는 것을 고른다.
 // 예약·약정에 쓰는 일정은 시연용 가상 자료이고, 여기서 주는 행사는 실제 자료다.
 import { ALLEYS } from "@/lib/seed";
+import { approvedOn } from "@/lib/userEvents";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ const PER_ALLEY = 6;
 // 공연·축제를 전시·교육보다 먼저 보여 준다
 const RANK = ["콘서트", "클래식", "뮤지컬/오페라", "연극", "무용", "국악", "독주/독창회", "축제", "영화", "기타"];
 
-export type NearEvent = { title: string; kind: string; place: string; time: string; link: string | null; free: boolean; lat: number; lng: number; dist: number };
+export type NearEvent = { title: string; kind: string; place: string; time: string; link: string | null; free: boolean; lat: number; lng: number; dist: number; user?: boolean };
 type Row = Record<string, string>;
 const g = globalThis as unknown as { __events?: { at: number; day: string; data: Loaded } };
 
@@ -65,7 +66,17 @@ export async function GET() {
     if (!g.__events || g.__events.day !== day || Date.now() - g.__events.at > 30 * 60 * 1000) {
       g.__events = { at: Date.now(), day, data: await load(day) };
     }
-    return Response.json({ day, ...g.__events.data, ok: true }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
+    // 주최자가 직접 등록하고 운영자가 게시한 행사(팝업·소규모 공연)를 앞에 붙인다
+    const mine = await approvedOn(day).catch(() => []);
+    const byAlley = { ...g.__events.data.byAlley };
+    const totals = { ...g.__events.data.totals };
+    for (const e of mine) {
+      const a = ALLEYS[e.alley];
+      if (!a) continue;
+      byAlley[e.alley] = [{ title: e.title, kind: e.kind, place: e.place, time: e.time, link: e.link ?? null, free: false, lat: a.lat, lng: a.lng, dist: 0, user: true }, ...(byAlley[e.alley] ?? [])];
+      totals[e.alley] = { all: (totals[e.alley]?.all ?? 0) + 1, show: (totals[e.alley]?.show ?? 0) + 1 };
+    }
+    return Response.json({ day, byAlley, totals, ok: true }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch {
     return Response.json({ day, byAlley: g.__events?.data.byAlley ?? {}, totals: g.__events?.data.totals ?? {}, ok: false, reason: "fetch" });
   }

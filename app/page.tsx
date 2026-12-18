@@ -1,4 +1,5 @@
 "use client";
+import { TicketMockButton } from "@/components/ticket";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Haechi, HaechiCredit, HaechiGuide } from "@/components/haechi";
@@ -7,6 +8,7 @@ import { BizSim } from "@/components/bizsim";
 import { PlatformRevenue } from "@/components/platform";
 import { Icon } from "@/components/icons";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/site";
+import { ChatHelper } from "@/components/chat";
 import { Alley, Gauge, Qr, Tag } from "@/components/ui";
 import { chooseAlley, currentAlley, useLive, useRole } from "@/lib/client";
 import { ALLEYS, STAGE } from "@/lib/seed";
@@ -74,6 +76,18 @@ const about = {
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-glow2"><span className="h-px w-6 bg-glow" />{children}</p>
 );
+
+const policy = [
+  { k: "서울시 야간경제 비전", t: "24시간 활력경제도시 서울", d: "밤 시간대의 체류와 소비를 늘리는 것이 목표입니다. 앙코르 골목은 공연이 끝나는 21시부터 자정까지, 바로 그 시간대의 예약 매출을 만듭니다." },
+  { k: "거점", t: "4대 랜드마크 · 광화문", d: "시범 골목인 새문안로5길은 광화문 거점의 바로 뒤 골목입니다. 거점에서 열린 행사의 관객이 흩어지지 않고 배후 골목으로 이어지게 합니다." },
+  { k: "야간 행사", t: "서울 달빛야장", d: "야장은 행사가 열리는 자리와 날에만 밤을 밝힙니다. 앙코르 골목은 야장이 끝난 뒤와 야장이 없는 골목에서, 원래 있던 가게가 문을 열게 합니다." },
+  { k: "제도", t: "야간경제 상생특구 · 기본조례", d: "특구로 지정된 골목에서 실제로 몇 곳이 밤에 열었는지 재는 도구가 됩니다. 확정률·이행률·야간 영업률이 그대로 성과 자료로 남습니다." },
+];
+const proposals = [
+  { t: "성과지표에 「골목별 야간 영업률」 추가", d: "행사 횟수와 방문객 수만이 아니라, 그 밤에 골목 가게가 몇 곳 열었는지를 함께 잽니다." },
+  { t: "서울시 주최 행사 안내에 연장영업 현황 게시", d: "행사 안내 화면에서 배후 골목의 「오늘 밤 확정된 가게」를 바로 볼 수 있게 합니다." },
+  { t: "점포 영업시간을 열린데이터 표준 항목으로", d: "지금은 영업시간 공공 자료가 없어 팀이 직접 조사했습니다. 표준 항목이 되면 모든 골목을 같은 기준으로 볼 수 있습니다." },
+];
 
 export default function Home() {
   const { data } = useLive<AudienceView>("role=audience&cid=");
@@ -230,7 +244,7 @@ export default function Home() {
               <div className="bg-panel2/70 p-4">
                 <dt className="text-xs font-medium text-dim">22시 전에 닫는 가게</dt>
                 <dd className="mt-1 text-2xl font-extrabold tracking-tight">{info.close ? `${info.close.rate}%` : "조사 전"}</dd>
-                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">{info.close ? `외식업 ${info.close.n}곳, 팀 공개 영업시간 조사(2026.12.4.)` : "영업시간 조사를 아직 하지 않은 골목"}</dd>
+                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">{info.close ? `${info.close.roads} 외식업 ${info.close.n}곳, 팀 공개 영업시간 조사(${info.close.at})` : "영업시간 조사를 아직 하지 않은 골목"}</dd>
               </div>
               <div className="bg-panel2/70 p-4">
                 <dt className="text-xs font-medium text-dim">오늘 주변에서 열리는 행사</dt>
@@ -245,7 +259,7 @@ export default function Home() {
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Link href={`/audience?alley=${alley}`} onClick={() => choose("audience")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-glow px-4 text-sm font-bold text-[#1a1200] shadow-[0_6px_16px_rgba(247,165,28,0.3)] hover:bg-[#ffbd4d]">이 골목 예약 보기 <Icon name="arrow" /></Link>
               <Link href={`/owner?alley=${alley}`} onClick={() => choose("owner")} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-panel px-4 text-sm font-medium hover:border-dim/60">사장님 약정</Link>
-              <Link href="/map" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-dim hover:text-ink"><Icon name="map" />지도에서 7곳 비교</Link>
+              <Link href="/map" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-dim hover:text-ink"><Icon name="map" />지도에서 {Object.keys(ALLEYS).length}곳 비교</Link>
             </div>
             <p className="mt-3 text-[0.6875rem] leading-5 text-dim">화면의 공연 일정과 가게는 시연용 가상 자료입니다. 닫는 비율과 주변 행사는 실제 자료입니다.</p>
           </HaechiGuide>
@@ -342,6 +356,7 @@ export default function Home() {
                   <p className="mt-5 text-2xl font-extrabold tracking-tight">{c.v}</p>
                   <p className="mt-2 flex-1 text-sm leading-7 text-ink/80">{c.d}</p>
                   <p className="mt-4 border-t border-line/70 pt-3 text-[0.6875rem] leading-5 text-dim">{c.s}</p>
+                  {c.who === "티켓 예매사" && <TicketMockButton className="mt-3 justify-center" />}
                 </div>
               ))}
             </div>
@@ -399,6 +414,34 @@ export default function Home() {
         </section>
         <div className="h-16 md:h-24" />
 
+        {/* 정책 연계 */}
+        <section id="policy" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-24">
+          <Eyebrow>정책 연계</Eyebrow>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">서울시 야간경제 정책의 빈칸을 채웁니다</h2>
+          <p className="mt-3 max-w-2xl leading-7 text-dim">행사를 여는 정책은 이미 있습니다. 앙코르 골목은 행사가 끝난 뒤 그 사람들이 근처 골목에 머물도록, 가게가 문을 여는 쪽을 맡습니다.</p>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {policy.map((p) => (
+              <div key={p.t} className="rounded-2xl border border-line/80 bg-panel p-6 shadow-[0_1px_2px_rgba(21,27,48,0.05)]">
+                <p className="text-xs font-bold text-glow2">{p.k}</p>
+                <h3 className="mt-1 text-lg font-extrabold tracking-tight">{p.t}</h3>
+                <p className="mt-2 text-sm leading-7 text-ink/80">{p.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 rounded-2xl border border-line/80 bg-panel2/70 p-6">
+            <h3 className="text-base font-extrabold tracking-tight">제도 제안 세 가지</h3>
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {proposals.map((p, i) => (
+                <li key={p.t} className="flex gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-white">{i + 1}</span>
+                  <div><p className="text-sm font-bold">{p.t}</p><p className="mt-1 text-sm leading-6 text-ink/80">{p.d}</p></div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-xs leading-5 text-dim">서울시와 협의한 내용이 아니라 팀의 제안입니다. 정책 이름은 서울시 발표와 대회 공고에 나온 것을 따랐고, 「골목별 야간 영업률」은 자치구 화면에서 이미 계산해 보여 줍니다.</p>
+          </div>
+        </section>
+
         {/* 마무리 안내 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
           <div className="night-band flex flex-col items-start justify-between gap-6 rounded-3xl p-8 md:flex-row md:items-center md:p-10">
@@ -438,6 +481,7 @@ export default function Home() {
       </main>
       <SiteFooter />
       <TabBar />
+      <ChatHelper />
     </>
   );
 }

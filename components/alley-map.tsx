@@ -66,5 +66,5 @@ export default function AlleyMap({ alleys, events, sel, onSelect }: { alleys: Ma
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, sig]);
 
-  return <div ref={box} role="img" aria-label="서울 지도. 골목 일곱 곳의 위치와 점등 여부, 오늘 주변에서 열리는 행사" className="relative z-0 isolate h-[340px] w-full overflow-hidden rounded-xl bg-panel2 lg:h-[520px]" />;
+  return <div ref={box} role="img" aria-label="서울 지도. 골목 열한 곳의 위치와 점등 여부, 오늘 주변에서 열리는 행사" className="relative z-0 isolate h-[340px] w-full overflow-hidden rounded-xl bg-panel2 lg:h-[520px]" />;
 }

@@ -23,6 +23,7 @@ const navFor = (role: "audience" | "owner" | null) => (role ? [MINE[role], ...RE
 const INFO = [
   { href: "/#about", t: "서비스 소개" },
   { href: "/#business", t: "사업 모델" },
+  { href: "/#policy", t: "정책 연계" },
   { href: "/inquiry", t: "문의" },
 ];
 
@@ -127,6 +128,7 @@ export function SiteFooter() {
             ))}
             <li><Link href="/#about" className="text-white/85 hover:text-[#ffd98a]">서비스 소개</Link></li>
             <li><Link href="/#business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
+            <li><Link href="/#policy" className="text-white/85 hover:text-[#ffd98a]">정책 연계</Link></li>
             <li><Link href="/join" className="text-white/85 hover:text-[#ffd98a]">골목 참여 신청</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
             <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>
@@ -137,6 +139,7 @@ export function SiteFooter() {
           <p className="mt-3 font-bold">해치 24시</p>
           <p className="mt-1 leading-6 text-white/60">2026 서울 야간경제 활성화 해커톤<br />01 골목 연결</p>
           <p className="mt-3 text-xs leading-5 text-white/60">데이터: 서울 열린데이터광장</p>
+          <p className="mt-3 text-xs"><Link href="/admin" className="text-white/60 underline underline-offset-2 hover:text-[#ffd98a]">관리자 페이지 (팀원 전용 · 암호 필요)</Link></p>
         </div>
       </div>
     </footer>

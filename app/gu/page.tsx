@@ -7,6 +7,7 @@ import { Alley, Card, Loading, Shell, Tag } from "@/components/ui";
 import { currentAlley, useLive, won } from "@/lib/client";
 import type { AdminView, GuView } from "@/lib/views";
 import { Tonight } from "@/components/tonight";
+import { CloseVsCrowd } from "@/components/guchart";
 
 const pct = (v: number) => Math.round(v * 100) + "%";
 
@@ -47,6 +48,7 @@ export default function GuPage() {
               ))}
             </div>
             <Tonight rows={all.rows} />
+            <CloseVsCrowd />
             <Card>
               <h2 className="text-sm font-bold">골목별 비교</h2>
               <p className="mt-0.5 text-xs text-dim">골목을 누르면 아래에 그 골목의 상세가 나옵니다.</p>

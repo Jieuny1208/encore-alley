@@ -2,7 +2,7 @@
 // SEOUL_API_KEY 가 없으면 공개 sample 키로 호출한다(이 키는 광화문·덕수궁만 응답).
 export const dynamic = "force-dynamic";
 
-const AREAS = ["광화문·덕수궁", "인사동", "DDP(동대문디자인플라자)", "성수카페거리", "건대입구역", "잠실종합운동장", "여의도한강공원"];
+const AREAS = ["광화문·덕수궁", "인사동", "DDP(동대문디자인플라자)", "성수카페거리", "건대입구역", "잠실종합운동장", "여의도한강공원", "혜화역", "익선동", "이태원 관광특구", "서촌"];
 const KEY = process.env.SEOUL_API_KEY || "sample";
 
 type Crowd = { area: string; level: string | null; min: number | null; max: number | null; time: string | null };

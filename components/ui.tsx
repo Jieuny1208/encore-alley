@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { Help } from "./term";
 import { isEmbed } from "@/lib/client";
+import { ChatHelper } from "./chat";
 import { SiteFooter, SiteHeader, TabBar } from "./site";
 
 export function Shell({ title, sub, children, action }: { title: string; sub?: string; children: React.ReactNode; back?: string | null; action?: React.ReactNode }) {
@@ -41,6 +42,7 @@ export function Shell({ title, sub, children, action }: { title: string; sub?: s
       </main>
       <div className="hidden md:block"><SiteFooter /></div>
       <TabBar />
+      <ChatHelper />
     </>
   );
 }

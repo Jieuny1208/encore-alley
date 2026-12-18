@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ThemeToggle } from "@/components/theme";
+import { TicketMockButton } from "@/components/ticket";
 import { PlatformRevenue } from "@/components/platform";
 import { Alley, Btn, Card, Gauge, Loading, Notice, Qr, Tag } from "@/components/ui";
 import { act, currentAlley, currentRoom, newRoom, useLive, withAlley, won } from "@/lib/client";
@@ -23,6 +24,7 @@ export default function DemoPage() {
   const [tab, setTab] = useState<Tab>("ops");
   const [now, setNow] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [auto, setAuto] = useState<string | null>(null); // 자동 시연이 지금 하는 일
   const [nextRoom] = useState(newRoom); // 「새 방으로 다시 시작」이 갈 방
 
   // 들어올 때마다 나만 쓰는 시연 방을 만든다. 주소에 방 번호가 있으면 그 방에 함께 들어간다
@@ -50,6 +52,46 @@ export default function DemoPage() {
     setOk(e ? null : (done ?? null));
     await reload();
     if (refresh && !e) setFrames((f) => f + 1);
+    setBusy(false);
+  };
+  // 10초 자동 시연: 예약 → 점등 → 입장 확인 → 식대 청구 → 결제를 차례로 실행한다
+  const runAuto = async () => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const get = (q: string) => fetch(withAlley(`/api/state?${q}`), { cache: "no-store" }).then((r) => r.json());
+    const cid = `auto-${room}`;
+    const step = async (label: string, a: Parameters<typeof act>[0]) => {
+      setAuto(label);
+      const e = await act(a);
+      await reload();
+      if (e) throw new Error(e);
+      await wait(1300);
+    };
+    setBusy(true);
+    setMsg(null);
+    setOk(null);
+    try {
+      setAuto("0/5 · 확정 직전 상태로 준비");
+      const e0 = await act({ type: "reset", preset: "almost", instant: true });
+      if (e0) throw new Error(e0);
+      setFrames((f) => f + 1);
+      await reload();
+      await wait(900);
+      const a = (await get("role=admin")) as AdminView;
+      const shop = a.shops.find((v) => v.grows > 0) ?? a.shops.find((v) => v.canAdd);
+      if (!shop) throw new Error("예약할 가게를 찾지 못했어요.");
+      await step(`1/5 · 관객이 ${shop.name} 예약 → 골목 점등`, { type: "reserve", cid, nick: "자동 시연", shopId: shop.id, party: 2 });
+      const mine = ((await get(`cid=${cid}`)) as { mine: { id: string }[] }).mine[0];
+      if (!mine) throw new Error("예약을 찾지 못했어요.");
+      await step("2/5 · 점주가 입장 확인", { type: "checkin", shopId: shop.id, resId: mine.id });
+      await step(`3/5 · 점주가 식대 ${won(shop.menuPrice)} 청구`, { type: "bill", shopId: shop.id, resId: mine.id, amount: shop.menuPrice });
+      await step("4/5 · 관객이 결제 (예약금 1만 원 차감)", { type: "pay", cid, resId: mine.id });
+      setAuto("5/5 · 자치구 지표와 운영사 수입이 늘었습니다");
+      await wait(1500);
+      setOk("자동 시연이 끝났어요. 아래 「자치구에 남는 숫자」와 「운영사 수입」을 확인해 보세요.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "자동 시연을 끝내지 못했어요.");
+    }
+    setAuto(null);
     setBusy(false);
   };
   const local = /localhost|127\.0\.0\.1/.test(origin);
@@ -117,6 +159,10 @@ export default function DemoPage() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-bold">1분 따라 하기</h2>
               <span className="text-xs text-dim">{cur < 0 ? "끝까지 보셨습니다" : `${cur + 1} / ${steps.length} 단계`}</span>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-glow/60 bg-[#fff6e0] p-3">
+              <Btn disabled={busy} onClick={runAuto}><Icon name="play" />{auto ? "자동 시연 중…" : "10초 자동 시연"}</Btn>
+              <p aria-live="polite" className="min-w-0 flex-1 text-sm leading-6">{auto ? <b className="text-glow2">{auto}</b> : <span className="text-dim">시간이 없다면 한 번만 누르세요. 예약 → 골목 점등 → 입장 확인 → 식대 결제 → 수입 증가까지 자동으로 보여 줍니다.</span>}</p>
             </div>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
               {steps.map((x, i) => (
@@ -262,7 +308,12 @@ export default function DemoPage() {
           </Card>
 
           <Card>
-            <h2 className="text-sm font-bold">휴대폰으로 직접 해 보기</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold">티켓 예매사 연동 (계획)</h2>
+              <TicketMockButton />
+            </div>
+            <p className="mt-1 text-xs leading-5 text-dim">예매 완료 화면에 골목 게이지 위젯을 붙이고, 예약한 관객은 가게에서 입장 QR을 보여 줍니다.</p>
+            <h2 className="mt-5 border-t border-line pt-4 text-sm font-bold">휴대폰으로 직접 해 보기</h2>
             <p className="mt-1 text-xs text-dim">QR로 열면 이 방({room})에 함께 들어옵니다.</p>
             <div className="mt-3 flex flex-wrap items-start gap-6">
               {origin && (
