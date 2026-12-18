@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ALLEYS } from "@/lib/seed";
 
 /** 첫 화면 맨 위: 밤 골목에 불이 하나씩 켜지는 그림. 움직임은 CSS 만 쓴다 */
 const BUILDINGS = [
@@ -27,19 +28,32 @@ const TALK = [
   "2차 어디 가? …다 닫았는데?",
 ];
 
+// 첫 질문에 나오는 장소. 닫는 비율은 팀이 조사한 골목 값(lib/seed)을 그대로 쓴다
+const VENUES = [
+  { id: "gwanghwamun", t: "세종문화회관" },
+  { id: "seongsu", t: "성수 팝업·전시" },
+  { id: "ddp", t: "DDP" },
+  { id: "daehakro", t: "대학로 소극장" },
+];
+type Step = "ask" | "dark" | "lit";
+
 const SPARKS = Array.from({ length: 18 }, (_, i) => ({ left: 4 + ((i * 53) % 92), delay: (i % 6) * 0.5, dur: 3 + (i % 4) * 0.7, size: 3 + (i % 3) * 2 }));
 const BAND = ["ENCORE ALLEY", "공연 뒤 한 시간 더", "오늘 밤 문 여는 골목", "예약이 모이면 불이 켜진다", "안 열리면 0원"];
 
 export function NightHero() {
-  const [lit, setLit] = useState(false);
-  const [touched, setTouched] = useState(false);
+  // 고르기 → 닫힌 골목 확인 → 내 예약으로 점등
+  const [step, setStep] = useState<Step>("ask");
+  const [pick, setPick] = useState("gwanghwamun");
   const [count, setCount] = useState(0);
-  // 처음에는 불 꺼진 골목을 잠깐 보여 준 뒤 스스로 켠다
+  const [near, setNear] = useState<Record<string, { all: number }> | null>(null);
+  const lit = step === "lit";
+  const a = ALLEYS[pick];
+  const where = a.name.includes(a.district) ? a.name : `${a.district} ${a.name}`;
+  const close = a.close ?? { rate: 0, n: 0, at: "" };
+  // 오늘 주변에서 실제로 열리는 행사 수(서울시 문화행사 정보). 못 받아오면 줄을 숨긴다
   useEffect(() => {
-    if (touched) return;
-    const t = setTimeout(() => setLit(true), 900);
-    return () => clearTimeout(t);
-  }, [touched]);
+    fetch("/api/events").then((r) => r.json()).then((d) => { if (d?.ok) setNear(d.totals); }).catch(() => {});
+  }, []);
   useEffect(() => {
     if (!lit) return;
     let n = 0;
@@ -52,7 +66,7 @@ export function NightHero() {
   }, [lit]);
   const shown = lit ? count : 0;
   return (
-    <section className={`night-hero relative overflow-hidden text-white ${lit ? "is-lit" : ""}`}>
+    <section className={`night-hero relative overflow-hidden text-white ${lit ? "is-lit" : step === "dark" ? "is-hit" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {SPARKS.map((k, i) => (
           <span key={i} className="hero-spark" style={{ left: `${k.left}%`, width: k.size, height: k.size, animationDelay: `${k.delay}s`, animationDuration: `${k.dur}s` }} />
@@ -73,24 +87,60 @@ export function NightHero() {
         </div>
 
         {/* 점등 전광판: 좁은 화면에서는 제목 바로 아래, 넓은 화면에서는 오른쪽 */}
-        <div className="hero-panel mt-7 self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="hero-panel mt-7 flex min-h-[25.5rem] flex-col self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
           <div className="flex items-center justify-between text-xs font-extrabold tracking-widest">
             <span className="hero-board-time">PM 10:00</span>
-            <span className="text-white/45">새문안로5길 · 시연</span>
+            <span className="text-white/45">{step === "ask" ? "1 / 3 고르기" : step === "dark" ? "2 / 3 지금 골목" : "3 / 3 점등"}</span>
           </div>
-          <p aria-live="polite" className="hero-board-msg mt-3 text-2xl font-extrabold leading-8 sm:text-3xl sm:leading-10">{lit ? `문 연 가게 ${shown}곳` : "전 점포 소등"}</p>
-          <p className="mt-1 text-sm font-bold text-white/55">{lit ? "오늘 밤 24:00까지 함께 엽니다" : "예약이 모이길 기다리는 중"}</p>
-          <div aria-hidden="true" className="mt-4 flex gap-1.5">
-            {BUILDINGS.map((b, i) => <span key={b.name} className={`hero-bulb ${i < shown ? "on" : ""}`} />)}
+          <div aria-live="polite" className="flex flex-1 flex-col">
+            {step === "ask" && (
+              <>
+                <h2 className="mt-4 text-2xl font-extrabold leading-8 sm:text-[1.7rem] sm:leading-9">오늘 밤,<br />어디서 나오세요?</h2>
+                <p className="mt-1 text-sm font-bold text-white/55">공연·전시가 끝나는 곳을 눌러 보세요</p>
+                <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+                  {VENUES.map((v, i) => (
+                    <button key={v.id} type="button" onClick={() => { setPick(v.id); setStep("dark"); }} className="hero-chip min-h-14 rounded-2xl border border-white/20 bg-white/[0.07] px-3 text-left text-[0.9375rem] font-extrabold leading-5" style={{ animationDelay: `${i * 0.35}s` }}>
+                      {v.t}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {step === "dark" && (
+              <>
+                <p className="mt-4 text-sm font-bold text-white/55">{where}</p>
+                <p className="hero-hit mt-1 text-[1.7rem] font-extrabold leading-9">가게 {close.rate}%가<br />이미 문을 닫았어요</p>
+                <p className="mt-2 text-base font-extrabold text-white">이대로 집에 가실 건가요?</p>
+                <p className="mt-2 text-[11px] leading-4 text-white/45">
+                  22시 전에 닫는 비율 · 팀 조사 {close.n}곳 · {close.at}
+                  {near?.[pick]?.all ? ` · 오늘 주변 실제 행사 ${near[pick].all}건(서울시 문화행사 정보)` : ""}
+                </p>
+                <div className="mt-auto pt-4">
+                  <p className="mb-2 text-xs font-bold text-[#ffd58a]">확정까지 딱 1팀 남았습니다 <span className="font-medium text-white/45">(예시)</span></p>
+                  <button type="button" onClick={() => setStep("lit")} className="hero-cta flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffb019] px-4 text-base font-extrabold text-[#1a1200]">
+                    <span aria-hidden="true">🔥</span> 내 예약 1건으로 불 켜기
+                  </button>
+                  <button type="button" onClick={() => setStep("ask")} className="mt-2 min-h-9 w-full text-xs font-bold text-white/55 underline underline-offset-2">다른 곳 고르기</button>
+                </div>
+              </>
+            )}
+            {step === "lit" && (
+              <>
+                <p className="mt-4 text-sm font-bold text-white/55">{where}</p>
+                <p className="hero-board-msg mt-1 text-[1.7rem] font-extrabold leading-9">문 연 가게 {shown}곳</p>
+                <p className="mt-1 text-sm font-bold text-white/70">마지막 한 팀이 채워져 오늘 밤 24:00까지 함께 엽니다</p>
+                <div aria-hidden="true" className="mt-4 flex gap-1.5">
+                  {BUILDINGS.map((b, i) => <span key={b.name} className={`hero-bulb ${i < shown ? "on" : ""}`} />)}
+                </div>
+                <p className="hero-toast show mt-4 self-start">방금 내 예약 1건 · 조건이 맞았습니다</p>
+                <div className="mt-auto pt-4">
+                  <Link href={`/audience?alley=${pick}`} className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-[#ffb019] px-4 text-[0.9375rem] font-extrabold text-[#1a1200]">이 골목 실제로 예약해 보기 →</Link>
+                  <button type="button" onClick={() => { setCount(0); setStep("ask"); }} className="mt-2 min-h-9 w-full text-xs font-bold text-white/55 underline underline-offset-2">처음부터 다시</button>
+                </div>
+              </>
+            )}
           </div>
-          <p className={`hero-toast mt-4 ${lit ? "show" : ""}`}>방금 예약 1건 · 조건이 맞았습니다</p>
-          <button type="button" role="switch" aria-checked={lit} onClick={() => { setTouched(true); setLit((v) => !v); }} className="hero-switch mt-4 flex w-full items-center gap-4 rounded-2xl border border-white/20 bg-white/[0.06] p-3 text-left">
-            <span className="hero-switch-track"><span className="hero-switch-knob" /></span>
-            <span>
-              <span className="block text-[11px] font-bold text-white/60">직접 눌러 보세요</span>
-              <span className="block text-lg font-extrabold">{lit ? "골목 불 끄기" : "골목 불 켜기"}</span>
-            </span>
-          </button>
+          <p className="mt-3 border-t border-white/10 pt-2 text-[10px] leading-4 text-white/35">예약 수와 골목 그림은 설명을 위한 예시입니다. 실제로는 가게가 정한 예약 수가 모여야 확정됩니다.</p>
         </div>
 
         <div>

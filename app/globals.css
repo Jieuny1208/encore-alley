@@ -261,3 +261,14 @@ button:disabled {
 .band-bulbs span:nth-child(3n) { background: #ff3d7f; box-shadow: 0 0 10px 2px rgba(255, 61, 127, 0.8); }
 /* 해치 자리: 어느 테마에서도 원본 색 그대로 보이도록 밝은 받침 위에 둔다 */
 .haechi-stage { align-items: flex-end; justify-content: center; border-radius: 28px; background: #fff8e8; border: 1px solid #ffe2a8; padding: 16px 18px 10px; }
+
+/* 히어로 3단: 고르기 → 닫힌 골목 → 점등 */
+.hero-chip { transition: transform 0.15s, border-color 0.2s, background 0.2s; animation: hero-chip 2.8s ease-in-out infinite; }
+.hero-chip:hover { transform: translateY(-2px); border-color: #ffb019; background: rgba(255, 176, 25, 0.16); }
+@keyframes hero-chip { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 25, 0); } 35% { box-shadow: 0 0 0 4px rgba(255, 176, 25, 0.35); } }
+.hero-hit { color: #ff6b85; text-shadow: 0 0 14px rgba(255, 77, 109, 0.65); animation: hero-hit 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes hero-hit { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.is-hit .hero-panel { border-color: rgba(255, 77, 109, 0.6); box-shadow: 0 0 50px rgba(255, 77, 109, 0.22); }
+.is-hit .hero-win { fill: #0b0f1f; }
+.is-hit .hero-off { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .hero-chip, .hero-hit { animation: none; } }
