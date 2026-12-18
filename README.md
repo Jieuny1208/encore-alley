@@ -1,36 +1,258 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="docs/banner.png" alt="앙코르 골목 · 공연이 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫히던 골목에 불이 켜집니다" width="100%">
 
-First, run the development server:
+<br>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![CI](https://github.com/Jieuny1208/encore-alley/actions/workflows/ci.yml/badge.svg)](https://github.com/Jieuny1208/encore-alley/actions/workflows/ci.yml)
+[![Data](https://img.shields.io/badge/Data-서울%20열린데이터광장-0B5FFF)](https://data.seoul.go.kr)
+[![Demo](https://img.shields.io/badge/Live%20Demo-encore--alley--eta.vercel.app-F7A51C)](https://encore-alley-eta.vercel.app)
+
+[라이브 데모](https://encore-alley-eta.vercel.app) · [심사위원 체험](https://encore-alley-eta.vercel.app/demo) · [데이터 출처](https://encore-alley-eta.vercel.app/sources)
+
+2026 서울 야간경제 활성화 해커톤 (Dopamine Seoul 24) · 01 골목 연결 · 팀 해치 24시
+
+</div>
+
+<br>
+
+> **밤에 가게가 닫는 이유는 손님이 없어서가 아니라, 손님이 올지 알 수 없어서입니다.**
+>
+> 공연이 끝난 22시, 관객은 열린 가게를 모르고 점주는 손님이 올지 몰라 문을 닫습니다.
+> 앙코르 골목은 관객 예약과 점주의 조건부 약정을 맞춰, 그날 밤의 영업을 미리 확정합니다.
+
+## 한눈에 보기
+
+열린 가게를 찾아 주는 앱이 아닙니다. **닫으려던 가게가 열도록 만드는 앱**입니다. 점주는 "내 가게 예약이 X건 이상이고, 나 포함 N곳 이상이 함께 열면 연장영업을 한다"고 약정합니다. 관객은 1인 5,000원을 걸고 예약합니다. 양쪽 조건이 맞는 순간 가게 묶음이 한꺼번에 확정되고 골목에 불이 켜집니다. 맞지 않으면 결제 없이 자동으로 취소됩니다.
+
+<table>
+  <tr>
+    <th align="center" width="170">7곳</th>
+    <th align="center" width="170">44곳</th>
+    <th align="center" width="170">2종</th>
+    <th align="center" width="170">15개</th>
+    <th align="center" width="170">452곳</th>
+  </tr>
+  <tr>
+    <td align="center">골목</td>
+    <td align="center">시연용 가상 점포</td>
+    <td align="center">실시간 연동 공공데이터</td>
+    <td align="center">핵심 로직 테스트</td>
+    <td align="center">영업시간 사전 조사</td>
+  </tr>
+</table>
+
+**직접 해 보기**: [encore-alley-eta.vercel.app/demo](https://encore-alley-eta.vercel.app/demo)에서 관객 화면과 점주 화면을 나란히 두고 예약부터 확정, 정산까지 눌러 볼 수 있습니다. 로그인과 설치가 필요 없고 2분쯤 걸립니다.
+
+## 화면
+
+| 심사위원 체험 | 열린 골목 지도 | 자치구 대시보드 |
+|:---:|:---:|:---:|
+| <img src="docs/screen-demo.png" alt="관객 화면과 점주 화면을 나란히 보여 주는 체험 화면"> | <img src="docs/screen-map.png" alt="서울 지도 위 골목 일곱 곳과 오늘 주변 행사"> | <img src="docs/screen-gu.png" alt="오늘 밤 먼저 열 골목 순위와 골목별 비교"> |
+| 관객 예약과 점주 약정이 맞는 순간을 한 화면에서 봅니다 | 실제 지도에 골목의 점등 상태, 실시간 인구, 오늘 주변 행사를 표시합니다 | 실제 데이터로 오늘 밤 먼저 열 골목의 순위를 매깁니다 |
+
+<p align="center"><img src="docs/screen-owner.png" alt="점주 화면의 손익 카드와 손익 계산기" width="78%"></p>
+<p align="center">점주 화면: 예약 건수별 실수령과, 내 가게 숫자로 손익분기를 확인하는 계산기</p>
+
+## 목차
+
+- [한눈에 보기](#한눈에-보기)
+- [화면](#화면)
+- [문제](#문제)
+- [해결 방식](#해결-방식)
+- [주요 기능](#주요-기능)
+- [시스템 구조](#시스템-구조)
+- [데이터](#데이터)
+- [실행 방법](#실행-방법)
+- [시연 순서](#시연-순서)
+- [폴더 구조](#폴더-구조)
+- [기술 스택](#기술-스택)
+- [범위와 한계](#범위와-한계)
+- [다음 단계](#다음-단계)
+
+## 문제
+
+공연과 행사는 밤 10시 전후에 끝나는데, 공연장 주변 골목은 그 전에 문을 닫습니다.
+
+| 지표 | 값 | 출처 |
+|---|---|---|
+| 새문안로5길 외식업 중 22시 전에 닫는 곳 | 74% | 팀 공개 영업시간 조사, 90곳, 2026.12.4. |
+| 인사동 외식업 중 22시 전에 닫는 곳 | 80% | 팀 공개 영업시간 조사, 225곳, 2026.12.4. |
+| 축제 방문객 소비 가운데 식음료 비중 | 48.4% | 한국관광공사, 2025 |
+| 광화문역 상권 21~24시 건당 결제액 | 8.6만 원 | 서울 열린데이터광장 추정매출-상권(OA-15572) 자체 집계 |
+
+점주가 혼자 연장영업을 결정하기는 어렵습니다. 손님이 없으면 2시간 인건비와 공과금만 나가고, 한 곳만 열어서는 골목이 어두워 손님이 들어오지 않습니다. 쿠폰과 예약 앱은 이미 문을 연 가게만 돕기 때문에 이 문제를 풀지 못합니다.
+
+## 해결 방식
+
+1. **약정**: 점주가 조건을 겁니다. "나 포함 N곳 이상이 열고, 내 가게 예약이 X건 이상이면 연다." 이 조건은 다른 점주와 관객에게 공개되지 않습니다.
+2. **결제예약**: 관객이 공연 뒤에 갈 가게를 고르고 1인 5,000원을 겁니다. 확정되기 전에는 결제되지 않습니다.
+3. **묶음 확정**: 조건이 서로 맞는 가게 묶음이 한꺼번에 확정됩니다. 예약금이 결제되고 골목에 불이 켜집니다.
+4. **정산**: 입장 QR로 방문을 확인하고, 식대에서 예약금을 뺀 금액만 결제합니다. 오지 않은 예약의 예약금은 가게에 지급됩니다.
+
+| | 기존 예약·쿠폰 앱 | 앙코르 골목 |
+|---|---|---|
+| 돕는 가게 | 이미 문을 연 가게 | 문을 닫으려던 가게 |
+| 사장님 | 손님이 올지 모른 채 먼저 연다 | 예약이 조건만큼 모였을 때만 연다 |
+| 관객 | 가 보니 닫았거나 줄이 길다 | 확정된 가게만 간다. 안 맞으면 결제 없이 자동 취소 |
+| 골목 | 한 곳만 열어 골목은 어둡다 | 여러 곳이 함께 열 때만 확정되어 골목이 켜진다 |
+| 남는 것 | 같은 손님을 나눠 갖는다 | 골목의 밤 영업시간이 늘어난다 |
+
+## 주요 기능
+
+| 대상 | 기능 | 설명 |
+|---|---|---|
+| 관객 | 점등 게이지 | 골목이 확정되기까지 남은 예약 팀 수를 합계로만 보여 줍니다 |
+| 관객 | 점화 추천 | 내 예약 한 건이 가게 몇 곳을 켜는지 알려 줍니다 |
+| 관객 | 결제예약과 입장 QR | 확정 시 예약금 결제, 방문 확인, 예약금을 뺀 식대 결제(모의) |
+| 관객 | 오늘 주변 실제 행사 | 골목 중심 1.5km 안에서 오늘 열리는 행사를 보여 줍니다 |
+| 점주 | 약정 보드 | 함께 여는 가게 수 N과 내 가게 예약 건수 X를 정합니다 |
+| 점주 | 손익 카드와 계산기 | 예약 건수별 실수령을 보여 주고, 결제액·근무자·원가율을 바꿔 손익분기를 확인한 뒤 약정 조건에 반영합니다 |
+| 점주 | 문턱 완화 제안 | 조건을 1만 낮추면 지금 확정되는 경우를 알려 줍니다 |
+| 점주 | 식대 청구와 정산 | 입장 확인, 노쇼 처리, 오늘 밤 정산(모의) |
+| 자치구 | 오늘 밤 먼저 열 골목 | 실시간 인구, 오늘 행사 수, 약정 참여율, 확정 근접도로 일곱 골목의 순위를 매깁니다 |
+| 자치구 | 골목별 비교와 성과 지표 | 야간 영업률, 연장 참여 전환율, 점포 확정률, 이행률 |
+| 자치구 | 골목 효과 요약 | 확정되면 점등 점포 수, 확정 예약, 예상 추가 매출을 한 줄로 보여 줍니다 |
+| 공통 | 열린 골목 지도 | 실제 지도(OpenStreetMap)에 골목의 점등 상태와 주변 행사를 표시합니다 |
+| 공통 | 글자 크기 조절 | 보통, 크게, 아주 크게 3단계. 다음 방문에도 유지됩니다 |
+| 공통 | 낱말 풀이 | 약정, 문턱, 점등, 손익분기 등 낯선 말 옆 물음표를 누르면 풀이가 나옵니다 |
+| 공통 | 문의·기능 요청 | 문의, 기능 요청, 오류 신고를 받습니다. 공개 화면에는 건수만 표시합니다 |
+
+## 시스템 구조
+
+```mermaid
+flowchart LR
+    A["관객<br/>결제예약"] --> E
+    B["점주<br/>조건부 약정"] --> E
+    E["묶음 확정 엔진<br/>lib/engine.ts"] --> F["상태 저장<br/>Supabase"]
+    F --> G["관객·점주·자치구 화면<br/>1.2초마다 갱신"]
+    C["서울 실시간 도시데이터<br/>실시간 인구"] --> G
+    D["서울시 문화행사 정보<br/>오늘 주변 행사"] --> G
+    style E fill:#F7A51C,color:#151B30,stroke:#F7A51C
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+핵심 규칙은 `lib/engine.ts`의 순수 함수로 분리했습니다. 약정한 가게와 예약 수를 받아 조건이 서로 맞는 가장 큰 가게 묶음을 구하고, 그 결과로 점등 게이지, 점화 추천, 문턱 완화 제안을 계산합니다. 화면과 저장소에 의존하지 않아 테스트 15개로 검증합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+화면에 내려가는 응답은 역할별로 따로 만듭니다(`lib/views.ts`). 관객과 다른 점주에게는 점주의 조건(N곳, X건)을 보내지 않고, 자치구에도 집계만 보냅니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+서버 쪽 코드는 Next.js 라우트 핸들러 다섯 개입니다.
 
-## Learn More
+| 경로 | 하는 일 |
+|---|---|
+| `GET /api/state` | 역할별 화면 응답 (관객, 점주, 운영, 골목 요약, 자치구 합계) |
+| `POST /api/action` | 예약, 약정, 확정, 청구, 결제 등 모든 동작과 입력 검사 |
+| `GET /api/crowd` | 서울 실시간 도시데이터의 실시간 인구. 5분 보관 |
+| `GET /api/events` | 서울시 문화행사 정보에서 오늘 골목 1.5km 안의 행사. 30분 보관 |
+| `GET·POST /api/inquiry` | 문의 접수와 건수 조회 |
 
-To learn more about Next.js, take a look at the following resources:
+인증키는 서버 환경 변수에만 있고 브라우저로 내려가지 않습니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 데이터
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| 데이터 | 식별자 | 쓰임 | 연동 |
+|---|---|---|---|
+| 서울 실시간 도시데이터 | OA-21285 | 골목별 실시간 인구와 혼잡도, 골목 추천 점수 | 실시간 |
+| 서울시 문화행사 정보 | OA-15486 | 오늘 골목 주변에서 열리는 행사, 골목 추천 점수 | 실시간 |
+| 상권분석서비스 추정매출-상권 | OA-15572 | 21~24시 건당 결제액 8.6만 원(광화문역 상권). 손익 카드 기준값 | 사전 분석 |
+| 상권분석서비스 점포-상권 | OA-15577 | 상권·업종별 점포 수 | 사전 분석 |
+| 일반·휴게음식점 인허가 정보 | OA-16094, OA-16095 | 골목별 대상 점포 선정 | 사전 분석 |
+| 서울 생활인구 | OA-23016, OA-14991 | 시간대별 방문 인구로 밤 수요 진단 | 사전 분석 |
+| KOPIS 공연 정보 | 공연예술통합전산망 | 공연 런타임으로 종료 시각 계산 | 사전 분석 |
+| 공개 영업시간 조사 | 팀 자체 조사, 2026.12.4. | 4개 골목 452곳의 22시 이전 종료 비율 | 사전 분석 |
 
-## Deploy on Vercel
+지도는 OpenStreetMap 기여자의 자료를 씁니다.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 실행 방법
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Node.js 22 이상이 필요합니다.
+
+```bash
+npm install
+cp .env.example .env.local   # 인증키를 넣는다 (없어도 실행된다)
+npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다.
+
+| 환경 변수 | 없을 때 |
+|---|---|
+| `SEOUL_API_KEY` | 실시간 인구는 공개 시험용 키로 광화문·덕수궁만 표시하고, 주변 행사는 표시하지 않습니다 |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | 상태를 서버 메모리에 둡니다. 서버를 다시 켜면 처음 상태로 돌아갑니다 |
+
+Supabase를 쓰려면 SQL 편집기에서 `supabase.sql`을 한 번 실행합니다. `/demo` 오른쪽 위에 「저장소: Supabase」가 보이면 연결된 것입니다.
+
+```bash
+npm test          # 핵심 로직 테스트 15개
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+## 시연 순서
+
+약 2분입니다.
+
+1. `/demo`에서 **확정 직전 (1팀 남음)** 을 누릅니다.
+2. 관객 화면에서 점화 추천이 붙은 **새문안 포차**를 예약합니다. 가게 3곳에 불이 켜지고 예약금이 결제됩니다(모의).
+3. 점주 화면에서 **새문안 포차**를 고르고 방금 예약에 **식대 청구**를 누릅니다.
+4. 관객 화면에 뜬 결제 버튼을 누릅니다. 예약금을 뺀 금액만 결제됩니다.
+5. `/gu`에서 지표와 골목 효과 요약이 바뀐 것을 확인합니다.
+
+즉시 확정을 끄면 실제처럼 **마감 시각으로 넘기기**를 눌러야 확정됩니다.
+
+## 폴더 구조
+
+```
+app/
+  page.tsx            첫 화면 (골목 선택, 역할 선택, 차별점)
+  audience/           관객: 게이지, 예약, 입장 QR, 식대 결제
+  owner/              점주: 손익 카드·계산기, 약정 보드, 청구, 정산
+  map/                열린 골목 지도
+  gu/                 자치구 대시보드
+  demo/               심사위원 체험 (관객·점주 화면 나란히)
+  inquiry/            문의·기능 요청
+  sources/            데이터 출처
+  api/                state, action, crowd, events, inquiry
+components/           게이지, 지도, 계산기, 골목 추천, 낱말 풀이, 글자 크기
+lib/
+  engine.ts           묶음 확정, 게이지, 점화 추천, 문턱 완화, 손익 (순수 함수)
+  actions.ts          동작과 입력 검사
+  views.ts            역할별 화면 응답
+  store.ts            저장소 (서버 메모리 / Supabase)
+  seed.ts             골목 7곳의 시연용 가상 일정과 가상 점포
+tests/                engine.test.mjs
+supabase.sql          표 정의
+```
+
+## 기술 스택
+
+| 구분 | 사용 |
+|---|---|
+| 프레임워크 | Next.js 16 (App Router), React 19, TypeScript |
+| 화면 | Tailwind CSS 4, Pretendard |
+| 지도 | Leaflet, OpenStreetMap |
+| 저장소 | Supabase (Postgres, REST) |
+| 배포 | Vercel |
+| 검사 | Node 내장 테스트 러너, ESLint, GitHub Actions |
+
+## 범위와 한계
+
+- **공연 일정과 점포는 시연용 가상 자료입니다.** 실시간 인구와 주변 행사만 실제 자료입니다.
+- **결제는 모두 모의입니다.** 카드 정보를 받지 않고 실제로 청구되지 않습니다.
+- **로그인이 없습니다.** 점주는 가게를 골라 들어가고, 관객은 기기마다 자동으로 구분합니다. 실제 서비스에서는 점주 인증이 필요합니다.
+- 손익 카드의 식재료 35%, 수수료 8%, 인건비, 공과금은 가정값입니다. 건당 결제액 8.6만 원은 광화문역 상권 값이며 다른 골목에도 같은 값을 적용했습니다.
+- 골목 추천의 가중치(30·20·30·20)는 시범 운영 전 가정값입니다. 실시간 인구는 조회 시각 기준이라 밤 시간대와 다를 수 있습니다.
+- 화면은 1.2초마다 서버 상태를 다시 읽습니다. 동시에 많은 사람이 쓰는 상황은 검증하지 않았습니다.
+
+## 다음 단계
+
+- 새문안로5길에서 실제 점포와 함께하는 시범 운영, 가중치와 손익 가정값 보정
+- 점주 인증과 실제 결제 연동
+- KOPIS 공연 종료 시각을 연결해 가상 일정을 실제 공연으로 교체
+- 문의 내용을 확인하는 운영자 화면
+
+## 표기
+
+해치 캐릭터 ⓒ 서울특별시. 공공누리 제4유형(출처표시, 상업적 이용금지, 변경금지)에 따라 원본 그대로 사용했습니다. 자세한 내용은 `public/haechi/출처.txt`에 있습니다.
