@@ -272,3 +272,24 @@ button:disabled {
 .is-hit .hero-win { fill: #0b0f1f; }
 .is-hit .hero-off { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .hero-chip, .hero-hit { animation: none; } }
+
+/* 가로등: 꺼진 골목에서도 은은하게, 불이 켜지면 더 환하게 */
+.hero-lamp { fill: #ffd98a; filter: drop-shadow(0 0 6px #ffb019) drop-shadow(0 0 16px rgba(255, 160, 40, 0.9)); }
+.hero-lamp-cone { fill: #ffb84a; opacity: 0.1; transition: opacity 0.6s; }
+.hero-lamp-pool { fill: #ffb019; opacity: 0.32; filter: blur(5px); transition: opacity 0.6s; }
+.is-lit .hero-lamp-cone { opacity: 0.2; }
+.is-lit .hero-lamp-pool { opacity: 0.75; }
+/* 티켓 모양 선택 칸 */
+.hero-ticket { position: relative; min-height: 3.75rem; padding: 9px 12px 9px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.22); border-left: 2px dashed rgba(255, 176, 25, 0.75); background: rgba(255, 255, 255, 0.07); transition: transform 0.15s, background 0.2s, border-color 0.2s; animation: hero-chip 2.8s ease-in-out infinite; }
+.hero-ticket::before, .hero-ticket::after { content: ""; position: absolute; right: -7px; width: 13px; height: 13px; border-radius: 999px; background: #020308; border: 1px solid rgba(255, 255, 255, 0.22); }
+.hero-ticket::before { top: -7px; }
+.hero-ticket::after { bottom: -7px; }
+.hero-ticket:hover { transform: translateY(-2px) rotate(-1deg); background: rgba(255, 176, 25, 0.16); border-color: #ffb019; }
+@media (prefers-reduced-motion: reduce) { .hero-ticket { animation: none; } }
+
+/* 티켓 인증 배너: 티켓처럼 왼쪽에 절취선 */
+.ticket-banner { position: relative; margin-top: 4px; padding: 14px 16px 14px 22px; border-radius: 16px; border: 1px solid var(--color-glow); border-left: 3px dashed var(--color-glow); background: linear-gradient(90deg, rgb(255 176 25 / 0.16), rgb(255 176 25 / 0.04)); transition: transform 0.15s, box-shadow 0.2s; }
+.ticket-banner:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -12px rgb(255 176 25 / 0.6); }
+
+/* 다크(기본)에서는 본문도 밤 색이라 이음 띠를 짧게 둔다 */
+html[data-theme="dark"] .hero-fade { height: 28px; }

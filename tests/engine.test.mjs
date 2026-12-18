@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  computeBundle, needForSize, recommend, relaxOptions, confirm, countByShop, netIncome, breakEvenTeams,
+  computeBundle, needForSize, recommend, relaxOptions, confirm, countByShop, netIncome, breakEvenTeams, perkOf, PERKS,
 } from "../lib/engine.ts";
 
 const shop = (id, n, x, seats = 6) => ({ id, name: id, kind: "", seats, menu: "", menuPrice: 0, pledge: n ? { n, x } : null, pickup: false });
@@ -128,4 +128,11 @@ test("손익 카드는 기획안 수치와 같다", () => {
   assert.equal(Math.round(netIncome(2) / 1000), 52); // 예약 2팀 +5.2만 원
   assert.equal(netIncome(0), -46000); // 손님 없으면 -4.6만 원
   assert.equal(breakEvenTeams(), 1);
+});
+
+test("티켓 인증 혜택: 가게가 고른 값이 먼저이고, 고른 적 없는 가상 점포는 약정한 곳만 예시로 채운다", () => {
+  assert.equal(perkOf({ ...shop("a", 1, 1), perk: PERKS[2] }), PERKS[2]);
+  assert.equal(perkOf({ ...shop("a", 1, 1), perk: "" }), ""); // '혜택 없음'을 고르면 비어 있다
+  assert.equal(perkOf({ ...shop("a", 1, 1), kind: "주점" }), PERKS[0]);
+  assert.equal(perkOf(shop("a", 0, 0)), ""); // 약정 전에는 혜택이 없다
 });

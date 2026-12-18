@@ -14,12 +14,12 @@ const paint = (m: Mode) => {
   document.documentElement.dataset.theme = resolve(m);
 };
 
-/** 화면 테마 3가지: 시스템(기기 설정을 따름) → 라이트 → 다크. 다음에 와도 유지된다. */
+/** 화면 테마 3가지: 다크(기본, 밤 골목 색) → 시스템(기기 설정을 따름) → 라이트. 다음에 와도 유지된다. */
 export function ThemeToggle() {
-  const [mode, setMode] = useState<Mode>("system");
+  const [mode, setMode] = useState<Mode>("dark");
   useEffect(() => {
     const v = window.localStorage.getItem(KEY);
-    if (v === "light" || v === "dark") setMode(v);
+    if (v === "light" || v === "system") setMode(v);
   }, []);
   const next = () => {
     const n = MODES[(MODES.findIndex((x) => x.k === mode) + 1) % MODES.length].k;

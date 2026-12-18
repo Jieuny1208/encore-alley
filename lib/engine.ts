@@ -15,7 +15,14 @@ export type Shop = {
   menuPrice: number;
   pledge: Pledge | null;
   pickup: boolean; // 묶음에서 빠졌을 때 포장 픽업으로 여는지
+  perk?: string; // 티켓을 인증한 손님에게 내놓는 서비스 (가게가 고른다. 없으면 빈 글자)
 };
+
+/** 티켓 인증 손님에게 가게가 내놓을 수 있는 서비스. 식대를 깎는 할인이 아니라 가게가 고르는 덤이다 */
+export const PERKS = ["웰컴 음료 1잔", "사이드 메뉴 1개 서비스", "티켓 손님 전용 세트"] as const;
+const KIND_PERK: Record<string, string> = { 주점: PERKS[0], 카페: PERKS[0] };
+/** 가게의 혜택. 아직 고른 적 없는 시연용 가상 점포는 약정한 곳만 업종에 맞춘 예시로 채운다 */
+export const perkOf = (s: Shop): string => s.perk ?? (s.pledge ? (KIND_PERK[s.kind] ?? PERKS[1]) : "");
 
 export type ResStatus = "held" | "confirmed" | "needs_move" | "cancelled";
 
@@ -33,6 +40,7 @@ export type Reservation = {
   bill: number | null; // 점주가 청구한 식대
   paid: boolean;
   movedFrom: string | null;
+  ticket?: boolean; // 공연·전시 티켓을 인증하고 예약했는지
 };
 
 export type Phase = "open" | "confirmed" | "failed";

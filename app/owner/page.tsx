@@ -1,4 +1,5 @@
 "use client";
+import { PERKS } from "@/lib/engine";
 import { HaechiGuide } from "@/components/haechi";
 import { useEffect, useRef, useState } from "react";
 import { Help } from "@/components/term";
@@ -52,6 +53,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
   const [x, setX] = useState(2);
   const [menu, setMenu] = useState("");
   const [price, setPrice] = useState("");
+  const [perk, setPerk] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,6 +84,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
     setX(data.shop.pledge?.x ?? Math.max(2, data.card.recommendX));
     setMenu(data.shop.menu);
     setPrice(String(data.shop.menuPrice));
+    setPerk(data.shop.perk);
   }, [data]);
 
   useEffect(() => {
@@ -97,7 +100,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
 
   const { shop, card } = data;
   const open = data.phase === "open";
-  const changed = !shop.pledge || shop.pledge.n !== n || shop.pledge.x !== x || menu !== shop.menu || Number(price) !== shop.menuPrice;
+  const changed = !shop.pledge || shop.pledge.n !== n || shop.pledge.x !== x || menu !== shop.menu || Number(price) !== shop.menuPrice || perk !== shop.perk;
   const status =
     data.phase === "confirmed"
       ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 예약금은 결제되지 않았어요.", glow: false }
@@ -203,9 +206,17 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
               메뉴 가격 (원)
               <input value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="min-h-11 rounded-xl border border-line bg-night px-3 text-base tabular-nums" />
             </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              티켓 인증 손님 서비스 (선택)
+              <select value={perk} onChange={(e) => setPerk(e.target.value)} className="min-h-11 rounded-xl border border-line bg-night px-3 text-base">
+                <option value="">혜택 없음</option>
+                {PERKS.map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+              <span className="text-xs leading-5 text-dim">오늘 공연·전시 티켓을 보여 준 손님에게 드리는 덤입니다. 식대를 깎는 할인이 아니라 사장님이 고르는 서비스라서, 위 손익 계산에는 넣지 않았어요(원가는 가게마다 다릅니다).</span>
+            </label>
             {open && (
               <>
-            <Btn disabled={busy || !changed} onClick={() => run({ type: "pledge", shopId, n, x, menu, menuPrice: Number(price) || 0 }, shop.pledge ? "조건을 바꿨어요." : "약정했어요. 이제 관객이 예약할 수 있어요.")}>
+            <Btn disabled={busy || !changed} onClick={() => run({ type: "pledge", shopId, n, x, menu, menuPrice: Number(price) || 0, perk }, shop.pledge ? "조건을 바꿨어요." : "약정했어요. 이제 관객이 예약할 수 있어요.")}>
                   {shop.pledge ? "조건 바꾸기" : "이 조건으로 약정하기"}
                 </Btn>
                 {shop.pledge && (
@@ -236,7 +247,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
             {data.reservations.map((r) => (
               <li key={r.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold"><span className="mr-1.5 rounded bg-panel2 px-1.5 py-0.5 text-xs font-medium tabular-nums text-dim">{r.no}</span>{r.nick} · {r.party}명</span>
+                  <span className="text-sm font-bold"><span className="mr-1.5 rounded bg-panel2 px-1.5 py-0.5 text-xs font-medium tabular-nums text-dim">{r.no}</span>{r.nick} · {r.party}명{r.ticket && shop.perk ? <span className="ml-1.5 rounded bg-glow/20 px-1.5 py-0.5 text-xs font-bold text-glow2">티켓 인증 · {shop.perk}</span> : null}</span>
                   <span className="flex gap-1">
                     {r.status === "held" && <Tag>확정 전</Tag>}
                     {r.status === "needs_move" && <Tag tone="bad">변경 안내 중</Tag>}

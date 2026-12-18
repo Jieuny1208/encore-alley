@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ALLEYS } from "@/lib/seed";
+import { CURVE_AT, closedAt, seoulMinutes } from "@/lib/closeCurve";
 
 /** 첫 화면 맨 위: 밤 골목에 불이 하나씩 켜지는 그림. 움직임은 CSS 만 쓴다 */
 const BUILDINGS = [
@@ -30,12 +31,16 @@ const TALK = [
 
 // 첫 질문에 나오는 장소. 닫는 비율은 팀이 조사한 골목 값(lib/seed)을 그대로 쓴다
 const VENUES = [
-  { id: "gwanghwamun", t: "세종문화회관" },
-  { id: "seongsu", t: "성수 팝업·전시" },
-  { id: "ddp", t: "DDP" },
-  { id: "daehakro", t: "대학로 소극장" },
+  { id: "gwanghwamun", t: "세종문화회관", k: "공연" },
+  { id: "seongsu", t: "성수 연무장길", k: "팝업·전시" },
+  { id: "ddp", t: "DDP", k: "전시·행사" },
+  { id: "daehakro", t: "대학로 소극장", k: "연극" },
 ];
 type Step = "ask" | "dark" | "lit";
+
+// 가로등: 건물 사이에 세운다. 불이 꺼져 있어도 은은하게 켜져 있다
+const LAMPS = [1, 3, 5, 7].map((i) => placed[i].x + placed[i].w + GAP / 2);
+const clock = (t: number) => `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
 const SPARKS = Array.from({ length: 18 }, (_, i) => ({ left: 4 + ((i * 53) % 92), delay: (i % 6) * 0.5, dur: 3 + (i % 4) * 0.7, size: 3 + (i % 3) * 2 }));
 const BAND = ["ENCORE ALLEY", "공연 뒤 한 시간 더", "오늘 밤 문 여는 골목", "예약이 모이면 불이 켜진다", "안 열리면 0원"];
@@ -46,10 +51,22 @@ export function NightHero() {
   const [pick, setPick] = useState("gwanghwamun");
   const [count, setCount] = useState(0);
   const [near, setNear] = useState<Record<string, { all: number }> | null>(null);
+  // 지금 서울 시각(분). 처음 그릴 때는 비워 두고 화면이 뜬 뒤에 채운다. 주소에 ?t=23:10 을 붙이면 그 시각으로 본다
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const m = new URLSearchParams(window.location.search).get("t")?.match(/^(\d{1,2}):(\d{2})$/);
+    const fixed = m ? ((+m[1] % 24) * 60 + +m[2] < 360 ? (+m[1] % 24) * 60 + +m[2] + 1440 : (+m[1] % 24) * 60 + +m[2]) : null;
+    const tick = () => setNow(fixed ?? seoulMinutes(new Date()));
+    tick();
+    const id = setInterval(tick, 15000);
+    return () => clearInterval(id);
+  }, []);
   const lit = step === "lit";
   const a = ALLEYS[pick];
   const where = a.name.includes(a.district) ? a.name : `${a.district} ${a.name}`;
   const close = a.close ?? { rate: 0, n: 0, at: "" };
+  // 저녁 8시부터는 지금 시각까지 닫은 비율, 그 전에는 밤 10시에 닫을 비율을 말한다
+  const live = now === null ? null : closedAt(pick, now);
   // 오늘 주변에서 실제로 열리는 행사 수(서울시 문화행사 정보). 못 받아오면 줄을 숨긴다
   useEffect(() => {
     fetch("/api/events").then((r) => r.json()).then((d) => { if (d?.ok) setNear(d.totals); }).catch(() => {});
@@ -87,9 +104,9 @@ export function NightHero() {
         </div>
 
         {/* 점등 전광판: 좁은 화면에서는 제목 바로 아래, 넓은 화면에서는 오른쪽 */}
-        <div className="hero-panel mt-7 flex min-h-[25.5rem] flex-col self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="hero-panel mt-7 flex min-h-[20.5rem] lg:min-h-[26rem] flex-col self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
           <div className="flex items-center justify-between text-xs font-extrabold tracking-widest">
-            <span className="hero-board-time">PM 10:00</span>
+            <span className="hero-board-time">{now === null ? "--:--" : `지금 ${clock(now)}`}</span>
             <span className="text-white/45">{step === "ask" ? "1 / 3 고르기" : step === "dark" ? "2 / 3 지금 골목" : "3 / 3 점등"}</span>
           </div>
           <div aria-live="polite" className="flex flex-1 flex-col">
@@ -99,8 +116,9 @@ export function NightHero() {
                 <p className="mt-1 text-sm font-bold text-white/55">공연·전시가 끝나는 곳을 눌러 보세요</p>
                 <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
                   {VENUES.map((v, i) => (
-                    <button key={v.id} type="button" onClick={() => { setPick(v.id); setStep("dark"); }} className="hero-chip min-h-14 rounded-2xl border border-white/20 bg-white/[0.07] px-3 text-left text-[0.9375rem] font-extrabold leading-5" style={{ animationDelay: `${i * 0.35}s` }}>
-                      {v.t}
+                    <button key={v.id} type="button" onClick={() => { setPick(v.id); setStep("dark"); }} className="hero-ticket text-left" style={{ animationDelay: `${i * 0.35}s` }}>
+                      <span className="block text-[10px] font-extrabold tracking-widest text-[#ffb019]">TICKET · {v.k}</span>
+                      <span className="mt-0.5 block text-[0.9375rem] font-extrabold leading-5">{v.t}</span>
                     </button>
                   ))}
                 </div>
@@ -109,10 +127,19 @@ export function NightHero() {
             {step === "dark" && (
               <>
                 <p className="mt-4 text-sm font-bold text-white/55">{where}</p>
-                <p className="hero-hit mt-1 text-[1.7rem] font-extrabold leading-9">가게 {close.rate}%가<br />이미 문을 닫았어요</p>
-                <p className="mt-2 text-base font-extrabold text-white">이대로 집에 가실 건가요?</p>
+                {live ? (
+                  <>
+                    <p className="hero-hit mt-1 text-[1.7rem] font-extrabold leading-9">지금 {clock(now!)},<br />가게 {live.pct}%가 문을 닫았어요</p>
+                    <p className="mt-2 text-base font-extrabold text-white">이대로 집에 가실 건가요?</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="hero-hit mt-1 text-[1.7rem] font-extrabold leading-9">밤 10시가 되면<br />가게 {close.rate}%가 문을 닫아요</p>
+                    <p className="mt-2 text-base font-extrabold text-white">공연이 끝나면 어디로 가실 건가요?</p>
+                  </>
+                )}
                 <p className="mt-2 text-[11px] leading-4 text-white/45">
-                  22시 전에 닫는 비율 · 팀 조사 {close.n}곳 · {close.at}
+                  {live ? `공개된 영업시간 기준 · 팀 조사 ${live.n}곳 · ${CURVE_AT}` : `22시 전에 닫는 비율 · 팀 조사 ${close.n}곳 · ${close.at}`}
                   {near?.[pick]?.all ? ` · 오늘 주변 실제 행사 ${near[pick].all}건(서울시 문화행사 정보)` : ""}
                 </p>
                 <div className="mt-auto pt-4">
@@ -188,6 +215,15 @@ export function NightHero() {
               </g>
             );
           })}
+          {LAMPS.map((x) => (
+            <g key={x}>
+              <path d={`M${x - 34} ${GROUND} L${x - 5} ${GROUND - 78} h10 L${x + 34} ${GROUND} Z`} className="hero-lamp-cone" />
+              <ellipse cx={x} cy={GROUND + 4} rx="40" ry="7" className="hero-lamp-pool" />
+              <rect x={x - 1.5} y={GROUND - 84} width="3" height="84" fill="#3a4470" />
+              <rect x={x - 9} y={GROUND - 88} width="18" height="5" rx="2.5" fill="#4a5588" />
+              <circle cx={x} cy={GROUND - 80} r="5" className="hero-lamp" />
+            </g>
+          ))}
           <rect x="0" y={GROUND} width={width} height="26" fill="#0a0e20" />
           <rect x="0" y={GROUND} width={width} height="1.5" fill="#39457a" />
         </svg>

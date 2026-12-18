@@ -1,4 +1,4 @@
-import {
+import { perkOf,
   CARD, DEPOSIT_PER_PERSON, breakEvenTeams, computeBundle, countByShop, needForSize, netIncome, recommend, relaxOptions,
   type Reservation, type State,
 } from "./engine";
@@ -28,7 +28,7 @@ const mine = (r: Reservation, s: State) => {
   const deposit = r.party * DEPOSIT_PER_PERSON;
   return {
     id: r.id, no: resNo(r.id), shopId: r.shopId, shopName: shop.name, menu: shop.menu, nick: r.nick, party: r.party, status: r.status,
-    lit: r.lit, checkedIn: r.checkedIn, bill: r.bill, paid: r.paid, deposit,
+    lit: r.lit, checkedIn: r.checkedIn, bill: r.bill, paid: r.paid, deposit, ticket: !!r.ticket, perk: perkOf(shop),
     due: r.bill == null ? null : Math.max(0, r.bill - deposit),
     movedFrom: r.movedFrom ? (s.shops.find((v) => v.id === r.movedFrom)?.name ?? null) : null,
   };
@@ -43,7 +43,7 @@ export function audienceView(s: State, cid: string) {
     const r = rec.find((x) => x.shopId === v.id);
     const isLit = g.lit.includes(v.id);
     return {
-      id: v.id, name: v.name, kind: v.kind, menu: v.menu, menuPrice: v.menuPrice,
+      id: v.id, name: v.name, kind: v.kind, menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v),
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:
@@ -73,7 +73,7 @@ export function ownerView(s: State, shopId: string) {
     .filter((r) => r.shopId === shop.id && r.status !== "cancelled")
     .map((r) => ({
       id: r.id, no: resNo(r.id), nick: r.nick, party: r.party, status: r.status, checkedIn: r.checkedIn, noShow: r.noShow,
-      bill: r.bill, paid: r.paid, deposit: r.party * DEPOSIT_PER_PERSON,
+      bill: r.bill, paid: r.paid, deposit: r.party * DEPOSIT_PER_PERSON, ticket: !!r.ticket,
     }));
   const paidTotal = list.filter((r) => r.paid).reduce((t, r) => t + (r.bill ?? 0), 0);
   const noShowTotal = list.filter((r) => r.noShow).reduce((t, r) => t + r.deposit, 0);
@@ -81,7 +81,7 @@ export function ownerView(s: State, shopId: string) {
   const mine = { ...CARD, ticket: shop.menuPrice > 0 ? shop.menuPrice : CARD.ticket };
   return {
     role: "owner" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant,
-    shop: { id: shop.id, name: shop.name, kind: shop.kind, seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup },
+    shop: { id: shop.id, name: shop.name, kind: shop.kind, seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup, perk: perkOf(shop) },
     count, inBundle: g.lit.includes(shop.id), litCount: g.lit.length,
     pledgedCount: s.shops.filter((v) => v.pledge).length, shopCount: s.shops.length,
     alleyNeed: g.need,

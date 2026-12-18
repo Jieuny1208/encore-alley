@@ -17,6 +17,8 @@ export default function AudiencePage() {
   useRole("audience");
   const [cid, , ready] = useStored("encore.cid", newId);
   const [nick, setNick] = useStored("encore.nick");
+  const [tk, setTk] = useStored("encore.ticket");
+  const ticket = tk === "1";
   const { data, error, reload } = useLive<AudienceView>(ready && cid ? `role=audience&cid=${cid}` : null);
   const [pick, setPick] = useState<ShopV | null>(null);
   const [party, setParty] = useState(2);
@@ -37,7 +39,8 @@ export default function AudiencePage() {
     setEmbed(isEmbed());
     setAlley(currentAlley() ?? "gwanghwamun");
     wanted.current = new URLSearchParams(window.location.search).get("shop"); // 현장 QR로 들어온 경우
-  }, []);
+    if (new URLSearchParams(window.location.search).get("ticket") === "1") setTk("1"); // 첫 화면의 티켓 인증 배너로 들어온 경우
+  }, [setTk]);
   useEffect(() => {
     if (nick) setName(nick);
   }, [nick]);
@@ -151,9 +154,20 @@ export default function AudiencePage() {
           <Nearby data={events} alley={alley} max={3} title="오늘 열리는 실제 행사" />
         </Card>
 
+        <Card glow={ticket}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold">🎭 오늘 공연·전시 티켓이 있으신가요?</h2>
+              <p className="mt-1 text-xs leading-5 text-dim">{ticket ? "티켓 인증 완료. 아래 가게마다 받을 수 있는 서비스가 표시됩니다." : "티켓을 인증하면 가게가 직접 고른 서비스를 받습니다."}</p>
+            </div>
+            <Btn kind={ticket ? "ghost" : "main"} onClick={() => setTk(ticket ? null : "1")} className="shrink-0">{ticket ? "인증 취소" : "티켓 인증하기"}</Btn>
+          </div>
+          <p className="mt-2 text-[0.6875rem] leading-5 text-dim">예시 화면입니다. 지금은 누르기만 하면 인증된 것으로 봅니다. 실제로는 예매 내역으로 확인하며, 예매사와는 아직 제휴 전입니다.</p>
+        </Card>
+
         <Notice text={msg} />
 
-        {my && <div id="my-reservation" className="scroll-mt-4"><Mine my={my} data={data} origin={origin} busy={busy} run={run} cid={cid} onShare={() => setSharing(true)} /></div>}
+        {my && <div id="my-reservation" className="scroll-mt-4"><Mine my={my} data={data} origin={origin} busy={busy} run={run} cid={cid} onShare={() => setSharing(true)} />{my.ticket && my.perk && my.status !== "needs_move" && <p className="mt-2 rounded-xl border border-glow/50 bg-glow/10 px-3 py-2 text-sm"><b className="text-glow2">🎫 티켓 인증 혜택 · {my.perk}</b><span className="text-dim"> · 가게에서 티켓을 보여 주세요</span></p>}</div>}
         {data.cancelled.map((c) => (
           <Card key={c.id}>
             <Tag tone="bad">취소됨 · 결제 0원</Tag>
@@ -189,6 +203,7 @@ export default function AudiencePage() {
                       {s.pickup && <Tag tone="ok">포장 픽업</Tag>}
                     </div>
                     <p className="mt-1 text-sm text-dim">{s.menu} · {won(s.menuPrice)}</p>
+                    {s.perk && <p className={`mt-1 text-xs ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? "티켓 인증 혜택" : "티켓을 인증하면"} · {s.perk}</p>}
                     <p className="mt-1 text-xs text-dim">
                       {s.pledged ? `예약 ${s.count}팀 · 남은 자리 ${s.seatsLeft}팀` : "아직 약정 전이에요"}
                     </p>
@@ -232,10 +247,11 @@ export default function AudiencePage() {
               e.preventDefault();
               const n = name.trim() || "관객";
               setNick(n);
-              if (await run({ type: "reserve", cid, nick: n, shopId: pick.id, party })) setPick(null);
+              if (await run({ type: "reserve", cid, nick: n, shopId: pick.id, party, ticket })) setPick(null);
             }}
           >
             <p className="text-sm text-dim">{pick.menu} · {won(pick.menuPrice)}</p>
+            {pick.perk && <p className={`text-xs ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? `티켓 인증 혜택 · ${pick.perk}` : `티켓을 인증하고 예약하면 · ${pick.perk}`}</p>}
             <label className="flex flex-col gap-1.5 text-sm">
               별명
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} placeholder="점등자 기록에 보여요" className="min-h-11 rounded-xl border border-line bg-night px-3 text-base" />

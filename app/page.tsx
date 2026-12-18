@@ -113,6 +113,16 @@ export default function Home() {
       <SiteHeader night />
       <main className="pb-24 md:pb-0">
         <NightHero />
+        {/* 티켓 인증 혜택: 공연·전시를 보고 나온 사람을 예약 화면으로 */}
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <Link href="/audience?ticket=1" onClick={() => choose("audience")} className="ticket-banner group flex items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block text-base font-extrabold leading-6 sm:text-lg">🎭 오늘 공연 보고 오셨나요?</span>
+              <span className="mt-0.5 block text-sm leading-5 text-dim">티켓 인증 혜택 받고 밤 12시 골목 열기 · 혜택은 가게가 직접 고른 서비스입니다</span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-glow px-4 py-2 text-sm font-extrabold text-[#151b30]">티켓 인증 <Icon name="arrow" /></span>
+          </Link>
+        </div>
         {/* 해치 안내: 처음 온 사람이 무엇을 누르면 되는지 */}
         <section aria-label="처음 오셨나요" className="mx-auto w-full max-w-6xl px-4 pt-2 sm:px-6">
           <HaechiGuide pose="idea" height={168} title={<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">처음이세요? 세 가지만 보면 됩니다</h2>}>
@@ -388,6 +398,7 @@ export default function Home() {
                 <p className="mt-3 text-[0.9375rem] leading-7">예약 <b>2팀</b>(17.2만 원)이면 연장 2시간의 실수령이</p>
                 <p className="mt-1 text-4xl font-extrabold tracking-tight text-glow2">+5.2만 원</p>
                 <p className="mt-3 text-xs leading-5 text-dim">원가 35%, 수수료 8%, 근무자 1명 야간 가산 3.1만 원, 공과금 1.5만 원을 뺀 금액. 건당 결제액은 광화문역 상권 21~24시 실제 자료(8.6만 원)입니다.</p>
+                <p className="mt-2 text-xs leading-5 text-dim">티켓 인증 혜택은 식대 할인이 아니라 가게가 고르는 서비스라서 이 계산을 깎지 않습니다(서비스 원가는 가게마다 달라 넣지 않았습니다).</p>
                 <Link href="/owner" onClick={() => choose("owner")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">내 조건으로 계산해 보기 <Icon name="arrow" /></Link>
               </div>
               <dl className="grid gap-px overflow-hidden rounded-2xl border border-line/80 bg-line/80 sm:grid-cols-3">

@@ -1,14 +1,14 @@
 import {
-  computeBundle, confirm, countByShop, recommend, type Reservation, type State,
+  computeBundle, confirm, countByShop, PERKS, recommend, type Reservation, type State,
 } from "./engine";
 import { makeState, type Preset } from "./seed";
 
 export type Action =
-  | { type: "reserve"; cid: string; nick: string; shopId: string; party: number }
+  | { type: "reserve"; cid: string; nick: string; shopId: string; party: number; ticket?: boolean }
   | { type: "cancel"; cid: string; resId: string }
   | { type: "move"; cid: string; resId: string; shopId: string }
   | { type: "pay"; cid: string; resId: string }
-  | { type: "pledge"; shopId: string; n: number; x: number; menu?: string; menuPrice?: number }
+  | { type: "pledge"; shopId: string; n: number; x: number; menu?: string; menuPrice?: number; perk?: string }
   | { type: "unpledge"; shopId: string }
   | { type: "pickup"; shopId: string; on: boolean }
   | { type: "checkin"; shopId: string; resId: string }
@@ -60,7 +60,7 @@ export function apply(state: State, a: Action, now: number): State {
       const r: Reservation = {
         id: "r" + seq, shopId: shop.id, cid, nick, party,
         status: s.phase === "confirmed" ? "confirmed" : "held",
-        at: now, lit: 0, checkedIn: false, noShow: false, bill: null, paid: false, movedFrom: null,
+        at: now, lit: 0, checkedIn: false, noShow: false, bill: null, paid: false, movedFrom: null, ticket: a.ticket === true,
       };
       s = { ...s, seq, reservations: [...s.reservations, r] };
       if (s.phase === "open") {
@@ -102,7 +102,8 @@ export function apply(state: State, a: Action, now: number): State {
       const x = int(a.x, 1, shop.seats, "예약 건수 조건");
       const menu = a.menu === undefined ? shop.menu : text(a.menu, 30) || shop.menu;
       const menuPrice = a.menuPrice === undefined ? shop.menuPrice : int(a.menuPrice, 0, 1000000, "메뉴 가격");
-      s = { ...s, shops: s.shops.map((v) => (v.id === shop.id ? { ...v, pledge: { n, x }, menu, menuPrice } : v)) };
+      const perk = a.perk === undefined ? shop.perk : (PERKS as readonly string[]).includes(String(a.perk)) ? String(a.perk) : "";
+      s = { ...s, shops: s.shops.map((v) => (v.id === shop.id ? { ...v, pledge: { n, x }, menu, menuPrice, perk } : v)) };
       break;
     }
     case "unpledge": {
