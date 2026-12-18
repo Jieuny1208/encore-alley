@@ -21,15 +21,17 @@ const GROUND = 210;
 const STARS = [[40, 30], [130, 62], [215, 22], [300, 80], [388, 38], [470, 14], [545, 70], [640, 30], [720, 58], [810, 20], [880, 74], [955, 36], [60, 96], [760, 100], [500, 104]];
 
 // 해치(서울특별시, 공공누리 제4유형): 건물 사이에 따로 자리를 내어 세운다. 원본 그림을 비율 그대로 줄이기만 하고,
-// 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않는다. 옆 가게 창에 불이 다 들어온 조금 뒤에 한 마리씩 나타나고, 옆 가게 불이 꺼질 때 함께 사라진다.
+// 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않는다. 불은 왼쪽부터 한 칸씩 켜지는데 해치도 그 줄의 한 칸이다(가게, 가게, 가게, 해치, 가게 … 순서).
 const HAECHI = [
   { after: 2, file: "sit", w: 76, h: 92 }, // 원본 427×518
   { after: 4, file: "idea", w: 71, h: 116 }, // 원본 432×705
   { after: 6, file: "basic", w: 88, h: 98 }, // 원본 519×575
 ] as const;
 const slotBefore = (i: number) => HAECHI.filter((h) => h.after < i).reduce((a, h) => a + h.w + GAP, 0);
-const placed = BUILDINGS.map((b, i) => ({ ...b, i, x: 20 + BUILDINGS.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) + slotBefore(i) }));
-const haechi = HAECHI.map((h) => ({ ...h, x: placed[h.after].x + placed[h.after].w + GAP }));
+// seq: 왼쪽부터 센 차례(가게와 해치를 함께 센다). 불 켜지는 순서와 시간 간격이 이 값을 따른다
+const STEP = 0.09;
+const placed = BUILDINGS.map((b, i) => ({ ...b, i, seq: i + HAECHI.filter((h) => h.after < i).length, x: 20 + BUILDINGS.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) + slotBefore(i) }));
+const haechi = HAECHI.map((h, n) => ({ ...h, seq: h.after + 1 + n, x: placed[h.after].x + placed[h.after].w + GAP }));
 const width = 26 + BUILDINGS.reduce((a, v) => a + v.w + GAP, 0) + slotBefore(BUILDINGS.length);
 // 공연 끝난 관객의 한마디. 유행어는 금방 바뀌니 여기 문장만 바꾸면 된다
 const TALK = [
@@ -226,7 +228,7 @@ export function NightHero() {
           ))}
           {placed.map((b) => {
             const top = GROUND - b.h;
-            const d = `${b.i * 0.09}s`;
+            const d = `${(b.seq * STEP).toFixed(2)}s`;
             const cols = b.w > 90 ? 3 : 2;
             const rows = Math.max(2, Math.floor((b.h - 62) / 30));
             const cw = (b.w - 20 - (cols - 1) * 8) / cols;
@@ -237,7 +239,7 @@ export function NightHero() {
                 <rect x={b.x} y={top} width={b.w} height={b.h} rx="4" fill="#1b2347" stroke="#2f3a6b" />
                 {b.roof === "flat" && <rect x={b.x - 3} y={top - 6} width={b.w + 6} height="8" rx="3" fill="#2a3463" />}
                 {Array.from({ length: rows * cols }).map((_, k) => (
-                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ transitionDelay: `${b.i * 0.09 + (k % 3) * 0.04}s` }} />
+                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ transitionDelay: `${(b.seq * STEP + (k % 3) * 0.04).toFixed(2)}s` }} />
                 ))}
                 {b.roof === "awning" && <path d={`M${b.x - 5} ${GROUND - 44} h${b.w + 10} l-6 12 h-${b.w - 2} Z`} className="hero-awning" style={{ transitionDelay: d }} />}
                 <rect x={b.x + b.w / 2 - 11} y={GROUND - 30} width="22" height="30" rx="2" className="hero-door" style={{ transitionDelay: d }} />
@@ -257,7 +259,7 @@ export function NightHero() {
           <rect x="0" y={GROUND} width={width} height="26" fill="#0a0e20" />
           <rect x="0" y={GROUND} width={width} height="1.5" fill="#39457a" />
           {haechi.map((h) => (
-            <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--on": `${(h.after * 0.09 + 0.38).toFixed(2)}s`, "--off": `${(h.after * 0.09).toFixed(2)}s` } as React.CSSProperties} />
+            <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--d": `${(h.seq * STEP).toFixed(2)}s` } as React.CSSProperties} />
           ))}
         </svg>
       </div>

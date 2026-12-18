@@ -280,10 +280,10 @@ html[data-theme="dark"] .haechi-stage { background: transparent; border-color: t
 @media (prefers-reduced-motion: reduce) { .hero-chip, .hero-hit { animation: none; } }
 
 /* 가로등: 꺼진 골목에서도 은은하게, 불이 켜지면 더 환하게 */
-/* 해치: 꺼진 골목에서는 아예 보이지 않는다(숨김). 옆 가게 창에 불이 들어온 조금 뒤(--on)에 살짝 커지며 나타나고,
-   옆 가게 불이 꺼지는 때(--off)에 함께 사라진다. 그림 자체의 색·비율은 바꾸지 않는다 */
-.hero-haechi { opacity: 0; visibility: hidden; transform: scale(0.9); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 0.22s ease-in var(--off, 0s), transform 0.22s ease-in var(--off, 0s), visibility 0s calc(var(--off, 0s) + 0.22s); }
-.is-lit .hero-haechi { opacity: 1; visibility: visible; transform: none; transition: opacity 0.45s ease-out var(--on, 0s), transform 0.55s cubic-bezier(0.3, 1.35, 0.6, 1) var(--on, 0s), visibility 0s var(--on, 0s); }
+/* 해치: 꺼진 골목에서는 아예 보이지 않는다(숨김). 불이 왼쪽부터 한 칸씩 켜질 때 제 차례(--d)에 가게와 같은 박자로 나타나고,
+   꺼질 때도 제 차례에 사라진다. 그림 자체의 색·비율은 바꾸지 않는다 */
+.hero-haechi { opacity: 0; visibility: hidden; transform: scale(0.92); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 0.18s var(--d, 0s), transform 0.18s var(--d, 0s), visibility 0s calc(var(--d, 0s) + 0.18s); }
+.is-lit .hero-haechi { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s ease-out var(--d, 0s), transform 0.3s cubic-bezier(0.3, 1.35, 0.6, 1) var(--d, 0s), visibility 0s var(--d, 0s); }
 @media (prefers-reduced-motion: reduce) { .hero-haechi, .is-lit .hero-haechi { transition: none; transform: none; } }
 .hero-lamp { fill: #ffd98a; filter: drop-shadow(0 0 6px #ffb019) drop-shadow(0 0 16px rgba(255, 160, 40, 0.9)); }
 .hero-lamp-cone { fill: #ffb84a; opacity: 0.1; transition: opacity 0.6s; }
