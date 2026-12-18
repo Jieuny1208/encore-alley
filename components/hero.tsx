@@ -59,59 +59,56 @@ export function NightHero() {
         ))}
       </div>
       <div aria-hidden="true" className="night-hero-glow pointer-events-none absolute inset-x-0 bottom-0 h-2/3" />
-      <div className="relative mx-auto grid w-full max-w-6xl items-end gap-x-10 px-4 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_280px]">
+      <div className="relative mx-auto grid w-full max-w-6xl gap-x-12 px-4 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1fr_360px]">
         <div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold tracking-wide text-[#ffd58a]">
-          <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
-          서울 야간경제 · 공연이 끝난 뒤의 골목
-        </p>
-        <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-6xl">
-          <span className="hero-off">밤 10시, 골목의 불이 꺼집니다.</span>
-          <br />
-          <span className="hero-title">앙코르 골목이 다시 켭니다.</span>
-        </h1>
-        <p className="mt-6 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
-          공연이 끝나고 갈 가게를 <b className="font-bold text-white">미리 예약</b>하면, 일찍 닫던 골목 가게들이 그날 밤만 <b className="font-bold text-white">함께 문을 엽니다.</b> 예약이 모자라면 아무도 손해 보지 않습니다.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link href="/demo" className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-base font-extrabold text-[#1a1200]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-            30초 시연 보기
-          </Link>
-          <a href="#start" className="inline-flex min-h-14 items-center rounded-full border border-white/25 bg-white/[0.06] px-6 text-base font-bold text-white hover:bg-white/[0.12]">예약하러 가기</a>
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold tracking-wide text-[#ffd58a]">
+            <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
+            서울 야간경제 · 공연이 끝난 뒤의 골목
+          </p>
+          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-[3.3rem]">
+            <span className="hero-off">밤 10시, 골목의 불이 꺼집니다.</span>
+            <br />
+            <span className="hero-title">앙코르 골목이 다시 켭니다.</span>
+          </h1>
         </div>
-        <ul aria-label="공연이 끝난 관객의 한마디" className="mt-8 flex flex-wrap gap-2">
-          {TALK.map((t, i) => (
-            <li key={t} className={`hero-talk ${i > 1 ? "hidden sm:block" : ""} rounded-2xl rounded-bl-sm border border-white/15 bg-white/[0.09] px-3.5 py-2 text-sm font-bold text-white/90`} style={{ animationDelay: `${i * 0.6}s` }}>{t}</li>
-          ))}
-        </ul>
-        </div>
-        <div className="mt-8 lg:mt-0">
-        <div className="flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
-          <button type="button" role="switch" aria-checked={lit} onClick={() => { setTouched(true); setLit((v) => !v); }} className="hero-switch group inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] py-2 pl-2 pr-5 text-left">
+
+        {/* 점등 전광판: 좁은 화면에서는 제목 바로 아래, 넓은 화면에서는 오른쪽 */}
+        <div className="hero-panel mt-7 self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+          <div className="flex items-center justify-between text-xs font-extrabold tracking-widest">
+            <span className="hero-board-time">PM 10:00</span>
+            <span className="text-white/45">새문안로5길 · 시연</span>
+          </div>
+          <p aria-live="polite" className="hero-board-msg mt-3 text-2xl font-extrabold leading-8 sm:text-3xl sm:leading-10">{lit ? `문 연 가게 ${shown}곳` : "전 점포 소등"}</p>
+          <p className="mt-1 text-sm font-bold text-white/55">{lit ? "오늘 밤 24:00까지 함께 엽니다" : "예약이 모이길 기다리는 중"}</p>
+          <div aria-hidden="true" className="mt-4 flex gap-1.5">
+            {BUILDINGS.map((b, i) => <span key={b.name} className={`hero-bulb ${i < shown ? "on" : ""}`} />)}
+          </div>
+          <p className={`hero-toast mt-4 ${lit ? "show" : ""}`}>방금 예약 1건 · 조건이 맞았습니다</p>
+          <button type="button" role="switch" aria-checked={lit} onClick={() => { setTouched(true); setLit((v) => !v); }} className="hero-switch mt-4 flex w-full items-center gap-4 rounded-2xl border border-white/20 bg-white/[0.06] p-3 text-left">
             <span className="hero-switch-track"><span className="hero-switch-knob" /></span>
             <span>
               <span className="block text-[11px] font-bold text-white/60">직접 눌러 보세요</span>
-              <span className="block text-base font-extrabold">{lit ? "골목 불 끄기" : "골목 불 켜기"}</span>
+              <span className="block text-lg font-extrabold">{lit ? "골목 불 끄기" : "골목 불 켜기"}</span>
             </span>
           </button>
-          <p aria-live="polite" className="hero-board justify-center">
-            <span className="hero-board-time">PM 10:00</span>
-            <span className="hero-board-msg">{lit ? `문 연 가게 ${shown}곳 · 24:00까지` : "전 점포 소등"}</span>
-          </p>
         </div>
-        <dl className="mt-3 grid grid-cols-3 gap-3 text-left lg:grid-cols-1">
-          {[
-            ["74%", "새문안로5길 가게가 밤 10시 전에 닫음"],
-            ["1,067곳", "팀이 직접 조사한 골목 가게 영업시간"],
-            ["0원", "골목이 안 열리면 관객·점주 비용"],
-          ].map(([n, t]) => (
-            <div key={n} className="rounded-2xl border border-white/12 bg-white/[0.05] p-3 backdrop-blur lg:px-4 lg:py-2.5">
-              <dt className="text-2xl font-extrabold tabular-nums text-[#ffc24d] sm:text-3xl">{n}</dt>
-              <dd className="mt-1 text-[11px] leading-4 text-white/65 sm:text-sm sm:leading-5">{t}</dd>
-            </div>
-          ))}
-        </dl>
+
+        <div>
+          <p className="mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
+            공연이 끝나고 갈 가게를 <b className="font-bold text-white">미리 예약</b>하면, 일찍 닫던 골목 가게들이 그날 밤만 <b className="font-bold text-white">함께 문을 엽니다.</b> 예약이 모자라면 아무도 손해 보지 않습니다.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link href="/demo" className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-base font-extrabold text-[#1a1200]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+              30초 시연 보기
+            </Link>
+            <a href="#start" className="inline-flex min-h-14 items-center rounded-full border border-white/25 bg-white/[0.06] px-6 text-base font-bold text-white hover:bg-white/[0.12]">예약하러 가기</a>
+          </div>
+          <ul aria-label="공연이 끝난 관객의 한마디" className="mt-7 flex flex-wrap gap-2">
+            {TALK.map((t, i) => (
+              <li key={t} className={`hero-talk ${i > 1 ? "hidden sm:block" : ""} rounded-2xl rounded-bl-sm border border-white/15 bg-white/[0.09] px-3.5 py-2 text-sm font-bold text-white/90`} style={{ animationDelay: `${i * 0.6}s` }}>{t}</li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -154,6 +151,18 @@ export function NightHero() {
           ))}
         </div>
       </div>
+      <dl className="grid grid-cols-3 border-b border-line/70 bg-panel text-ink">
+        {[
+          ["74%", "새문안로5길 가게가 밤 10시 전에 닫음"],
+          ["1,067곳", "팀이 직접 조사한 골목 가게 영업시간"],
+          ["0원", "골목이 안 열리면 관객·점주 비용"],
+        ].map(([n, t]) => (
+          <div key={n} className="border-l border-line/70 px-3 py-5 text-center first:border-l-0 sm:py-7">
+            <dt className="text-2xl font-extrabold tabular-nums text-glow2 sm:text-4xl">{n}</dt>
+            <dd className="mx-auto mt-1 max-w-[16rem] text-[11px] leading-4 text-dim sm:text-sm sm:leading-5">{t}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

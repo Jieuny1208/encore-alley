@@ -178,7 +178,7 @@ button:disabled {
 
 /* 첫 화면 밤 골목: 테마와 상관없이 항상 밤. 스위치(.is-lit)로 불이 켜진다 */
 .night-hero {
-  background: radial-gradient(900px 420px at 80% -10%, #4a2a7a 0%, transparent 60%), radial-gradient(700px 380px at 0% 30%, #1b2f6e 0%, transparent 65%), linear-gradient(180deg, #060918 0%, #0f1533 58%, #191d45 100%);
+  background: radial-gradient(900px 420px at 80% -10%, rgba(74, 42, 122, 0.45) 0%, transparent 60%), linear-gradient(180deg, #05070d 0%, #070a14 60%, #0b0f20 100%);
   transition: background 0.8s;
 }
 .night-hero-glow { background: radial-gradient(60% 70% at 50% 100%, rgba(255, 150, 20, 0.5), rgba(255, 60, 140, 0.12) 55%, transparent 75%); opacity: 0; transition: opacity 1.4s 0.3s; }
@@ -198,10 +198,16 @@ button:disabled {
 .hero-switch { transition: border-color 0.3s, box-shadow 0.3s, transform 0.15s; }
 .hero-switch:hover { transform: scale(1.03); }
 .is-lit .hero-switch { border-color: #ffb019; box-shadow: 0 0 24px rgba(255, 176, 25, 0.45); }
-.hero-switch-track { position: relative; width: 68px; height: 38px; border-radius: 999px; background: #232c55; transition: background 0.3s; flex: none; }
-.hero-switch-knob { position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 999px; background: #8791b8; transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.3s, box-shadow 0.3s; }
+.hero-switch-track { position: relative; width: 76px; height: 42px; border-radius: 999px; background: #232c55; transition: background 0.3s; flex: none; }
+.hero-switch-knob { position: absolute; top: 4px; left: 4px; width: 34px; height: 34px; border-radius: 999px; background: #8791b8; transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.3s, box-shadow 0.3s; }
 .is-lit .hero-switch-track { background: #7a4300; }
-.is-lit .hero-switch-knob { transform: translateX(30px); background: #ffc24d; box-shadow: 0 0 18px 4px rgba(255, 190, 70, 0.9); }
+.is-lit .hero-switch-knob { transform: translateX(34px); background: #ffc24d; box-shadow: 0 0 18px 4px rgba(255, 190, 70, 0.9); }
+.hero-panel { border-radius: 24px; border: 1px solid #1f2748; background: #020308; padding: 20px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03); transition: border-color 0.5s, box-shadow 0.5s; }
+.is-lit .hero-panel { border-color: rgba(255, 176, 25, 0.7); box-shadow: 0 0 0 1px rgba(255, 176, 25, 0.25), 0 0 60px rgba(255, 150, 20, 0.35), 0 0 140px rgba(255, 90, 60, 0.2); }
+.hero-bulb { height: 10px; flex: 1; border-radius: 999px; background: #161c38; transition: background 0.2s, box-shadow 0.2s; }
+.hero-bulb.on { background: #ffc24d; box-shadow: 0 0 10px 2px rgba(255, 190, 70, 0.9); }
+.hero-toast { display: inline-block; border-radius: 999px; background: rgba(125, 255, 176, 0.12); border: 1px solid rgba(125, 255, 176, 0.45); color: #7dffb0; font-size: 13px; font-weight: 800; padding: 6px 12px; opacity: 0; transform: translateY(6px) scale(0.96); transition: opacity 0.35s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.hero-toast.show { opacity: 1; transform: none; }
 .hero-board { display: inline-flex; align-items: center; gap: 10px; border-radius: 10px; border: 1px solid #2f3a6b; background: #05070f; padding: 8px 14px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap; }
 .hero-board-time { color: #ff4d6d; text-shadow: 0 0 10px rgba(255, 77, 109, 0.8); letter-spacing: 0.06em; }
 .hero-board-msg { color: #6b77a8; transition: color 0.4s, text-shadow 0.4s; }
@@ -210,15 +216,15 @@ button:disabled {
 @keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .hero-dot { animation: hero-twinkle 1.6s ease-in-out infinite; }
 .hero-star { opacity: 0.5; animation: hero-twinkle 3.5s ease-in-out infinite; }
-.hero-win { fill: #232c55; transition: fill 0.35s; }
+.hero-win { fill: #141a33; transition: fill 0.35s; }
 .hero-door { fill: #141a38; transition: fill 0.35s; }
 .hero-awning { fill: #2a3463; transition: fill 0.35s; }
 .hero-pool { fill: #ffb019; opacity: 0; filter: blur(10px); transition: opacity 0.6s; }
 .hero-sign { font-size: 11px; font-weight: 800; fill: #ffd58a; opacity: 0; transition: opacity 0.35s; }
-.is-lit .hero-win { fill: #ffc24d; }
-.is-lit .hero-door { fill: #ff9d1a; }
-.is-lit .hero-awning { fill: #ff3d7f; }
-.is-lit .hero-pool { opacity: 0.6; }
+.is-lit .hero-win { fill: #ffd066; filter: drop-shadow(0 0 5px #ffb019) drop-shadow(0 0 14px rgba(255, 150, 20, 0.85)); }
+.is-lit .hero-door { fill: #ffa51f; filter: drop-shadow(0 0 10px rgba(255, 150, 20, 0.9)); }
+.is-lit .hero-awning { fill: #ff3d7f; filter: drop-shadow(0 0 10px rgba(255, 61, 127, 0.9)); }
+.is-lit .hero-pool { opacity: 0.85; }
 .is-lit .hero-sign { opacity: 1; }
 .hero-spark { position: absolute; bottom: 60px; border-radius: 999px; background: #ffc24d; box-shadow: 0 0 10px 2px rgba(255, 190, 70, 0.8); opacity: 0; }
 .is-lit .hero-spark { animation-name: hero-rise; animation-timing-function: ease-out; animation-iteration-count: infinite; }
