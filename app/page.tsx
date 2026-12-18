@@ -90,7 +90,50 @@ const proposals = [
   { t: "점포 영업시간을 열린데이터 표준 항목으로", d: "지금은 영업시간 공공 자료가 없어 팀이 직접 조사했습니다. 표준 항목이 되면 모든 골목을 같은 기준으로 볼 수 있습니다." },
 ];
 
+// 긴 설명은 한 번에 하나만 보여 준다. 메뉴의 /#about · /#business · /#policy 가 이 탭을 연다
+const TABS = [
+  { id: "about", t: "서비스 소개", s: "무엇을 하는 서비스인가" },
+  { id: "how", t: "작동 방식", s: "어떻게 확정되나" },
+  { id: "business", t: "사업 모델", s: "누가 얼마를 내나" },
+  { id: "policy", t: "정책 연계", s: "서울시 정책과 닿는 곳" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
 export default function Home() {
+  const [tab, setTab] = useState<TabId>("about");
+  useEffect(() => {
+    const open = (href: string) => {
+      const id = href.slice(href.indexOf("#") + 1);
+      if (href.includes("#") && TABS.some((x) => x.id === id)) setTab(id as TabId);
+    };
+    const read = () => open(window.location.hash);
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href*='#']");
+      if (a) open(a.getAttribute("href") ?? "");
+    };
+    read();
+    const t = setTimeout(read, 300);
+    window.addEventListener("hashchange", read);
+    window.addEventListener("popstate", read);
+    document.addEventListener("click", click, true);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("hashchange", read);
+      window.removeEventListener("popstate", read);
+      document.removeEventListener("click", click, true);
+    };
+  }, []);
+  const go = (id: TabId) => {
+    setTab(id);
+    document.getElementById("more")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const nextTab = (to: TabId, pad: string) => (
+    <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${pad}`}>
+      <button type="button" onClick={() => go(to)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-glow/60 bg-glow/10 px-5 text-sm font-extrabold text-glow2 hover:bg-glow/20">
+        다음 · {TABS.find((x) => x.id === to)?.t} 보기 <Icon name="arrow" />
+      </button>
+    </div>
+  );
   const { data } = useLive<AudienceView>("role=audience&cid=");
   const [role, choose] = useRole();
   const [alley, setAlley] = useState("gwanghwamun");
@@ -218,8 +261,23 @@ export default function Home() {
         </div>
         </section>
 
+        {/* 더 알아보기: 설명 구역을 탭으로 나눠 한 번에 하나만 보여 준다 */}
+        <section id="more" aria-label="더 알아보기" className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-8 pt-4 sm:px-6">
+          {TABS.map((x) => <span key={x.id} id={x.id} aria-hidden className="absolute left-0 top-0 scroll-mt-20" />)}
+          <Eyebrow>더 알아보기</Eyebrow>
+          <div role="tablist" aria-label="더 알아보기" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {TABS.map((x) => (
+              <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${tab === x.id ? "border-glow bg-glow/15 shadow-[0_0_24px_rgba(247,165,28,0.18)]" : "border-line/80 bg-panel hover:border-glow/60"}`}>
+                <span className={`block text-base font-extrabold tracking-tight ${tab === x.id ? "text-glow2" : ""}`}>{x.t}</span>
+                <span className="mt-0.5 block text-xs leading-5 text-dim">{x.s}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {tab === "about" && (<>
         {/* 서비스 소개 */}
-        <section id="about" className="scroll-mt-20 border-y border-line/70 bg-panel/60">
+        <section className="border-y border-line/70 bg-panel/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <Eyebrow>서비스 소개</Eyebrow>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">앙코르 골목이 뭔가요?</h2>
@@ -309,6 +367,10 @@ export default function Home() {
           </div>
         </section>
 
+        {nextTab("how", "py-10")}
+        </>)}
+
+        {tab === "how" && (<>
         {/* 방식 */}
         <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Eyebrow>방식</Eyebrow>
@@ -370,8 +432,12 @@ export default function Home() {
           </div>
         </section>
 
+        {nextTab("business", "pb-12")}
+        </>)}
+
+        {tab === "business" && (<>
         {/* 사업화 */}
-        <section id="business" className="scroll-mt-20 border-y border-line/70 bg-panel/60">
+        <section className="border-y border-line/70 bg-panel/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
             <Eyebrow>사업 모델</Eyebrow>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">확정된 밤에만 돈을 받습니다</h2>
@@ -444,10 +510,12 @@ export default function Home() {
             <p className="mt-4 text-xs leading-5 text-dim">「가정」「가설」「계획가」로 적은 값은 시범 운영 전의 추정이며, 2027년 시범에서 확정률·이행률·매출 변화를 재서 다시 계산합니다.</p>
           </div>
         </section>
-        <div className="h-16 md:h-24" />
+        {nextTab("policy", "py-10")}
+        </>)}
 
+        {tab === "policy" && (<>
         {/* 정책 연계 */}
-        <section id="policy" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 md:py-24">
+        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Eyebrow>정책 연계</Eyebrow>
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">서울시 야간경제 정책의 빈칸을 채웁니다</h2>
           <p className="mt-3 max-w-2xl leading-7 text-dim">행사를 여는 정책은 이미 있습니다. 앙코르 골목은 행사가 끝난 뒤 그 사람들이 근처 골목에 머물도록, 가게가 문을 여는 쪽을 맡습니다.</p>
@@ -473,6 +541,8 @@ export default function Home() {
             <p className="mt-5 text-xs leading-5 text-dim">서울시와 협의한 내용이 아니라 팀의 제안입니다. 정책 이름은 서울시 발표와 대회 공고에 나온 것을 따랐고, 「골목별 야간 영업률」은 자치구 화면에서 이미 계산해 보여 줍니다.</p>
           </div>
         </section>
+
+        </>)}
 
         {/* 마무리 안내 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
