@@ -91,6 +91,10 @@ export default function MapPage() {
             {crowdErr && " 실시간 인구를 불러오지 못했습니다."}
           </li>
         </ul>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/80 bg-panel p-4">
+          <p className="text-sm leading-6"><b>우리 골목은 지도에 없나요?</b> <span className="text-dim">상인회·대표 점주·자치구가 골목 단위로 신청할 수 있습니다.</span></p>
+          <Link href="/join" className="inline-flex min-h-10 shrink-0 items-center rounded-xl bg-ink px-4 text-sm font-bold text-white hover:bg-[#232b4a]">우리 골목도 신청하기</Link>
+        </div>
       </div>
     </Shell>
   );

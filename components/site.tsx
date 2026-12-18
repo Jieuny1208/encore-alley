@@ -72,6 +72,7 @@ export function SiteHeader() {
                 <Link href={n.href} onClick={() => setOpen(false)} className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium ${path === n.href ? "bg-panel2 text-glow2" : "text-ink hover:bg-panel2"}`}>{n.t}</Link>
               </li>
             ))}
+            <li><Link href="/join" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-panel2">골목 참여 신청</Link></li>
             <li><Link href="/sources" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-panel2">데이터 출처</Link></li>
           </ul>
         </nav>
@@ -124,6 +125,7 @@ export function SiteFooter() {
             ))}
             <li><Link href="/#about" className="text-white/85 hover:text-[#ffd98a]">서비스 소개</Link></li>
             <li><Link href="/#business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
+            <li><Link href="/join" className="text-white/85 hover:text-[#ffd98a]">골목 참여 신청</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
             <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>
           </ul>

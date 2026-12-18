@@ -1,4 +1,4 @@
-import { addInquiry, inquiryCounts, KINDS, WHO } from "@/lib/inquiry";
+import { addInquiry, inquiryCounts, JOIN, KINDS, WHO } from "@/lib/inquiry";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +17,12 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "요청 형식이 올바르지 않아요." }, { status: 400 });
   }
-  const kind = KINDS.find((k) => k === b.kind);
+  const kind = b.kind === JOIN ? JOIN : KINDS.find((k) => k === b.kind);
   const who = WHO.find((k) => k === b.who);
   const text = typeof b.text === "string" ? b.text.trim() : "";
   const contact = typeof b.contact === "string" ? b.contact.trim().slice(0, 100) : "";
   if (!kind || !who) return Response.json({ error: "구분을 골라 주세요." }, { status: 400 });
+  if (kind === JOIN && contact.length < 5) return Response.json({ error: "연락받을 연락처를 적어 주세요." }, { status: 400 });
   if (text.length < 5) return Response.json({ error: "내용을 다섯 글자 이상 적어 주세요." }, { status: 400 });
   if (text.length > 1000) return Response.json({ error: "내용은 1,000자까지 적을 수 있어요." }, { status: 400 });
   try {

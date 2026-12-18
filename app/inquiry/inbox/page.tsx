@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Btn, Card, Notice, Shell, Tag } from "@/components/ui";
 import type { Inquiry } from "@/lib/inquiry";
 
-const KINDS = ["전체", "문의", "기능 요청", "오류 신고"] as const;
+const KINDS = ["전체", "참여 신청", "문의", "기능 요청", "오류 신고"] as const;
 const when = (iso: string) => new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** 문의함: 팀 운영자만 본다. 암호는 이 탭의 메모리에만 두고 저장하지 않는다. */
@@ -69,7 +69,7 @@ export default function Inbox() {
                   <li key={i.id}>
                     <Card>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-dim">
-                        <Tag tone={i.kind === "오류 신고" ? "bad" : i.kind === "기능 요청" ? "glow" : "dim"}>{i.kind}</Tag>
+                        <Tag tone={i.kind === "오류 신고" ? "bad" : i.kind === "참여 신청" ? "ok" : i.kind === "기능 요청" ? "glow" : "dim"}>{i.kind}</Tag>
                         <Tag>{i.who}</Tag>
                         <span className="ml-auto tabular-nums">{when(i.at)}</span>
                       </div>

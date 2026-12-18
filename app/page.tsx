@@ -387,6 +387,13 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-glow/50 bg-[#fff6e0] p-6">
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold tracking-tight">골목은 한 곳씩이 아니라 통째로 들어옵니다</h3>
+                <p className="mt-1 text-sm leading-6 text-dim">상인회나 대표 점주가 골목 단위로 신청하면 영업시간 조사부터 시작합니다. 신청과 시범 운영은 무료입니다.</p>
+              </div>
+              <Link href="/join" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-ink px-5 text-sm font-bold text-white hover:bg-[#232b4a]">우리 골목도 신청하기 <Icon name="arrow" /></Link>
+            </div>
             <p className="mt-4 text-xs leading-5 text-dim">「가정」「가설」「계획가」로 적은 값은 시범 운영 전의 추정이며, 2027년 시범에서 확정률·이행률·매출 변화를 재서 다시 계산합니다.</p>
           </div>
         </section>
