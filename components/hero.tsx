@@ -37,7 +37,7 @@ export function NightHero() {
   // 처음에는 불 꺼진 골목을 잠깐 보여 준 뒤 스스로 켠다
   useEffect(() => {
     if (touched) return;
-    const t = setTimeout(() => setLit(true), 1800);
+    const t = setTimeout(() => setLit(true), 900);
     return () => clearTimeout(t);
   }, [touched]);
   useEffect(() => {
@@ -47,7 +47,7 @@ export function NightHero() {
       n += 1;
       setCount(n);
       if (n >= BUILDINGS.length) clearInterval(t);
-    }, 220);
+    }, 100);
     return () => clearInterval(t);
   }, [lit]);
   const shown = lit ? count : 0;
@@ -119,7 +119,7 @@ export function NightHero() {
           ))}
           {placed.map((b) => {
             const top = GROUND - b.h;
-            const d = `${b.i * 0.2}s`;
+            const d = `${b.i * 0.09}s`;
             const cols = b.w > 90 ? 3 : 2;
             const rows = Math.max(2, Math.floor((b.h - 62) / 30));
             const cw = (b.w - 20 - (cols - 1) * 8) / cols;
@@ -130,7 +130,7 @@ export function NightHero() {
                 <rect x={b.x} y={top} width={b.w} height={b.h} rx="4" fill="#1b2347" stroke="#2f3a6b" />
                 {b.roof === "flat" && <rect x={b.x - 3} y={top - 6} width={b.w + 6} height="8" rx="3" fill="#2a3463" />}
                 {Array.from({ length: rows * cols }).map((_, k) => (
-                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ transitionDelay: `${b.i * 0.2 + (k % 3) * 0.08}s` }} />
+                  <rect key={k} x={b.x + 10 + (k % cols) * (cw + 8)} y={top + 14 + Math.floor(k / cols) * 30} width={cw} height="20" rx="2.5" className="hero-win" style={{ transitionDelay: `${b.i * 0.09 + (k % 3) * 0.04}s` }} />
                 ))}
                 {b.roof === "awning" && <path d={`M${b.x - 5} ${GROUND - 44} h${b.w + 10} l-6 12 h-${b.w - 2} Z`} className="hero-awning" style={{ transitionDelay: d }} />}
                 <rect x={b.x + b.w / 2 - 11} y={GROUND - 30} width="22" height="30" rx="2" className="hero-door" style={{ transitionDelay: d }} />

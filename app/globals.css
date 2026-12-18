@@ -181,7 +181,7 @@ button:disabled {
   background: radial-gradient(900px 420px at 80% -10%, rgba(74, 42, 122, 0.45) 0%, transparent 60%), linear-gradient(180deg, #05070d 0%, #070a14 60%, #0b0f20 100%);
   transition: background 0.8s;
 }
-.night-hero-glow { background: radial-gradient(60% 70% at 50% 100%, rgba(255, 150, 20, 0.5), rgba(255, 60, 140, 0.12) 55%, transparent 75%); opacity: 0; transition: opacity 1.4s 0.3s; }
+.night-hero-glow { background: radial-gradient(60% 70% at 50% 100%, rgba(255, 150, 20, 0.5), rgba(255, 60, 140, 0.12) 55%, transparent 75%); opacity: 0; transition: opacity 0.7s 0.1s; }
 .is-lit .night-hero-glow { opacity: 1; }
 .hero-off { color: rgb(255 255 255 / 0.92); transition: color 0.8s, text-decoration-color 0.8s; text-decoration: line-through transparent 0.08em; }
 .is-lit .hero-off { color: rgb(255 255 255 / 0.32); text-decoration-color: rgb(255 255 255 / 0.4); }
@@ -216,10 +216,10 @@ button:disabled {
 @keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .hero-dot { animation: hero-twinkle 1.6s ease-in-out infinite; }
 .hero-star { opacity: 0.5; animation: hero-twinkle 3.5s ease-in-out infinite; }
-.hero-win { fill: #141a33; transition: fill 0.35s; }
-.hero-door { fill: #141a38; transition: fill 0.35s; }
-.hero-awning { fill: #2a3463; transition: fill 0.35s; }
-.hero-pool { fill: #ffb019; opacity: 0; filter: blur(10px); transition: opacity 0.6s; }
+.hero-win { fill: #141a33; transition: fill 0.18s; }
+.hero-door { fill: #141a38; transition: fill 0.18s; }
+.hero-awning { fill: #2a3463; transition: fill 0.18s; }
+.hero-pool { fill: #ffb019; opacity: 0; filter: blur(10px); transition: opacity 0.3s; }
 .hero-sign { font-size: 11px; font-weight: 800; fill: #ffd58a; opacity: 0; transition: opacity 0.35s; }
 .is-lit .hero-win { fill: #ffd066; filter: drop-shadow(0 0 5px #ffb019) drop-shadow(0 0 14px rgba(255, 150, 20, 0.85)); }
 .is-lit .hero-door { fill: #ffa51f; filter: drop-shadow(0 0 10px rgba(255, 150, 20, 0.9)); }
