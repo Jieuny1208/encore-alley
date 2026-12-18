@@ -26,8 +26,8 @@ export function CloseVsCrowd() {
   return (
     <Card>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-bold">먼저 열 골목 순위</h2>
-        <p className="text-sm text-dim">일찍 닫는 비율이 높은 순 · 사람까지 많으면 1순위</p>
+        <h2 className="text-base font-bold">일찍 닫는 비율 순위</h2>
+        <p className="text-sm text-dim">22시 전에 닫는 비율이 높은 순 · 위 「오늘 밤 먼저 열 골목」은 여기에 인구·행사·약정을 더한 점수</p>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-dim">
         <span><span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-glow align-middle" />22시 전에 닫는 외식업 비율</span>

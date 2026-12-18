@@ -107,6 +107,7 @@ export default function AudiencePage() {
   const why = (s: ShopV) =>
     my?.shopId === s.id ? "내 예약"
       : data.phase === "failed" ? "예약 마감"
+        : data.closed ? "영업 종료"
         : !s.pledged ? "약정 전"
           : data.phase === "confirmed" && !s.lit ? "오늘은 안 열어요"
             : s.seatsLeft <= 0 ? "자리 마감"
@@ -142,9 +143,11 @@ export default function AudiencePage() {
     <Shell title={ev.alley} sub={`${ev.venue} · ${ev.title} ${ev.endsAt} 종료 · ${ev.note}`}>
       <div className="flex flex-col gap-4">
         {data.phase !== "open" && (
-          <HaechiGuide pose={data.phase === "confirmed" ? "idea" : "basic"} height={112} title={<h2 className="text-base font-extrabold">{data.phase === "confirmed" ? "오늘 밤 골목이 켜졌어요" : "이번에는 조건이 맞지 않았어요"}</h2>}>
+          <HaechiGuide pose={data.phase === "confirmed" ? "idea" : "basic"} height={112} title={<h2 className="text-base font-extrabold">{data.closed ? "오늘 밤 영업이 끝났어요" : data.phase === "confirmed" ? "오늘 밤 골목이 켜졌어요" : "이번에는 조건이 맞지 않았어요"}</h2>}>
             <p className="text-sm leading-6 text-dim">
-              {data.phase === "confirmed"
+              {data.closed
+                ? `가게 ${data.gauge.litCount}곳이 ${ev.openHours} 문을 열었고, 지금은 영업이 끝났습니다. 그래서 예약 버튼이 나오지 않습니다.`
+                : data.phase === "confirmed"
                 ? `가게 ${data.gauge.litCount}곳이 ${ev.openHours} 문을 엽니다. 예약한 분은 아래 입장 QR을 가게에서 보여 주세요.`
                 : "예약은 모두 자동으로 취소됐고, 낸 돈은 없습니다. 그래서 지금은 예약 버튼이 나오지 않습니다."}
             </p>
@@ -158,9 +161,9 @@ export default function AudiencePage() {
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
             <p className="text-sm leading-6 text-dim">
-              <b className="text-ink">{ev.openHours}</b> 문을 열어요
+              <b className="text-ink">{ev.openHours}</b> {data.closed ? "문을 열었어요" : "문을 열어요"}
               <br />
-              {data.phase === "open" ? `마감 ${ev.deadline}` : data.phase === "confirmed" ? "남은 자리를 예약할 수 있어요" : "예약은 모두 결제 없이 취소됐어요"}
+              {data.phase === "open" ? `마감 ${ev.deadline}` : data.closed ? "오늘 밤 영업이 끝나 예약을 받지 않아요" : data.phase === "confirmed" ? "남은 자리를 예약할 수 있어요" : "예약은 모두 결제 없이 취소됐어요"}
             </p>
             <Btn kind="ghost" onClick={() => setSharing(true)} className="shrink-0"><Icon name="share" />공유하기</Btn>
           </div>
@@ -227,7 +230,7 @@ export default function AudiencePage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h3 className="text-lg font-extrabold">{s.name}</h3>
                       <Tag>{s.cat}</Tag>
-                      {s.lit && <Tag tone="glow">{data.phase === "confirmed" ? "영업 확정" : "조건 충족 · 확정 대기"}</Tag>}
+                      {s.lit && <Tag tone="glow">{data.closed ? "영업 종료" : data.phase === "confirmed" ? "영업 확정" : "조건 충족 · 확정 대기"}</Tag>}
                       {s.pickup && <Tag tone="ok">포장 픽업</Tag>}
                     </div>
                     {s.addr && <p className="mt-1 text-sm text-dim">{s.addr}{s.closes && <> · 평소 <b className="text-ink">{s.closes}</b>에 닫는 가게</>}</p>}
@@ -334,7 +337,7 @@ export default function AudiencePage() {
             <div className="rounded-xl bg-panel2 p-3 text-sm">
               <div className="flex justify-between"><span className="text-dim">예약할 때 내는 돈<Help k="예약금" /></span><b className="text-ok">{won(party * data.deposit)}</b></div>
               <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-sm leading-6">
-                <li><b className="text-ok">예약할 때는 카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤, 사장님이 청구하면 이 화면에서 결제 수단을 골라 냅니다.</li>
+                <li><b className="text-ok">예약할 때는 카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤, 사장님이 청구하면 이 화면에서 결제합니다.</li>
                 <li>{data.phase === "open" ? "확정 전에는 언제든 취소할 수 있어요. " : ""}<b>확정된 뒤에는 꼭 와 주세요.</b> 가게가 이 예약을 믿고 문을 엽니다. 못 오게 되면 공연 시작 전까지 취소해 주세요.</li>
               </ul>
               <details className="mt-2 text-xs leading-5 text-dim">

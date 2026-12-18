@@ -174,8 +174,8 @@ export default function DemoPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Tag tone={data.phase === "confirmed" ? "glow" : data.phase === "failed" ? "bad" : "dim"}>
-            {open ? (waiting ? "조건 충족 · 확정 대기" : "예약·약정 받는 중") : data.phase === "confirmed" ? "확정됨" : "무산됨"}
+          <Tag tone={s.closed ? "dim" : data.phase === "confirmed" ? "glow" : data.phase === "failed" ? "bad" : "dim"}>
+            {open ? (waiting ? "조건 충족 · 확정 대기" : "예약·약정 받는 중") : s.closed ? "영업 종료" : data.phase === "confirmed" ? "확정됨" : "무산됨"}
           </Tag>
           <Tag tone="ok">시연 방 {room}</Tag>
           <Tag>저장소: {data.store === "supabase" ? "Supabase" : "서버 메모리"}</Tag>
@@ -323,7 +323,7 @@ export default function DemoPage() {
               <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "reset", preset: "empty" }, "예약 열림 직후 상태로 바꿨어요. 두 곳만 약정했습니다.", true)}>예약 열림 직후</Btn>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Btn disabled={busy || data.phase === "failed"} onClick={() => run({ type: "ghost" }, "가상 관객 1팀이 예약했어요.")}><Icon name="users" />가상 관객 1팀 추가</Btn>
+              <Btn disabled={busy || data.phase === "failed" || s.closed} onClick={() => run({ type: "ghost" }, "가상 관객 1팀이 예약했어요.")}><Icon name="users" />가상 관객 1팀 추가</Btn>
               <span className="text-xs leading-5 text-dim">혼자라면 이 버튼으로 나머지 팀을 채우세요. 점화 추천 가게에 2명 예약이 들어갑니다. 가게를 고르려면 아래 표의 「+1팀」.</span>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
@@ -334,10 +334,10 @@ export default function DemoPage() {
               <Tag tone={data.instant ? "glow" : "dim"}>{data.instant ? "지금: 조건이 맞는 순간 확정" : "지금: 마감 때 한 번에 확정"}</Tag>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 2번째는 경고, 3번째부터는 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 2번째는 경고, 3번째부터는 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.started} onClick={() => run({ type: "startShow" }, "공연 시작으로 넘겼어요. 이제 확정 예약은 취소할 수 없습니다.")}>공연 시작으로 넘기기</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 가상 관객은 다녀간 것으로 정산하고, 직접 한 예약 가운데 오지 않은 건만 미방문으로 남깁니다.")}>영업 종료로 넘기기 (24시)</Btn>
-              {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
+              {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건 · 다시 하려면 위의 「확정 직전」</Tag>}
             </div>
             <p className="mt-3 text-xs leading-5 text-dim">
               즉시 확정이 켜져 있으면 조건이 맞는 순간 바로 확정됩니다. 끄면 실제처럼 마감 시각에 한 번에 확정합니다.

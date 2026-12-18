@@ -57,11 +57,11 @@ export function audienceView(s: State, cid: string) {
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:
-        (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && isLit) && (counts[v.id] ?? 0) < v.seats,
+        !s.closed && (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && isLit) && (counts[v.id] ?? 0) < v.seats,
     };
   });
   return {
-    role: "audience" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant, deposit: DEPOSIT_PER_PERSON, menusAt: REAL_MENUS_AT,
+    role: "audience" as const, event: eventOf(s.alley), phase: s.phase, closed: !!s.closed, instant: s.instant, deposit: DEPOSIT_PER_PERSON, menusAt: REAL_MENUS_AT,
     gauge: { need: g.need, have: g.have, total: g.total, moreNeed: g.moreNeed, litCount: g.lit.length },
     shops,
     mine: s.reservations.filter((r) => r.cid === cid && r.status !== "cancelled").map((r) => mine(r, s)),
@@ -90,7 +90,7 @@ export function ownerView(s: State, shopId: string) {
   // 손익은 이 가게 앙코르 메뉴 가격으로 계산한다. 상권 평균(CARD.ticket)은 비교값으로만 싣는다
   const mine = { ...CARD, ticket: shop.menuPrice > 0 ? shop.menuPrice : CARD.ticket };
   return {
-    role: "owner" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant,
+    role: "owner" as const, event: eventOf(s.alley), phase: s.phase, closed: !!s.closed, instant: s.instant,
     shop: { id: shop.id, name: shop.name, kind: shop.kind, cat: shop.cat ?? shop.kind, addr: shop.addr ?? "", closes: shop.closes ?? "", seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup, perk: perkOf(shop) },
     count, inBundle: g.lit.includes(shop.id), litCount: g.lit.length,
     pledgedCount: s.shops.filter((v) => v.pledge).length, shopCount: s.shops.length,
@@ -138,7 +138,7 @@ export function adminView(s: State, store: string, reveal = false) {
       late: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled" && r.late).length,
       grows: rec.find((x) => x.shopId === v.id)?.grows ?? 0,
       cancelled: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled").length,
-      canAdd: (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && s.confirmedShopIds.includes(v.id)) && (counts[v.id] ?? 0) < v.seats,
+      canAdd: !s.closed && (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && s.confirmedShopIds.includes(v.id)) && (counts[v.id] ?? 0) < v.seats,
     })),
     lighters: s.reservations.filter((r) => r.lit > 0 && r.status !== "cancelled").map((r) => ({ nick: r.nick, lit: r.lit })),
     stats: {

@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   try {
     const v = audienceView(await readState(alley, null), "");
     const a = ALLEYS[alley];
-    live = `\n[지금 보고 있는 골목] ${a.district} ${a.name}. 상태: ${v.phase === "confirmed" ? `확정, 가게 ${v.gauge.litCount}곳 영업` : v.phase === "failed" ? "이번에는 열리지 않음" : `예약 받는 중, 확정까지 ${v.gauge.need}팀 더 필요`}. 일정(가상): ${v.event.venue} ${v.event.title}, ${v.event.endsAt} 종료, 가게 영업 ${v.event.openHours}.`;
+    live = `\n[지금 보고 있는 골목] ${a.district} ${a.name}. 상태: ${v.closed ? `오늘 밤 영업 종료(가게 ${v.gauge.litCount}곳이 열었고 지금은 예약을 받지 않음)` : v.phase === "confirmed" ? `확정, 가게 ${v.gauge.litCount}곳 영업` : v.phase === "failed" ? "이번에는 열리지 않음" : `예약 받는 중, 확정까지 ${v.gauge.need}팀 더 필요`}. 일정(가상): ${v.event.venue} ${v.event.title}, ${v.event.endsAt} 종료, 가게 영업 ${v.event.openHours}.`;
   } catch {}
 
   const system = `너는 「앙코르 골목」 웹사이트의 안내 도우미다. 방문자(관객, 점주, 자치구 담당자, 해커톤 심사위원)의 질문에 한국어 존댓말로 짧게(보통 2~4문장) 답한다.

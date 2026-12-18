@@ -55,6 +55,7 @@ export function apply(state: State, a: Action, now: number): State {
       const cid = text(a.cid, 40) || fail("기기 정보가 없어요.");
       const nick = text(a.nick, 12) || "관객";
       if (s.phase === "failed") fail("이번 공연은 연장영업이 성사되지 않았어요.");
+      if (s.closed) fail("오늘 밤 영업이 끝나 예약을 받지 않아요.");
       if (s.phase === "confirmed" && !s.confirmedShopIds.includes(shop.id)) fail("확정된 가게만 예약할 수 있어요.");
       if (s.phase === "open" && !shop.pledge) fail("아직 약정하지 않은 가게예요.");
       if (left(shop.id) <= 0) fail("남은 자리가 없어요.");
@@ -146,6 +147,7 @@ export function apply(state: State, a: Action, now: number): State {
     case "checkin": {
       const r = resOf(a.resId);
       if (r.shopId !== a.shopId || r.status !== "confirmed") fail("확정된 예약이 아니에요.");
+      if (s.closed) fail("영업이 끝난 뒤에는 입장을 확인할 수 없어요.");
       patchRes(r.id, { checkedIn: true, noShow: false });
       break;
     }
@@ -161,6 +163,7 @@ export function apply(state: State, a: Action, now: number): State {
       const r = resOf(a.resId);
       if (r.shopId !== a.shopId || r.status !== "confirmed") fail("확정된 예약이 아니에요.");
       if (r.checkedIn || r.paid) fail("이미 입장한 예약이에요.");
+      if (s.closed) fail("영업이 끝난 뒤에는 미방문 기록을 바꿀 수 없어요.");
       patchRes(r.id, { noShow: !r.noShow });
       break;
     }
@@ -176,6 +179,7 @@ export function apply(state: State, a: Action, now: number): State {
       return { ...makeState(["start", "almost", "empty"].includes(a.preset) ? a.preset : "start", s.alley), instant: typeof a.instant === "boolean" ? a.instant : s.instant, updatedAt: now };
     case "ghost": {
       if (s.phase === "failed") fail("이번 공연은 연장영업이 성사되지 않았어요.");
+      if (s.closed) fail("영업이 끝난 뒤에는 가상 관객을 넣을 수 없어요. 「확정 직전」이나 「처음부터」로 다시 시작해 주세요.");
       const counts = countByShop(s);
       const free = (id: string) => shopOf(id).seats - (counts[id] ?? 0) > 0;
       const target = a.shopId
@@ -194,6 +198,7 @@ export function apply(state: State, a: Action, now: number): State {
     }
     case "endNight": {
       if (s.phase !== "confirmed") fail("골목이 확정된 뒤에 쓸 수 있어요.");
+      if (s.closed) fail("이미 영업이 끝났어요.");
       const left = s.reservations.filter((r) => r.status === "confirmed" && !r.checkedIn && !r.paid && !r.noShow);
       if (a.one && left.length === 0) fail("미방문으로 넘길 예약이 없어요.");
       if (a.one) {

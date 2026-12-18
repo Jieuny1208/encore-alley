@@ -108,7 +108,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
   const changed = !shop.pledge || shop.pledge.n !== n || shop.pledge.x !== x || menu !== shop.menu || Number(price) !== shop.menuPrice || perk !== shop.perk;
   const status =
     data.phase === "confirmed"
-      ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 들어온 예약은 자동으로 취소됐어요.", glow: false }
+      ? data.inBundle && data.closed ? { t: "오늘 밤 영업 종료", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열었어요. 아래에서 정산을 확인하세요.`, glow: false } : data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 들어온 예약은 자동으로 취소됐어요.", glow: false }
       : data.phase === "failed"
         ? { t: "이번 공연은 무산됐어요", d: "골목 조건이 맞지 않아 예약이 모두 자동으로 취소됐어요.", glow: false }
         : !shop.pledge
@@ -297,8 +297,8 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                 </div>
                 {r.status === "confirmed" && !r.paid && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {!r.checkedIn && !r.noShow && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "checkin", shopId, resId: r.id })}>입장 확인</Btn>}
-                    {!r.noShow && (
+                    {!r.checkedIn && !r.noShow && !data.closed && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "checkin", shopId, resId: r.id })}>입장 확인</Btn>}
+                    {!r.noShow && !(data.closed && !r.checkedIn) && (
                       <>
                         <input
                           aria-label={`${r.nick} 식대`}
@@ -312,8 +312,8 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                         </Btn>
                       </>
                     )}
-                    {!r.checkedIn && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "noshow", shopId, resId: r.id })}>{r.noShow ? "미방문 취소" : "미방문"}</Btn>}
-                    {!r.checkedIn && !r.noShow && <p className="w-full text-xs text-dim">식대 청구는 입장을 확인한 뒤에 할 수 있어요. 손님은 예약할 때 카드를 등록하지 않고, 청구를 받으면 그때 결제 수단을 골라 냅니다.</p>}
+                    {!r.checkedIn && !data.closed && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "noshow", shopId, resId: r.id })}>{r.noShow ? "미방문 취소" : "미방문"}</Btn>}
+                    {!r.checkedIn && !r.noShow && !data.closed && <p className="w-full text-xs text-dim">식대 청구는 입장을 확인한 뒤에 할 수 있어요. 손님은 예약할 때 카드를 등록하지 않고, 청구를 받으면 손님 화면에서 결제합니다.</p>}
                   </div>
                 )}
               </li>
@@ -333,11 +333,11 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
               </div>
               <p className="mt-2 text-xs leading-5 text-dim">손님이 식사 뒤 앱에서 낸 식대만 셉니다. 손님이 가게 카드기나 현금으로 낸 식대에는 수수료가 없습니다.</p>
             </Card>
-            <Card className="flex flex-col items-center gap-2">
+            {!data.closed && <Card className="flex flex-col items-center gap-2">
               <h2 className="self-start text-sm font-bold">현장 QR · 남은 자리 예약</h2>
               {origin && <Qr text={origin + withAlley(`/audience?shop=${shopId}`)} size={150} />}
               <p className="text-center text-xs text-dim">가게 앞에 붙여 두면 예약하지 않은 관객이 남은 자리를 예약해요.</p>
-            </Card>
+            </Card>}
           </div>
         )}
 

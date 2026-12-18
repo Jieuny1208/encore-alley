@@ -291,7 +291,7 @@ export function NightHero() {
       <dl className="hero-stats relative grid grid-cols-3 text-white">
         {[
           ["74%", "광화문 뒤 골목, 밤 10시 전에 닫는 가게"],
-          ["1,067곳", "팀이 직접 조사한 가게"],
+          ["1,067곳", "직접 조사한 가게"],
           ["0원", "예약할 때 내는 돈"],
         ].map(([n, t]) => (
           <div key={n} className="border-l border-white/10 px-3 py-6 text-center first:border-l-0 sm:py-8">
