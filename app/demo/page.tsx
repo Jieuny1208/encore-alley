@@ -1,4 +1,5 @@
 "use client";
+import { PlatformRevenue } from "@/components/platform";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { useEffect, useState } from "react";
@@ -54,6 +55,8 @@ export default function DemoPage() {
           </Card>
 
           <Notice text={msg} />
+
+          <PlatformRevenue live />
 
           <Card>
             <h2 className="text-sm font-bold">시연 조작</h2>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Haechi, HaechiCredit, HaechiGuide } from "@/components/haechi";
 import { useEvents } from "@/components/nearby";
+import { BizSim } from "@/components/bizsim";
+import { PlatformRevenue } from "@/components/platform";
 import { Icon } from "@/components/icons";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/site";
 import { Alley, Gauge, Qr, Tag } from "@/components/ui";
@@ -361,6 +363,16 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
+            </div>
+
+            <div className="mt-4"><BizSim /></div>
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
+              <PlatformRevenue />
+              <div className="rounded-2xl border border-line/80 bg-panel p-6">
+                <h3 className="text-sm font-bold">돈이 실제로 흐르는 것을 보려면</h3>
+                <p className="mt-2 text-sm leading-7 text-dim">체험 화면에서 골목을 확정하고, 사장님 화면에서 식대를 청구한 뒤 관객 화면에서 결제해 보세요. 왼쪽 표의 수수료가 그만큼 늘어납니다.</p>
+                <Link href="/demo" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">체험 화면 열기 <Icon name="arrow" /></Link>
+              </div>
             </div>
 
             <ol className="mt-4 grid gap-4 md:grid-cols-3">
