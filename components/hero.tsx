@@ -151,18 +151,19 @@ export function NightHero() {
           ))}
         </div>
       </div>
-      <dl className="grid grid-cols-3 border-b border-line/70 bg-panel text-ink">
+      <dl className="hero-stats relative grid grid-cols-3 text-white">
         {[
           ["74%", "새문안로5길 가게가 밤 10시 전에 닫음"],
           ["1,067곳", "팀이 직접 조사한 골목 가게 영업시간"],
           ["0원", "골목이 안 열리면 관객·점주 비용"],
         ].map(([n, t]) => (
-          <div key={n} className="border-l border-line/70 px-3 py-5 text-center first:border-l-0 sm:py-7">
-            <dt className="text-2xl font-extrabold tabular-nums text-glow2 sm:text-4xl">{n}</dt>
-            <dd className="mx-auto mt-1 max-w-[16rem] text-[11px] leading-4 text-dim sm:text-sm sm:leading-5">{t}</dd>
+          <div key={n} className="border-l border-white/10 px-3 py-6 text-center first:border-l-0 sm:py-8">
+            <dt className="text-2xl font-extrabold tabular-nums text-[#ffc24d] sm:text-4xl">{n}</dt>
+            <dd className="mx-auto mt-1 max-w-[16rem] text-[11px] leading-4 text-white/65 sm:text-sm sm:leading-5">{t}</dd>
           </div>
         ))}
       </dl>
+      <div aria-hidden="true" className="hero-fade" />
     </section>
   );
 }

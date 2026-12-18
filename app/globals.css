@@ -7,7 +7,7 @@
   --color-line: #d9deec;
   --color-ink: #151b30;
   --color-dim: #5a6585;
-  --color-glow: #f7a51c;
+  --color-glow: #ffb019;
   --color-glow2: #9a5200;
   --color-ok: #0c8f61;
   --color-bad: #cf3d3d;
@@ -37,13 +37,13 @@ body {
 /* 다크 테마: 색 이름은 그대로 두고 값만 바꾼다. data-theme 은 화면이 그려지기 전에 정해진다 */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-night: #0d1224;
-  --color-panel: #171e38;
-  --color-panel2: #1f2848;
-  --color-line: #313c63;
+  --color-night: #05070d;
+  --color-panel: #0d1222;
+  --color-panel2: #171d38;
+  --color-line: #262e52;
   --color-ink: #eef1fa;
   --color-dim: #a3adc9;
-  --color-glow: #f7a51c;
+  --color-glow: #ffb019;
   --color-glow2: #ffc35a;
   --color-ok: #3fcf9b;
   --color-bad: #ff8080;
@@ -51,8 +51,8 @@ html[data-theme="dark"] {
 }
 /* 밝은 바탕을 전제로 색을 직접 적은 곳 */
 html[data-theme="dark"] .bg-white { background-color: var(--color-panel); }
-html[data-theme="dark"] .bg-white\/95 { background-color: rgb(23 30 56 / 0.95); }
-html[data-theme="dark"] .bg-white\/80 { background-color: rgb(23 30 56 / 0.8); }
+html[data-theme="dark"] .bg-white\/95 { background-color: rgb(13 18 34 / 0.95); }
+html[data-theme="dark"] .bg-white\/80 { background-color: rgb(13 18 34 / 0.8); }
 html[data-theme="dark"] .bg-ink { background-color: #34406f; }
 html[data-theme="dark"] .bg-\[\#fff6e0\], html[data-theme="dark"] .bg-\[\#fff3d6\] { background-color: #3a2c10; }
 html[data-theme="dark"] .from-\[\#fff3d6\] { --tw-gradient-from: #3a2c10; }
@@ -121,7 +121,7 @@ input[type="range"]::-moz-range-thumb {
   background:
     radial-gradient(520px 260px at 82% 110%, rgba(247, 165, 28, 0.28), transparent 70%),
     radial-gradient(420px 220px at 8% -20%, rgba(92, 116, 200, 0.28), transparent 70%),
-    #121831;
+    #05070d;
   color: #f3f5fc;
 }
 .dot-grid {
@@ -237,3 +237,27 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .hero-cta, .hero-talk, .hero-dot, .hero-star, .hero-band-run, .is-lit .hero-title, .is-lit .hero-spark { animation: none; }
 }
+
+/* 밤 골목 위의 헤더: 색 이름은 그대로 두고 이 안에서만 값을 바꾼다 */
+.night-scope, .night-vars {
+  --color-night: #05070d; --color-panel: #0b0f1e; --color-panel2: #171d38; --color-line: #262e52;
+  --color-ink: #eef1fa; --color-dim: #a9b2cf; --color-glow2: #ffc35a;
+  color: var(--color-ink);
+}
+.night-scope { background-color: rgb(5 7 13 / 0.94) !important; border-color: #1a2040 !important; }
+.night-scope .bg-white { background-color: #0b0f1e !important; }
+.night-scope .bg-ink { background-color: #ffb019 !important; color: #1a1200 !important; }
+/* 숫자 줄과 그 아래: 밤에서 본문 바탕으로 천천히 넘어간다 */
+.hero-stats { background: #0b0f20; margin-top: -4px; padding-top: 6px; }
+.hero-fade { height: 120px; background: linear-gradient(180deg, #0b0f20 0%, color-mix(in srgb, #0b0f20 55%, var(--color-night)) 45%, var(--color-night) 100%); }
+
+/* 모든 화면의 머리 띠: 첫 화면 히어로와 같은 밤, 같은 네온 */
+.page-band { position: relative; overflow: hidden; }
+.page-band .hero-title { font-size: 1.75rem; line-height: 1.2; }
+@media (min-width: 768px) { .page-band .hero-title { font-size: 2.25rem; } }
+.page-band .hero-title { -webkit-text-stroke: 0; text-shadow: 0 0 6px #ffb019, 0 0 20px rgba(255, 150, 20, 0.75), 0 0 50px rgba(255, 90, 60, 0.45); color: #ffd27a; animation: none; }
+.band-bulbs { display: flex; gap: 6px; }
+.band-bulbs span { height: 6px; flex: 1; border-radius: 999px; background: #ffc24d; box-shadow: 0 0 10px 2px rgba(255, 190, 70, 0.8); }
+.band-bulbs span:nth-child(3n) { background: #ff3d7f; box-shadow: 0 0 10px 2px rgba(255, 61, 127, 0.8); }
+/* 해치 자리: 어느 테마에서도 원본 색 그대로 보이도록 밝은 받침 위에 둔다 */
+.haechi-stage { align-items: flex-end; justify-content: center; border-radius: 28px; background: #fff8e8; border: 1px solid #ffe2a8; padding: 16px 18px 10px; }

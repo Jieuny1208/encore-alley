@@ -24,15 +24,26 @@ export function Shell({ title, sub, children, action }: { title: string; sub?: s
     );
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-10">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">{title}</h1>
-            {sub && <p className="mt-1 text-sm text-dim">{sub}</p>}
+      <SiteHeader night />
+      <div className="night-hero night-vars page-band is-lit">
+        <div className="mx-auto w-full max-w-6xl px-4 pb-7 pt-7 sm:px-6 md:pb-9 md:pt-10">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[0.6875rem] font-bold tracking-wide text-[#ffd58a]">
+            <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
+            앙코르 골목 · 공연 뒤 한 시간 더
+          </p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="hero-title font-extrabold tracking-tight">{title}</h1>
+              {sub && <p className="mt-2 text-sm leading-6 text-white/70">{sub}</p>}
+            </div>
+            {action}
           </div>
-          {action}
+          <div aria-hidden="true" className="band-bulbs mt-5 max-w-xs">
+            {Array.from({ length: 9 }, (_, i) => <span key={i} />)}
+          </div>
         </div>
+      </div>
+      <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-8">
         {children}
         <p className="mt-8 text-center text-xs text-dim md:hidden">
           <Link href="/inquiry" className="underline underline-offset-2">문의·기능 요청</Link>
@@ -69,7 +80,7 @@ export function Btn({
         ? "border border-bad/50 text-bad hover:bg-bad/10"
         : "border border-line bg-panel2 text-ink hover:border-dim/60";
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glow2 ${k} ${className}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glow2 ${k} ${className}`}>
       {children}
     </button>
   );

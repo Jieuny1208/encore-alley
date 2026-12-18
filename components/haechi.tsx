@@ -27,7 +27,7 @@ export function HaechiGuide({ pose = "idea", height = 132, title, children, clas
   return (
     <div className={`flex items-end gap-4 sm:gap-6 ${className}`}>
       {SHOW_HAECHI && (
-        <div className="hidden shrink-0 pb-1 sm:block">
+        <div className="haechi-stage hidden shrink-0 sm:inline-flex">
           <Haechi pose={pose} height={height} />
         </div>
       )}
@@ -35,7 +35,7 @@ export function HaechiGuide({ pose = "idea", height = 132, title, children, clas
         {SHOW_HAECHI && <span aria-hidden="true" className="absolute -left-[7px] bottom-9 hidden h-3.5 w-3.5 rotate-45 border-b border-l border-line/80 bg-panel sm:block" />}
         {title && (
           <div className="mb-2 flex items-center gap-2.5">
-            {SHOW_HAECHI && <span className="sm:hidden"><Haechi pose={pose} height={44} /></span>}
+            {SHOW_HAECHI && <span className="haechi-stage inline-flex !rounded-2xl !p-1.5 sm:hidden"><Haechi pose={pose} height={52} /></span>}
             <div className="min-w-0 flex-1">{title}</div>
           </div>
         )}

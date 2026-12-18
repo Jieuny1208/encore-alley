@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRole } from "@/lib/client";
 import { Icon, Mark } from "./icons";
 import { TextSize } from "./textsize";
@@ -27,13 +27,26 @@ const INFO = [
   { href: "/inquiry", t: "문의" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ night = false }: { night?: boolean }) {
   const path = usePathname();
+  // 첫 화면의 밤 골목 위에 있는 동안에는 헤더도 밤 색으로 맞춘다
+  const [over, setOver] = useState(night);
+  useEffect(() => {
+    if (!night) return;
+    const check = () => {
+      const hero = document.querySelector(".night-hero");
+      setOver(!!hero && hero.getBoundingClientRect().bottom > 56);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
+  }, [night]);
   const [role] = useRole();
   const [open, setOpen] = useState(false);
   const items = [INFO[0], ...navFor(role), INFO[1], INFO[2]];
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md">
+    <header className={`sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md transition-colors duration-300 ${night && over ? "night-scope" : ""}`}>
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <Mark />

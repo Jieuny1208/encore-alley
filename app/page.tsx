@@ -110,9 +110,28 @@ export default function Home() {
   }, []);
   return (
     <>
-      <SiteHeader />
+      <SiteHeader night />
       <main className="pb-24 md:pb-0">
         <NightHero />
+        {/* 해치 안내: 처음 온 사람이 무엇을 누르면 되는지 */}
+        <section aria-label="처음 오셨나요" className="mx-auto w-full max-w-6xl px-4 pt-2 sm:px-6">
+          <HaechiGuide pose="idea" height={168} title={<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">처음이세요? 세 가지만 보면 됩니다</h2>}>
+            <ol className="mt-3 grid gap-3 text-sm leading-6 sm:grid-cols-3">
+              {[
+                ["1", "관객이 예약합니다", "공연이 끝나고 갈 가게를 미리 고릅니다."],
+                ["2", "가게가 약속합니다", "예약이 이만큼 모이면 밤 12시까지 열겠다고 정합니다."],
+                ["3", "골목에 불이 켜집니다", "조건이 맞은 밤에만 확정되고, 안 맞으면 0원입니다."],
+              ].map(([n, t, d]) => (
+                <li key={n} className="rounded-2xl bg-panel2 p-3.5">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-glow text-xs font-extrabold text-[#1a1200]">{n}</span>
+                  <b className="mt-2 block text-[0.9375rem]">{t}</b>
+                  <span className="text-dim">{d}</span>
+                </li>
+              ))}
+            </ol>
+            <HaechiCredit className="mt-3" />
+          </HaechiGuide>
+        </section>
         {/* 지금 골목 상태와 역할 선택 */}
         <section className="relative">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
@@ -268,11 +287,11 @@ export default function Home() {
         </section>
 
         {/* 숫자 */}
-        <section className="border-y border-line/70 bg-panel/50">
+        <section className="night-hero night-vars">
           <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-5 px-4 sm:px-6 lg:grid-cols-4">
             {stats.map((s) => (
               <div key={s.k} className="py-6 sm:py-8 lg:px-6 lg:first:pl-0">
-                <p className="text-[1.75rem] font-extrabold sm:text-4xl tracking-tight text-glow2">{s.v}</p>
+                <p className="text-[1.75rem] font-extrabold sm:text-4xl tracking-tight text-[#ffc24d]">{s.v}</p>
                 <p className="mt-2 text-sm font-medium leading-6">{s.k}</p>
                 <p className="mt-1 text-[0.6875rem] leading-5 text-dim">{s.s}</p>
               </div>
@@ -467,7 +486,7 @@ export default function Home() {
         {/* 팀 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
           <div className="grid items-center gap-8 rounded-3xl border border-line/80 bg-panel p-8 md:grid-cols-[auto_1fr_auto] md:p-10">
-            <div className="justify-self-center px-4"><Haechi pose="basic" height={150} /></div>
+            <div className="haechi-stage inline-flex justify-self-center"><Haechi pose="basic" height={150} /></div>
             <div className="min-w-0 text-center md:text-left">
               <p className="text-xs font-bold tracking-[0.14em] text-glow2">만든 팀</p>
               <h2 className="mt-1 text-2xl font-extrabold tracking-tight">해치 24시</h2>

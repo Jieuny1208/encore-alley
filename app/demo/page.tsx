@@ -164,12 +164,12 @@ export default function DemoPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-4 pb-16 pt-4">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <header className="night-hero night-vars page-band is-lit -mx-4 -mt-4 mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:py-5">
         <div className="flex items-center gap-3">
           <Link href="/" aria-label="처음으로" className="grid h-9 w-9 place-items-center rounded-full border border-line bg-panel text-dim"><Icon name="back" /></Link>
           <div>
-            <h1 className="text-lg font-bold">심사위원 체험</h1>
-            <p className="text-xs text-dim">{data.event.venue} · {data.event.title} {data.event.endsAt} 종료 · {data.event.note}</p>
+            <h1 className="hero-title !text-xl font-extrabold tracking-tight">심사위원 체험</h1>
+            <p className="text-xs text-white/65">{data.event.venue} · {data.event.title} {data.event.endsAt} 종료 · {data.event.note}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
