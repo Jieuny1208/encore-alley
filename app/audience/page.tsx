@@ -144,7 +144,7 @@ export default function AudiencePage() {
             </p>
             <Btn kind="ghost" onClick={() => setSharing(true)} className="shrink-0"><Icon name="share" />공유하기</Btn>
           </div>
-          {data.phase === "open" && <p className="mt-3 rounded-lg bg-ok/10 px-3 py-2 text-sm font-bold leading-6 text-ok">골목이 안 열리면 0원 · 확정 전에는 결제되지 않아요</p>}
+          {data.phase === "open" && <p className="mt-3 rounded-lg bg-ok/10 px-3 py-2 text-sm font-bold leading-6 text-ok">예약할 때 내는 돈 0원 · 카드 등록도 없어요</p>}
           {data.phase === "open" && data.gauge.need === 0 && data.gauge.moreNeed > 0 && (
             <p className="mt-2 text-sm text-glow2">가게 한 곳을 더 켜기까지 {data.gauge.moreNeed}팀</p>
           )}

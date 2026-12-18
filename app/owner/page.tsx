@@ -105,7 +105,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
     data.phase === "confirmed"
       ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 들어온 예약은 자동으로 취소됐어요.", glow: false }
       : data.phase === "failed"
-        ? { t: "이번 공연은 무산됐어요", d: "골목 조건이 맞지 않아 예약이 모두 미결제로 취소됐어요.", glow: false }
+        ? { t: "이번 공연은 무산됐어요", d: "골목 조건이 맞지 않아 예약이 모두 자동으로 취소됐어요.", glow: false }
         : !shop.pledge
           ? { t: "아직 약정 전이에요", d: "아래에서 조건을 정하면 관객 예약을 받을 수 있어요.", glow: false }
           : data.inBundle

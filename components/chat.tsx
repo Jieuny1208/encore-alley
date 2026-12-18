@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { currentAlley, isEmbed } from "@/lib/client";
 
 type Msg = { role: "user" | "assistant"; content: string; ai?: boolean };
-const HINTS = ["골목이 안 열리면 환불되나요?", "점주는 얼마를 내나요?", "팝업도 등록할 수 있나요?", "서울시 정책과 어떻게 이어지나요?"];
+const HINTS = ["골목이 안 열리면 어떻게 되나요?", "점주는 얼마를 내나요?", "팝업도 등록할 수 있나요?", "서울시 정책과 어떻게 이어지나요?"];
 
 /** 화면 오른쪽 아래에 떠 있는 안내 도우미. 답은 /api/chat 이 준다. */
 export function ChatHelper() {
