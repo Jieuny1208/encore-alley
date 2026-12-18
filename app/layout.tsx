@@ -6,9 +6,11 @@ import { TEXT_SIZE_BOOT } from "@/components/textsize";
 export const metadata: Metadata = {
   title: "앙코르 골목",
   description: "공연 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫힌 골목에 불이 켜지는 서비스",
+  appleWebApp: { capable: true, title: "앙코르 골목", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f6fb" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f5f6fb" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

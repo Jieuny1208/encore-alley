@@ -22,7 +22,7 @@ export function SiteHeader() {
   const path = usePathname();
   const [role] = useRole();
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-night/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
           <Mark />
@@ -46,7 +46,7 @@ export function SiteHeader() {
             {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
           </Link>
         ) : (
-          <Link href="/#start" className="rounded-lg bg-glow px-3.5 py-2 text-sm font-bold text-[#1a1200]">시작하기</Link>
+          <Link href="/#start" className="rounded-lg bg-ink px-3.5 py-2 text-sm font-bold text-white hover:bg-[#232c4d]">시작하기</Link>
         )}
         </div>
       </div>
@@ -80,31 +80,31 @@ export function TabBar() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-line/70">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 text-sm sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="night-band mt-16 pb-16 md:pb-0">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 text-sm sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2.5">
             <Mark size={24} />
             <span className="font-extrabold">앙코르 골목</span>
           </div>
-          <p className="mt-3 max-w-sm leading-6 text-dim">공연 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫힌 골목에 불이 켜지는 서비스.</p>
-          <p className="mt-3 text-xs leading-5 text-dim">시연용 가상 일정과 가상 점포로 동작합니다. 결제는 모두 모의 결제이며 실제로 청구되지 않습니다.</p>
+          <p className="mt-3 max-w-sm leading-6 text-white/60">공연 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫힌 골목에 불이 켜지는 서비스.</p>
+          <p className="mt-3 text-xs leading-5 text-white/60">시연용 가상 일정과 가상 점포로 동작합니다. 결제는 모두 모의 결제이며 실제로 청구되지 않습니다.</p>
         </div>
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-dim">서비스</h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-white/60">서비스</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {NAV.map((n) => (
-              <li key={n.href}><Link href={n.href} className="text-ink/90 hover:text-glow2">{n.t}</Link></li>
+              <li key={n.href}><Link href={n.href} className="text-white/85 hover:text-[#ffd98a]">{n.t}</Link></li>
             ))}
-            <li><Link href="/sources" className="text-ink/90 hover:text-glow2">데이터 출처</Link></li>
-            <li><Link href="/inquiry" className="text-ink/90 hover:text-glow2">문의·기능 요청</Link></li>
+            <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
+            <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>
           </ul>
         </div>
         <div>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-dim">만든 팀</h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-white/60">만든 팀</h2>
           <p className="mt-3 font-bold">해치 24시</p>
-          <p className="mt-1 leading-6 text-dim">2026 서울 야간경제 활성화 해커톤<br />01 골목 연결</p>
-          <p className="mt-3 text-xs leading-5 text-dim">데이터: 서울 열린데이터광장</p>
+          <p className="mt-1 leading-6 text-white/60">2026 서울 야간경제 활성화 해커톤<br />01 골목 연결</p>
+          <p className="mt-3 text-xs leading-5 text-white/60">데이터: 서울 열린데이터광장</p>
         </div>
       </div>
     </footer>

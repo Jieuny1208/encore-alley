@@ -67,7 +67,7 @@ export function Tag({ children, tone = "dim" }: { children: React.ReactNode; ton
 /** 골목 그림: 조건이 맞은 가게에 불이 켜진다 */
 export function Alley({ shops, big = false }: { shops: { id: string; name: string; lit: boolean; pledged?: boolean }[]; big?: boolean }) {
   return (
-    <div className={`grid gap-1.5 ${big ? "grid-cols-4 sm:grid-cols-8" : "grid-cols-8"}`} role="img" aria-label={`가게 ${shops.length}곳 중 ${shops.filter((s) => s.lit).length}곳에 불이 켜짐`}>
+    <div className={`grid gap-1.5 ${big ? (shops.length <= 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8") : shops.length <= 6 ? "grid-cols-6" : "grid-cols-8"}`} role="img" aria-label={`가게 ${shops.length}곳 중 ${shops.filter((s) => s.lit).length}곳에 불이 켜짐`}>
       {shops.map((s) => (
         <div key={s.id} className="flex flex-col items-center gap-1">
           <div

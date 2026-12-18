@@ -1,4 +1,5 @@
 "use client";
+import { HaechiGuide } from "@/components/haechi";
 import Link from "next/link";
 import { Help } from "@/components/term";
 import { useEffect, useRef, useState } from "react";
@@ -88,6 +89,15 @@ export default function AudiencePage() {
   return (
     <Shell title={ev.alley} sub={`${ev.venue} · ${ev.title} ${ev.endsAt} 종료 · ${ev.note}`}>
       <div className="flex flex-col gap-4">
+        {data.phase !== "open" && (
+          <HaechiGuide pose={data.phase === "confirmed" ? "idea" : "basic"} height={112} title={<h2 className="text-base font-extrabold">{data.phase === "confirmed" ? "오늘 밤 골목이 켜졌어요" : "이번에는 조건이 맞지 않았어요"}</h2>}>
+            <p className="text-sm leading-6 text-dim">
+              {data.phase === "confirmed"
+                ? `가게 ${data.gauge.litCount}곳이 ${ev.openHours} 문을 엽니다. 예약한 분은 아래 입장 QR을 가게에서 보여 주세요.`
+                : "걸어 둔 예약금은 결제되지 않고 모두 취소됐습니다. 다음 공연 때 다시 열립니다."}
+            </p>
+          </HaechiGuide>
+        )}
         <Card glow={data.phase === "confirmed"}>
           <Gauge need={data.gauge.need} have={data.gauge.have} total={data.gauge.total} phase={data.phase} litCount={data.gauge.litCount} />
           <div className="mt-4">

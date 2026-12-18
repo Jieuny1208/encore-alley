@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Haechi, HaechiCredit } from "@/components/haechi";
+import { Haechi, HaechiCredit, HaechiGuide } from "@/components/haechi";
+import { useEvents } from "@/components/nearby";
 import { Icon } from "@/components/icons";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/site";
-import { Alley, Gauge } from "@/components/ui";
+import { Alley, Gauge, Qr, Tag } from "@/components/ui";
 import { chooseAlley, currentAlley, useLive, useRole } from "@/lib/client";
-import { ALLEYS } from "@/lib/seed";
+import { ALLEYS, STAGE } from "@/lib/seed";
 
-const STAGE = { live: "시범 골목", pilot: "시범 예정", next: "확대 후보" };
 import type { AudienceView } from "@/lib/views";
 
 const stats = [
@@ -38,20 +38,36 @@ const roles = [
   { href: "/gu", icon: "chart", t: "자치구", d: "문을 연 가게 수로 보는 야간경제", li: ["골목별 야간 영업률", "참여 전환율, 점포 확정률, 이행률", "예약 손님 식대"], cta: "대시보드 보기" },
 ];
 
+const Eyebrow = ({ children }: { children: React.ReactNode }) => (
+  <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-glow2"><span className="h-px w-6 bg-glow" />{children}</p>
+);
+
 export default function Home() {
   const { data } = useLive<AudienceView>("role=audience&cid=");
   const [role, choose] = useRole();
   const [alley, setAlley] = useState("gwanghwamun");
+  const [origin, setOrigin] = useState("");
+  const events = useEvents();
+  const pick = (id: string) => {
+    chooseAlley(id);
+    setAlley(id);
+    window.history.replaceState(null, "", "/");
+  };
+  const info = ALLEYS[alley];
+  const near = events?.totals?.[alley]?.all ?? events?.byAlley?.[alley]?.length;
   useEffect(() => {
     const a = currentAlley();
     if (a && ALLEYS[a]) setAlley(a);
+    setOrigin(window.location.origin);
   }, []);
   return (
     <>
       <SiteHeader />
       <main className="pb-24 md:pb-0">
         {/* 첫 화면 */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
+        <section className="relative">
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <label className="inline-flex items-center gap-2 rounded-full border border-line bg-panel py-1 pl-3 pr-1 text-xs font-medium text-glow2">
               <span className="h-1.5 w-1.5 rounded-full bg-glow" />
@@ -59,11 +75,7 @@ export default function Home() {
               <select
                 aria-label="볼 골목 선택"
                 value={alley}
-                onChange={(e) => {
-                  chooseAlley(e.target.value);
-                  setAlley(e.target.value);
-                  window.history.replaceState(null, "", "/");
-                }}
+                onChange={(e) => pick(e.target.value)}
                 className="min-h-8 cursor-pointer rounded-full bg-panel2 px-2 text-xs font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-glow"
               >
                 {Object.entries(ALLEYS).map(([id, a]) => (
@@ -104,8 +116,8 @@ export default function Home() {
 
           <div className="relative">
             <div className="rounded-3xl border border-line/80 bg-panel p-6 shadow-[0_24px_60px_rgba(21,27,48,0.12)]">
-              <div className="mb-4 flex items-center justify-between text-xs text-dim">
-                <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ok" />실시간 · {ALLEYS[alley]?.name}</span>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-dim">
+                <span className="inline-flex items-center gap-2 whitespace-nowrap"><span className="inline-flex items-center gap-1.5 font-bold text-ink"><span className="pulse-glow h-2 w-2 rounded-full bg-ok" />{info.district} {info.name}</span><Tag tone={info.stage === "live" ? "ok" : "dim"}>{STAGE[info.stage]}</Tag></span>
                 <span>{data ? `${data.event.venue} · ${data.event.endsAt} 종료` : ""}</span>
               </div>
               {data ? (
@@ -116,22 +128,69 @@ export default function Home() {
               ) : (
                 <div className="h-56 animate-pulse rounded-2xl bg-panel2" />
               )}
-              <div className="mt-4 flex items-end justify-between gap-4">
-                <Link href="/demo" className="inline-flex items-center gap-1.5 pb-1 text-sm font-medium text-glow2 hover:underline">
-                  관객과 사장님 화면을 나란히 체험하기 <Icon name="arrow" />
+              <div className="mt-5 flex items-center justify-between gap-4 border-t border-line/70 pt-4">
+                <p className="text-xs leading-5 text-dim">가게 그림은 시연용 가상 점포입니다.</p>
+                <Link href="/demo" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">
+                  두 화면 나란히 체험 <Icon name="arrow" />
                 </Link>
-                <Haechi pose="idea" height={120} className="hidden sm:block" />
               </div>
             </div>
           </div>
+        </div>
+        </section>
+
+        {/* 골목 소개: 해치가 안내한다 */}
+        <section aria-label="골목 소개" className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6">
+          <div role="group" aria-label="골목 고르기" className="mb-4 flex flex-wrap gap-2 sm:pl-[110px]">
+            {Object.entries(ALLEYS).map(([id, a]) => (
+              <button key={id} type="button" aria-pressed={alley === id} onClick={() => pick(id)} className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors ${alley === id ? "border-ink bg-ink font-bold text-white" : "border-line bg-panel text-dim hover:border-dim/60 hover:text-ink"}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${a.stage === "live" ? "bg-ok" : a.stage === "pilot" ? "bg-glow" : a.stage === "compare" ? "bg-[#3b6fd4]" : "bg-dim/50"}`} />
+                {a.district}
+              </button>
+            ))}
+          </div>
+          <HaechiGuide
+            pose="idea"
+            height={150}
+            title={
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">{info.district} {info.name}</h2>
+                <Tag tone={info.stage === "live" ? "ok" : info.stage === "pilot" ? "glow" : "dim"}>{STAGE[info.stage]}</Tag>
+              </div>
+            }
+          >
+            <p className="max-w-3xl text-[0.9375rem] leading-7 text-ink/85">{info.why}</p>
+            <dl className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-line/80 bg-line/80 sm:grid-cols-3">
+              <div className="bg-panel2/70 p-4">
+                <dt className="text-xs font-medium text-dim">22시 전에 닫는 가게</dt>
+                <dd className="mt-1 text-2xl font-extrabold tracking-tight">{info.close ? `${info.close.rate}%` : "조사 전"}</dd>
+                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">{info.close ? `외식업 ${info.close.n}곳, 팀 공개 영업시간 조사(2026.12.4.)` : "영업시간 조사를 아직 하지 않은 골목"}</dd>
+              </div>
+              <div className="bg-panel2/70 p-4">
+                <dt className="text-xs font-medium text-dim">오늘 주변에서 열리는 행사</dt>
+                <dd className="mt-1 text-2xl font-extrabold tracking-tight">{near === undefined ? "–" : `${near}건`}</dd>
+                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">1.5km 안, 서울시 문화행사 정보(실시간)</dd>
+              </div>
+              <div className="bg-panel2/70 p-4">
+                <dt className="text-xs font-medium text-dim">운영 계획</dt>
+                <dd className="mt-1.5 text-sm font-bold leading-6">{info.plan}</dd>
+              </div>
+            </dl>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <Link href={`/audience?alley=${alley}`} onClick={() => choose("audience")} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-glow px-4 text-sm font-bold text-[#1a1200] shadow-[0_6px_16px_rgba(247,165,28,0.3)] hover:bg-[#ffbd4d]">이 골목 예약 보기 <Icon name="arrow" /></Link>
+              <Link href={`/owner?alley=${alley}`} onClick={() => choose("owner")} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-panel px-4 text-sm font-medium hover:border-dim/60">사장님 약정</Link>
+              <Link href="/map" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-dim hover:text-ink"><Icon name="map" />지도에서 7곳 비교</Link>
+            </div>
+            <p className="mt-3 text-[0.6875rem] leading-5 text-dim">화면의 공연 일정과 가게는 시연용 가상 자료입니다. 닫는 비율과 주변 행사는 실제 자료입니다.</p>
+          </HaechiGuide>
         </section>
 
         {/* 숫자 */}
         <section className="border-y border-line/70 bg-panel/50">
-          <div className="mx-auto grid w-full max-w-6xl gap-px px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-5 px-4 sm:px-6 lg:grid-cols-4">
             {stats.map((s) => (
-              <div key={s.k} className="py-8 lg:px-6 lg:first:pl-0">
-                <p className="text-4xl font-extrabold tracking-tight text-glow2">{s.v}</p>
+              <div key={s.k} className="py-6 sm:py-8 lg:px-6 lg:first:pl-0">
+                <p className="text-[1.75rem] font-extrabold sm:text-4xl tracking-tight text-glow2">{s.v}</p>
                 <p className="mt-2 text-sm font-medium leading-6">{s.k}</p>
                 <p className="mt-1 text-[0.6875rem] leading-5 text-dim">{s.s}</p>
               </div>
@@ -141,14 +200,15 @@ export default function Home() {
 
         {/* 방식 */}
         <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">양쪽 조건이 맞을 때만 확정됩니다</h2>
+          <Eyebrow>방식</Eyebrow>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">양쪽 조건이 맞을 때만 확정됩니다</h2>
           <p className="mt-3 max-w-2xl leading-7 text-dim">쿠폰과 예약 앱은 이미 문을 연 가게만 돕습니다. 앙코르 골목은 닫힐 가게의 영업을 성사시킵니다.</p>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {steps.map((s, i) => (
-              <li key={s.t} className="rounded-2xl border border-line/80 bg-panel p-6">
+              <li key={s.t} className="rounded-2xl border border-line/80 bg-panel p-6 shadow-[0_1px_2px_rgba(21,27,48,0.05)]">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-glow/15 text-glow2"><Icon name={s.icon} size={22} /></span>
-                  <span className="text-xs font-bold tracking-widest text-dim">STEP {i + 1}</span>
+                  <span className="text-xs font-bold tracking-widest text-dim">{i + 1}단계</span>
                 </div>
                 <h3 className="mt-5 text-lg font-bold">{s.t}</h3>
                 <p className="mt-2 text-sm leading-7 text-dim">{s.d}</p>
@@ -159,7 +219,8 @@ export default function Home() {
 
         {/* 차별점 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 md:pb-24">
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">열린 가게를 찾아 주는 앱이 아닙니다</h2>
+          <Eyebrow>차별점</Eyebrow>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">열린 가게를 찾아 주는 앱이 아닙니다</h2>
           <p className="mt-3 max-w-2xl leading-7 text-dim">밤에 가게가 닫는 이유는 손님이 없어서가 아니라, 손님이 올지 알 수 없어서입니다. 앙코르 골목은 그 불확실성을 없앱니다.</p>
           <div className="mt-8 overflow-hidden rounded-2xl border border-line/80 bg-panel">
             <div className="grid grid-cols-[0.8fr_1fr_1.15fr] border-b border-line bg-panel2 text-xs font-bold text-dim sm:text-sm">
@@ -179,10 +240,11 @@ export default function Home() {
 
         {/* 대상별 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 md:pb-24">
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">누가 쓰나요</h2>
+          <Eyebrow>사용자</Eyebrow>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">누가 쓰나요</h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {roles.map((r) => (
-              <Link key={r.href} href={r.href} onClick={() => r.href !== "/gu" && choose(r.href === "/owner" ? "owner" : "audience")} className="group flex flex-col rounded-2xl border border-line/80 bg-panel p-6 transition-colors hover:border-glow/50">
+              <Link key={r.href} href={r.href} onClick={() => r.href !== "/gu" && choose(r.href === "/owner" ? "owner" : "audience")} className="group flex flex-col rounded-2xl border border-line/80 bg-panel p-6 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-glow/60 hover:shadow-[0_14px_36px_rgba(21,27,48,0.09)]">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-panel2 text-glow2"><Icon name={r.icon} size={22} /></span>
                 <h3 className="mt-5 text-xl font-extrabold">{r.t}</h3>
                 <p className="mt-1 text-sm text-dim">{r.d}</p>
@@ -197,17 +259,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* 마무리 안내 */}
+        <section className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">
+          <div className="night-band flex flex-col items-start justify-between gap-6 rounded-3xl p-8 md:flex-row md:items-center md:p-10">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">예약 한 건이 가게 세 곳을 켭니다</h2>
+              <p className="mt-2 max-w-xl leading-7 text-white/70">관객 화면과 사장님 화면을 나란히 놓고, 예약이 들어오는 순간 골목이 확정되는 과정을 직접 눌러 보세요.</p>
+            </div>
+            {origin && (
+              <div className="hidden shrink-0 items-center gap-3 lg:flex">
+                <Qr text={origin} size={84} />
+                <p className="text-xs leading-5 text-white/70"><span className="block text-sm font-bold text-white">휴대폰으로 열기</span>카메라로 찍으면<br />같은 화면이 열립니다</p>
+              </div>
+            )}
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Link href="/demo" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-glow px-5 text-sm font-bold text-[#1a1200] hover:bg-[#ffbd4d]"><Icon name="play" />체험하기</Link>
+              <Link href="/gu" className="inline-flex min-h-12 items-center rounded-xl border border-white/25 px-5 text-sm font-medium text-white hover:border-white/50">자치구 대시보드</Link>
+            </div>
+          </div>
+        </section>
+
         {/* 팀 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="flex flex-col items-center gap-6 rounded-3xl border border-line/80 bg-gradient-to-br from-panel to-panel2 p-8 text-center md:flex-row md:text-left">
-            <Haechi pose="basic" height={130} />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold tracking-widest text-dim">TEAM</p>
-              <h2 className="mt-1 text-2xl font-extrabold">해치 24시</h2>
+          <div className="grid items-center gap-8 rounded-3xl border border-line/80 bg-panel p-8 md:grid-cols-[auto_1fr_auto] md:p-10">
+            <div className="justify-self-center px-4"><Haechi pose="basic" height={150} /></div>
+            <div className="min-w-0 text-center md:text-left">
+              <p className="text-xs font-bold tracking-[0.14em] text-glow2">만든 팀</p>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight">해치 24시</h2>
               <p className="mt-2 leading-7 text-dim">2026 서울 야간경제 활성화 해커톤 · 01 골목 연결<br />서울 열린데이터광장의 상권·문화행사·실시간 인구 데이터로 만들었습니다.</p>
               <HaechiCredit className="mt-3" />
             </div>
-            <Link href="/sources" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-line bg-night/40 px-4 text-sm font-medium hover:border-dim/60">데이터 출처 <Icon name="arrow" /></Link>
+            <div className="flex flex-col gap-2 justify-self-center md:justify-self-end">
+              <Link href="/sources" className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-panel2/60 px-4 text-sm font-medium hover:border-dim/60">데이터 출처 <Icon name="arrow" /></Link>
+              <Link href="/inquiry" className="inline-flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line bg-panel2/60 px-4 text-sm font-medium hover:border-dim/60">문의·기능 요청 <Icon name="arrow" /></Link>
+            </div>
           </div>
         </section>
       </main>

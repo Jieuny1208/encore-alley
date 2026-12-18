@@ -1,4 +1,5 @@
 "use client";
+import { HaechiCredit, HaechiGuide } from "@/components/haechi";
 import { useState } from "react";
 import { Btn, Card, Notice, Shell } from "@/components/ui";
 import { KINDS, WHO } from "@/lib/inquiry";
@@ -36,11 +37,11 @@ export default function InquiryPage() {
     <Shell title="문의·기능 요청" sub="쓰다가 막힌 점, 있었으면 하는 기능을 알려 주세요.">
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {done ? (
-          <Card glow>
-            <h2 className="text-lg font-extrabold">잘 받았습니다</h2>
-            <p className="mt-2 text-sm leading-6 text-dim">보내 주신 내용은 팀이 확인합니다. 시연용 서비스라 답변이 늦을 수 있어요.</p>
+          <HaechiGuide pose="basic" height={128} title={<h2 className="text-lg font-extrabold">잘 받았습니다</h2>}>
+            <p className="text-sm leading-6 text-dim">보내 주신 내용은 팀이 확인합니다. 시연용 서비스라 답변이 늦을 수 있어요.</p>
             <Btn className="mt-4" kind="ghost" onClick={() => setDone(false)}>하나 더 보내기</Btn>
-          </Card>
+            <HaechiCredit className="mt-3" />
+          </HaechiGuide>
         ) : (
           <Card>
             <form

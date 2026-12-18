@@ -1,4 +1,5 @@
 "use client";
+import { ALLEYS, STAGE } from "@/lib/seed";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -13,7 +14,6 @@ const AlleyMap = dynamic(() => import("@/components/alley-map"), { ssr: false, l
 type Crowd = { area: string; level: string | null; min: number | null; max: number | null; time: string | null };
 
 const LEVEL: Record<string, string> = { 여유: "#0c8f61", 보통: "#d99a00", "약간 붐빔": "#e8700a", 붐빔: "#cf3d3d" };
-const STAGE = { live: "시범 골목", pilot: "시범 예정", next: "확대 후보" };
 
 const isOn = (a: AlleySummary) => a.phase === "confirmed" || (a.phase === "open" && a.lit > 0);
 const href = (path: string, id: string) => `${path}?alley=${id}`;
@@ -63,10 +63,14 @@ export default function MapPage() {
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-base font-bold">{a.name} <span className="ml-1 text-xs font-normal text-dim">{a.district}</span></h2>
                     <div className="flex shrink-0 gap-1.5">
-                      <Tag>{STAGE[a.stage]}</Tag>
+                      <Tag tone={a.stage === "live" ? "ok" : "dim"}>{STAGE[a.stage]}</Tag>
                       <Tag tone={on ? "glow" : "dim"}>{a.phase === "confirmed" ? "오늘 밤 확정" : a.phase === "failed" ? "무산" : a.lit > 0 ? "조건 충족" : `확정까지 ${a.need > 0 ? a.need : "–"}팀`}</Tag>
                     </div>
                   </div>
+                  <p className="mt-2 text-[0.8125rem] leading-6">
+                    {ALLEYS[a.id].close && <span className="mr-1.5 font-bold text-glow2">22시 전 종료 {ALLEYS[a.id].close!.rate}%</span>}
+                    <span className="text-ink/80">{ALLEYS[a.id].why}</span>
+                  </p>
                   <p className="mt-1.5 text-sm text-dim">
                     {on ? `가게 ${a.lit}곳 영업 · 남은 자리 ${a.seatsLeft}팀 · ${a.event.openHours}` : `${a.event.venue} ${a.event.title} ${a.event.endsAt} 종료 · 약정 ${a.pledged}/${a.shopCount}곳`}
                   </p>

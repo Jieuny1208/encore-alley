@@ -33,7 +33,7 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
               <span className="text-dim">{r.k}</span>
               <span className="text-sm font-bold tabular-nums">{r.v}</span>
             </span>
-            <input type="range" min={r.min} max={r.max} step={r.step} value={r.val} onChange={(e) => r.set(Number(e.target.value))} className="mt-1 w-full accent-[#f7a51c]" style={{ colorScheme: "light" }} />
+            <input type="range" min={r.min} max={r.max} step={r.step} value={r.val} onChange={(e) => r.set(Number(e.target.value))} className="mt-1 w-full" />
           </label>
         ))}
       </div>
