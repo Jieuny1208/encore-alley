@@ -10,6 +10,7 @@ const rows = [
   { name: "서울 생활인구", id: "OA-23016, OA-14991", from: "서울 열린데이터광장", use: "시간대별 방문 인구로 밤 수요 진단", live: false },
   { name: "KOPIS 공연 정보", id: "공연예술통합전산망", from: "예술경영지원센터", use: "공연 런타임으로 종료 시각 계산", live: false },
   { name: "공개 영업시간 조사", id: "2026.12.4. · 12.18.", from: "팀 자체 조사", use: "지도 서비스에 공개된 영업시간을 도로명별로 읽어 22시 이전 종료 비율을 집계. 12.4. 4개 골목 452곳, 12.18. 8개 골목 615곳(둘 다 금요일 기준, 영업시간이 적히지 않은 가게 제외)", live: false },
+  { name: "화면에 나오는 가게 264곳", id: "2026.12.18.", from: "팀 자체 조사", use: "위 조사와 같은 방법으로 읽은 실제 가게의 상호·업종·도로명 주소·공개 영업 종료 시각. 골목마다 평소 일찍 닫는 24곳을 골랐고 대형 프랜차이즈와 쇼핑몰 입점 매장은 뺐음. 모두 제휴 전이며, 약정 조건·예약·메뉴·가격은 시연용 가정", live: false },
 ];
 
 export default function SourcesPage() {
@@ -30,7 +31,7 @@ export default function SourcesPage() {
         <p className="mt-2 text-center text-xs leading-5 text-dim">
           「사전 분석」은 미리 계산한 결과를 서비스 기준값으로 쓴 데이터입니다.
           <br />
-          예약·약정에 쓰는 공연 일정과 점포는 시연용 가상 자료입니다. 지도: © OpenStreetMap 기여자.
+          예약·약정에 쓰는 공연 일정과 약정 조건은 시연용 가상 자료이고, 가게는 실제 가게(제휴 전)입니다. 지도: © OpenStreetMap 기여자.
         </p>
       </div>
       <HaechiCredit className="mt-6" />

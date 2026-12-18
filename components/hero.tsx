@@ -112,11 +112,11 @@ export function NightHero() {
             <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
             서울 야간경제 · 공연이 끝난 뒤의 골목
           </p>
-          {/* 멘토 피드백: 서비스 설명이 아니라 손님이 겪는 일에서 시작한다 */}
+          {/* 멘토 피드백: 서비스 설명이 아니라 손님이 겪는 일에서 시작한다. 가게의 한마디(취소선)와 손님의 대답 */}
           <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.15] tracking-tight sm:text-6xl lg:text-[3.3rem]">
-            <span className="hero-off">가려던 가게, 벌써 닫았나요?</span>
+            <span className="hero-off">죄송한데 10시 마감이세요🙏</span>
             <br />
-            <span className="hero-title">예약하면 오늘 밤 엽니다.</span>
+            <span className="hero-title">아닌데 앙코르 예약했는데요?</span>
           </h1>
         </div>
 

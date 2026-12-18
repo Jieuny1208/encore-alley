@@ -47,7 +47,7 @@ export function audienceView(s: State, cid: string) {
     const r = rec.find((x) => x.shopId === v.id);
     const isLit = g.lit.includes(v.id);
     return {
-      id: v.id, name: v.name, kind: v.kind, menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v),
+      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v),
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:
@@ -85,7 +85,7 @@ export function ownerView(s: State, shopId: string) {
   const mine = { ...CARD, ticket: shop.menuPrice > 0 ? shop.menuPrice : CARD.ticket };
   return {
     role: "owner" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant,
-    shop: { id: shop.id, name: shop.name, kind: shop.kind, seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup, perk: perkOf(shop) },
+    shop: { id: shop.id, name: shop.name, kind: shop.kind, cat: shop.cat ?? shop.kind, addr: shop.addr ?? "", closes: shop.closes ?? "", seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup, perk: perkOf(shop) },
     count, inBundle: g.lit.includes(shop.id), litCount: g.lit.length,
     pledgedCount: s.shops.filter((v) => v.pledge).length, shopCount: s.shops.length,
     alleyNeed: g.need,
@@ -119,7 +119,7 @@ export function adminView(s: State, store: string, reveal = false) {
     role: "admin" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant, store,
     gauge: { need: g.need, have: g.have, total: g.total, moreNeed: g.moreNeed, litCount: g.lit.length },
     shops: s.shops.map((v) => ({
-      id: v.id, name: v.name, kind: v.kind, seats: v.seats, pledged: !!v.pledge, pledge: reveal ? v.pledge : null, count: counts[v.id] ?? 0,
+      id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", seats: v.seats, pledged: !!v.pledge, pledge: reveal ? v.pledge : null, count: counts[v.id] ?? 0,
       lit: g.lit.includes(v.id), pickup: v.pickup, menuPrice: v.menuPrice,
       grows: rec.find((x) => x.shopId === v.id)?.grows ?? 0,
       cancelled: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled").length,

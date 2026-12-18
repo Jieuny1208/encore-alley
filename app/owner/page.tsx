@@ -28,14 +28,15 @@ function PickShop({ pick }: { pick: (id: string) => void }) {
       ) : (
         <ul className="flex flex-col gap-2">
           <li className="mb-2">
-            <HaechiGuide pose="basic" height={104} title={<h2 className="text-base font-extrabold">사장님, 가게를 골라 주세요</h2>}>
+            <HaechiGuide pose="sit" height={104} title={<h2 className="text-base font-extrabold">사장님, 가게를 골라 주세요</h2>}>
               <p className="text-sm leading-6 text-dim">가게를 고르면 예약 건수별 실수령을 보여 주는 손익 카드와, 「이 정도 모이면 열게요」를 정하는 약정 보드가 열립니다.</p>
+              <p className="mt-1 text-xs leading-5 text-dim">목록은 이 골목의 실제 가게(제휴 전)이고, 약정 상태는 시연용 가정입니다.</p>
             </HaechiGuide>
           </li>
           {data.shops.map((s) => (
             <li key={s.id}>
               <button type="button" onClick={() => pick(s.id)} className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-line bg-panel px-4 text-left">
-                <span className="font-bold">{s.name} <span className="ml-1 text-xs font-normal text-dim">{s.kind}</span></span>
+                <span className="min-w-0 py-2"><span className="block font-bold">{s.name} <span className="ml-1 text-xs font-normal text-dim">{s.cat}</span></span>{s.addr && <span className="block text-xs text-dim">{s.addr}{s.closes && ` · 평소 ${s.closes}까지`}</span>}</span>
                 {!s.pledged ? <Tag>약정 전</Tag> : data.phase === "confirmed" ? (s.lit ? <Tag tone="glow">영업 확정</Tag> : <Tag>미확정</Tag>) : data.phase === "failed" ? <Tag>무산</Tag> : s.lit ? <Tag tone="glow">조건 충족</Tag> : <Tag tone="ok">약정 중</Tag>}
               </button>
             </li>

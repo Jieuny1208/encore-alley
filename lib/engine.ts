@@ -9,7 +9,10 @@ export type Pledge = {
 export type Shop = {
   id: string;
   name: string;
-  kind: string;
+  kind: string; // 묶은 업종 (한식·주점·카페 …)
+  cat?: string; // 지도 서비스에 공개된 업종 (곰탕, 와인바 …)
+  addr?: string; // 도로명 주소 (실제 가게)
+  closes?: string; // 공개된 평소 영업 종료 시각 (조사일 기준)
   seats: number; // 연장영업 2시간 동안 받을 수 있는 예약 팀 수
   menu: string; // 앙코르 메뉴
   menuPrice: number;
@@ -21,7 +24,7 @@ export type Shop = {
 /** 티켓 인증 손님에게 가게가 내놓을 수 있는 서비스. 식대를 깎는 할인이 아니라 가게가 고르는 덤이다 */
 export const PERKS = ["웰컴 음료 1잔", "사이드 메뉴 1개 서비스", "티켓 손님 전용 세트"] as const;
 const KIND_PERK: Record<string, string> = { 주점: PERKS[0], 카페: PERKS[0] };
-/** 가게의 혜택. 아직 고른 적 없는 시연용 가상 점포는 약정한 곳만 업종에 맞춘 예시로 채운다 */
+/** 가게의 혜택. 아직 고른 적 없는 가게는(시연) 약정한 곳만 업종에 맞춘 예시로 채운다 */
 export const perkOf = (s: Shop): string => s.perk ?? (s.pledge ? (KIND_PERK[s.kind] ?? PERKS[1]) : "");
 
 export type ResStatus = "held" | "confirmed" | "needs_move" | "cancelled";

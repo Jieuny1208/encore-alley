@@ -51,8 +51,8 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
   const items = [INFO[0], ...navFor(role), INFO[1], INFO[2]];
   return (
     <header className={`sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md transition-colors duration-300 ${night && over ? "night-scope" : ""}`}>
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" onClick={() => setOpen(false)}>
           <Mark />
           <span className="whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight">앙코르 골목</span>
         </Link>
@@ -66,7 +66,7 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
             );
           })}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <TextSize />
           {role ? (
@@ -75,7 +75,7 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
               <button type="button" aria-haspopup="menu" aria-expanded={pick} aria-label={`지금 ${role === "owner" ? "사장님" : "관객"} 화면 · 역할 바꾸기`} onClick={() => { setPick(!pick); setOpen(false); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
                 <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
                 {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
-                <span aria-hidden="true" className="text-dim">▾</span>
+                <span aria-hidden="true" className="hidden text-dim sm:inline">▾</span>
               </button>
               {pick && (
                 <>
@@ -158,7 +158,7 @@ export function SiteFooter() {
             <span className="font-extrabold">앙코르 골목</span>
           </div>
           <p className="mt-3 max-w-sm leading-6 text-white/60">공연 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫힌 골목에 불이 켜지는 서비스.</p>
-          <p className="mt-3 text-xs leading-5 text-white/60">시연용 가상 일정과 가상 점포로 동작합니다. 결제는 모두 모의 결제이며 실제로 청구되지 않습니다.</p>
+          <p className="mt-3 text-xs leading-5 text-white/60">시연용 가상 일정으로 동작합니다. 가게는 공개 영업시간 조사에서 읽은 실제 가게이며 모두 제휴 전입니다. 예약은 가게에 전달되지 않고, 결제는 모두 모의 결제입니다.</p>
         </div>
         <div>
           <h2 className="text-xs font-bold uppercase tracking-wider text-white/60">서비스</h2>

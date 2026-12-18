@@ -125,7 +125,7 @@ export default function GuPage() {
           <ul className="mt-2 max-h-[26rem] divide-y divide-line overflow-y-auto pr-1 text-sm">
             {data.shops.map((v) => (
               <li key={v.id} className="flex items-center justify-between py-2">
-                <span>{v.name} <span className="text-xs text-dim">{v.kind}</span></span>
+                <span>{v.name} <span className="text-xs text-dim">{v.cat}{v.closes && ` · 평소 ${v.closes}까지`}</span></span>
                 <span className="flex items-center gap-2 tabular-nums text-dim">
                   예약 {v.count}팀
                   {v.lit ? <Tag tone="glow">영업</Tag> : v.pledged ? <Tag>약정</Tag> : <Tag>미참여</Tag>}

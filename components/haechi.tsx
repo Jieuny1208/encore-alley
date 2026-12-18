@@ -4,6 +4,7 @@ import { HAECHI_CREDIT, SHOW_HAECHI } from "@/lib/brand";
 const POSE = {
   basic: { src: "/haechi/basic.png", w: 519, h: 575 },
   idea: { src: "/haechi/idea.png", w: 432, h: 705 },
+  sit: { src: "/haechi/sit.png", w: 427, h: 518 },
 };
 
 /** 서울시 해치 캐릭터. 원본 그대로 쓰고 색·비율·선을 바꾸지 않는다(자르기·기울이기·효과 금지). */

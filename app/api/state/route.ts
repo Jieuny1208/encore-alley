@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       const v = ownerView(s, q.get("shop") ?? "");
       return v ? Response.json(v) : Response.json({ error: "가게를 찾을 수 없어요." }, { status: 404 });
     }
-    // 비공개 조건(N곳/X팀)은 가상 점포만 있는 시연 방에서만 내려 준다. 공용 상태에서는 약정 여부만
+    // 비공개 조건(N곳/X팀)은 시연 방에서만 내려 준다. 공용 상태에서는 약정 여부만
     if (role === "admin") return Response.json(adminView(s, storeKind, !!roomId(room)));
     return Response.json(audienceView(s, q.get("cid") ?? ""));
   } catch (e) {

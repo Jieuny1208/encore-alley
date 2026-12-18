@@ -241,7 +241,7 @@ export default function DemoPage() {
               ))}
               <button type="button" disabled={!!auto} onClick={() => pickView(false)} className="ml-auto min-h-9 font-bold text-glow2 underline">직접 눌러 보려면 · 자세히 보기</button>
             </div>
-            <p className="mt-3 text-xs leading-5 text-dim">가게와 공연 일정은 시연용 가상 자료이고, 예약과 결제는 실제 돈이 오가지 않는 모의입니다.</p>
+            <p className="mt-3 text-xs leading-5 text-dim">공연 일정과 약정 조건은 시연용 가상 자료이고 가게는 실제 가게(제휴 전)입니다. 예약과 결제는 실제 돈이 오가지 않는 모의입니다.</p>
           </Card>
         )}
         {easy && auto && <p className="fixed inset-x-3 top-3 z-40 rounded-xl border border-glow bg-[#fff6e0] p-3 text-sm font-bold leading-6 text-glow2 shadow-lg lg:hidden">{auto}</p>}
@@ -359,7 +359,7 @@ export default function DemoPage() {
                 <tbody>
                   {data.shops.map((v) => (
                     <tr key={v.id} className="border-t border-line">
-                      <td className="py-2 font-medium">{v.name} <span className="text-xs text-dim">{v.kind}</span></td>
+                      <td className="py-2 font-medium">{v.name} <span className="text-xs text-dim">{v.cat}{v.closes && ` · 평소 ${v.closes}까지`}</span></td>
                       <td className="py-2 tabular-nums text-dim">{!v.pledged ? "약정 전" : reveal && v.pledge ? `${v.pledge.n}곳 / ${v.pledge.x}팀` : "비공개"}</td>
                       <td className="py-2 text-right tabular-nums">{v.count}/{v.seats}팀{data.phase === "failed" && v.cancelled > 0 && <span className="ml-1 text-xs text-bad">취소 {v.cancelled}팀</span>}</td>
                       <td className="py-2 text-right">

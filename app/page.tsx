@@ -270,7 +270,7 @@ export default function Home() {
                 <div className="h-56 animate-pulse rounded-2xl bg-panel2" />
               )}
               <div className="mt-5 flex items-center justify-between gap-4 border-t border-line/70 pt-4">
-                <p className="text-xs leading-5 text-dim">가게 그림은 시연용 가상 점포입니다.</p>
+                <p className="text-xs leading-5 text-dim">가게 이름은 실제 가게(제휴 전), 불이 켜지는 조건은 시연용 가정입니다.</p>
                 <Link href="/demo" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">
                   두 화면 나란히 체험 <Icon name="arrow" />
                 </Link>
@@ -370,7 +370,7 @@ export default function Home() {
               <Link href={`/owner?alley=${alley}`} onClick={() => choose("owner")} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-panel px-4 text-sm font-medium hover:border-dim/60">사장님 약정</Link>
               <Link href="/map" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium text-dim hover:text-ink"><Icon name="map" />지도에서 {Object.keys(ALLEYS).length}곳 비교</Link>
             </div>
-            <p className="mt-3 text-xs leading-5 text-dim">화면의 공연 일정과 가게는 시연용 가상 자료입니다. 닫는 비율과 주변 행사는 실제 자료입니다.</p>
+            <p className="mt-3 text-xs leading-5 text-dim">화면의 공연 일정과 약정 조건은 시연용 가상 자료이고, 가게는 실제 가게(제휴 전)입니다. 닫는 비율과 주변 행사는 실제 자료입니다.</p>
           </HaechiGuide>
         </section>
 

@@ -45,7 +45,7 @@ export function ThemeToggle() {
           </>
         )}
       </svg>
-      <span className="font-medium text-dim">{t}</span>
+      <span className="hidden font-medium text-dim sm:inline">{t}</span>
     </button>
   );
 }

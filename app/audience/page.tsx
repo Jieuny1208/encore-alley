@@ -1,4 +1,5 @@
 "use client";
+import { REAL_SHOPS_AT } from "@/lib/realShops";
 import { HaechiGuide } from "@/components/haechi";
 import { ShareSheet } from "@/components/share";
 import Link from "next/link";
@@ -192,6 +193,10 @@ export default function AudiencePage() {
           ))}
         </div>
 
+        <p className="rounded-xl border border-line bg-panel2/60 px-3 py-2 text-sm leading-6 text-dim">
+          <b className="text-ink">실제 가게 · 제휴 전</b> — 이 골목에서 평소 일찍 닫는 실제 가게입니다(공개 영업시간 {REAL_SHOPS_AT} 확인). 아직 제휴 전이라 열겠다는 조건과 메뉴는 시연용 가정이고, 여기서 한 예약은 가게에 전달되지 않습니다.
+        </p>
+
         {groups.map((g) => ({ ...g, list: g.list.filter((s) => kind === "전체" || s.kind === kind) })).filter((g) => g.list.length > 0).map((g) => {
         const body = (
         <ul className="flex flex-col gap-3">
@@ -202,10 +207,11 @@ export default function AudiencePage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <h3 className="text-lg font-extrabold">{s.name}</h3>
-                      <Tag>{s.kind}</Tag>
+                      <Tag>{s.cat}</Tag>
                       {s.lit && <Tag tone="glow">{data.phase === "confirmed" ? "영업 확정" : "조건 충족 · 확정 대기"}</Tag>}
                       {s.pickup && <Tag tone="ok">포장 픽업</Tag>}
                     </div>
+                    {s.addr && <p className="mt-1 text-sm text-dim">{s.addr}{s.closes && <> · 평소 <b className="text-ink">{s.closes}</b>에 닫는 가게</>}</p>}
                     <p className="mt-1.5 text-base font-bold leading-6">{s.menu} <span className="ml-1 whitespace-nowrap font-extrabold text-glow2">{won(s.menuPrice)}</span></p>
                     {s.perk && <p className={`mt-1 text-sm ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? "티켓 혜택" : "티켓 인증하면"} · {s.perk}</p>}
                     <p className="mt-1 text-sm text-dim">
@@ -252,7 +258,7 @@ export default function AudiencePage() {
         </Card>
 
         <p className="mt-2 text-center text-xs leading-5 text-dim">
-          {ev.note}. 결제는 모두 모의 결제이며 실제로 청구되지 않아요.
+          {ev.note}. 예약은 시연이라 가게에 전달되지 않고, 결제는 모두 모의 결제이며 실제로 청구되지 않아요.
           <br />
           <Link href="/sources" className="underline">데이터 출처 보기</Link>
         </p>
@@ -270,7 +276,7 @@ export default function AudiencePage() {
             }}
           >
             <section aria-label="메뉴판" className="rounded-xl border border-line bg-panel2/60 p-3">
-              <h3 className="flex items-center justify-between text-sm font-bold">메뉴판<span className="text-xs font-medium text-dim">가상 점포 · 예시 메뉴</span></h3>
+              <h3 className="flex items-center justify-between text-sm font-bold">메뉴판<span className="text-xs font-medium text-dim">예시 메뉴 · 이 가게의 실제 메뉴·가격이 아니에요</span></h3>
               <ul className="mt-2 flex flex-col divide-y divide-line/70">
                 {pick.menus.map((m) => (
                   <li key={m.name} className="flex items-baseline justify-between gap-3 py-2">

@@ -30,14 +30,14 @@
 <table>
   <tr>
     <th align="center" width="170">11곳</th>
-    <th align="center" width="170">68곳</th>
+    <th align="center" width="170">264곳</th>
     <th align="center" width="170">2종</th>
     <th align="center" width="170">15개</th>
     <th align="center" width="170">1,067곳</th>
   </tr>
   <tr>
     <td align="center">골목</td>
-    <td align="center">시연용 가상 점포</td>
+    <td align="center">조사한 실제 가게 (제휴 전)</td>
     <td align="center">실시간 연동 공공데이터</td>
     <td align="center">핵심 로직 테스트</td>
     <td align="center">영업시간 사전 조사</td>
@@ -195,8 +195,8 @@ npm run build
 약 2분입니다.
 
 1. `/demo`에서 **확정 직전 (1팀 남음)** 을 누릅니다.
-2. 관객 화면에서 점화 추천이 붙은 **새문안 포차**를 예약합니다. 가게 3곳에 불이 켜집니다. 손님이 낸 돈은 아직 없습니다.
-3. 점주 화면에서 **새문안 포차**를 고르고 방금 예약에 **식대 청구**를 누릅니다.
+2. 관객 화면에서 점화 추천이 붙은 가게(목록 두 번째, **다락**)를 예약합니다. 가게 3곳에 불이 켜집니다. 손님이 낸 돈은 아직 없습니다.
+3. 점주 화면에서 같은 가게를 고르고 방금 예약에 **식대 청구**를 누릅니다.
 4. 관객 화면에 뜬 결제 버튼을 누릅니다. 식대가 그대로 결제됩니다(모의).
 5. `/gu`에서 지표와 골목 효과 요약이 바뀐 것을 확인합니다.
 
@@ -221,7 +221,8 @@ lib/
   actions.ts          동작과 입력 검사
   views.ts            역할별 화면 응답
   store.ts            저장소 (서버 메모리 / Supabase)
-  seed.ts             골목 11곳의 시연용 가상 일정과 가상 점포
+  seed.ts             골목 11곳의 시연용 가상 일정과 약정 조건
+  realShops.ts        골목별 실제 가게 24곳 (공개 영업시간 조사, 모두 제휴 전)
 tests/                engine.test.mjs
 supabase.sql          표 정의
 ```

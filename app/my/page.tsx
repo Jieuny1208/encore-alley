@@ -69,7 +69,7 @@ export default function MyPage() {
         )}
 
         {live.length === 0 && (
-          <HaechiGuide pose="basic" height={120} title={<h2 className="text-lg font-extrabold">아직 예약이 없어요</h2>}>
+          <HaechiGuide pose="sit" height={120} title={<h2 className="text-lg font-extrabold">아직 예약이 없어요</h2>}>
             <p className="mt-1 text-sm leading-6 text-dim">공연 뒤에 갈 가게를 고르면 여기에 모입니다. 예약할 때 내는 돈은 0원이고, 골목이 안 열리면 자동으로 취소돼요.</p>
             <Link href="/audience" className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-glow px-5 text-sm font-bold text-[#1a1200] hover:bg-[#ffbd4d]">
               오늘 밤 갈 가게 고르기 <Icon name="arrow" />
@@ -129,7 +129,7 @@ export default function MyPage() {
             다른 골목에서도 예약하기 <Icon name="arrow" />
           </Link>
         )}
-        <p className="text-center text-xs leading-5 text-dim">시연용 가상 일정 · 가상 점포입니다. 예약과 결제는 실제 돈이 오가지 않는 모의입니다.</p>
+        <p className="text-center text-xs leading-5 text-dim">가게는 실제 가게(제휴 전)이고 일정·약정·메뉴는 시연용입니다. 예약은 가게에 전달되지 않으며, 결제는 실제 돈이 오가지 않는 모의입니다.</p>
       </div>
     </Shell>
   );
