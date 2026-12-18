@@ -6,7 +6,9 @@ import { Qr, Sheet } from "./ui";
 const enc = encodeURIComponent;
 
 /** 공유 창: 휴대폰의 앱 공유(카카오톡·문자 등)와 앱별 바로가기, 링크 복사, QR 을 한곳에 모은다 */
-export function ShareSheet({ open, onClose, text: initial, url }: { open: boolean; onClose: () => void; text: string; url: string }) {
+export function ShareSheet({ open, onClose, text: initial, url: base }: { open: boolean; onClose: () => void; text: string; url: string }) {
+  // 메신저는 한 번 본 주소의 미리보기를 오래 기억한다. 미리보기 그림을 바꾼 뒤에도 예전 모습이 뜨지 않게 주소에 판 번호를 붙인다
+  const url = base ? `${base}${base.includes("?") ? "&" : "?"}v=2` : base;
   const [canNative, setCanNative] = useState(false);
   const [copied, setCopied] = useState(false);
   // 보내기 전에 내 말투로 고칠 수 있다. 창을 열 때마다 최신 상황으로 다시 채운다
@@ -50,9 +52,12 @@ export function ShareSheet({ open, onClose, text: initial, url }: { open: boolea
       <div className="rounded-2xl rounded-tl-sm bg-panel2 p-3">
         <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={7} maxLength={400} aria-label="보낼 글" className="w-full resize-none rounded-lg border border-transparent bg-transparent text-sm leading-6 focus:border-line focus:bg-panel focus:px-2 focus:py-1" />
         <div className="mt-2 overflow-hidden rounded-xl border border-line bg-panel">
+          {/* 링크에 붙는 미리보기 그림: 첫 화면 배너와 같은 모습 (app/opengraph-image.tsx) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/opengraph-image" alt="밤 골목에 불이 켜진 앙코르 골목 배너" width={1200} height={630} className="block aspect-[1200/630] w-full bg-[#0b0f1e] object-cover" />
           <div className="p-3">
-            <p className="text-sm font-bold">앙코르 골목</p>
-            <p className="mt-0.5 text-xs leading-5 text-dim">공연이 끝나도 골목은 열려 있도록, 예약이 모이면 가게가 함께 문을 엽니다.</p>
+            <p className="text-sm font-bold">앙코르 골목 — 예약 하나로 골목을 깨웁니다</p>
+            <p className="mt-0.5 text-xs leading-5 text-dim">공연 끝난 밤, 예약이 모이면 일찍 닫던 골목 가게들이 그날 밤만 함께 엽니다. 예약은 0원.</p>
             <p className="mt-1 truncate text-xs text-dim">{url.replace(/^https?:\/\//, "")}</p>
           </div>
         </div>
