@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { useLive, withAlley, won } from "@/lib/client";
 import type { GuView } from "@/lib/views";
 
-const PLATFORM = 0.05;
+const PLATFORM = 0.02;
 const PG = 0.03;
 
-/** 운영사 수입(모의): 앱으로 결제된 예약 식대에서 플랫폼 5%·결제 3%가 쌓이는 것을 골목별로 보여 준다 */
+/** 운영사 수입(모의): 앱으로 결제된 예약 식대에서 플랫폼 2%·결제대행 3%가 쌓이는 것을 골목별로 보여 준다 */
 export function PlatformRevenue({ live = false, className = "" }: { live?: boolean; className?: string }) {
   const polled = useLive<GuView>(live ? "role=gu" : null);
   const [once, setOnce] = useState<GuView | null>(null);
@@ -30,7 +30,7 @@ export function PlatformRevenue({ live = false, className = "" }: { live?: boole
           <dd className="text-xs text-dim">{d ? `${d.total.paidCount}건` : ""}</dd>
         </div>
         <div className="bg-[#fff6e0] p-3">
-          <dt className="text-xs text-glow2">플랫폼 수수료 5%</dt>
+          <dt className="text-xs text-glow2">플랫폼 수수료 2%</dt>
           <dd className="mt-1 text-lg font-extrabold tabular-nums text-glow2">{d ? won(Math.round(total * PLATFORM)) : "–"}</dd>
           <dd className="text-xs text-dim">우리 수입</dd>
         </div>

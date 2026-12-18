@@ -125,7 +125,7 @@ test("취소된 예약은 건수에 넣지 않는다", () => {
 });
 
 test("손익 카드는 기획안 수치와 같다", () => {
-  assert.equal(Math.round(netIncome(2) / 1000), 52); // 예약 2팀 +5.2만 원
+  assert.equal(Math.round(netIncome(2) / 1000), 57); // 예약 2팀 +5.7만 원 (수수료 5%)
   assert.equal(netIncome(0), -46000); // 손님 없으면 -4.6만 원
   assert.equal(breakEvenTeams(), 1);
 });

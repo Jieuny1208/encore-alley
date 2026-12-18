@@ -45,7 +45,9 @@ const roles = [
 
 // 사업화 구역. 수치는 예선 기획안 7장의 것이며, 가정·가설은 화면에 그대로 밝힌다.
 const income = [
-  { icon: "store", who: "점주", v: "예약 식대의 8%", d: "플랫폼 5% + 결제 3%. 골목이 확정된 밤에, 앱으로 결제된 예약 식대에만 냅니다. 확정되지 않으면 비용이 없습니다.", s: "요율은 가정 · 플랫폼 5%는 배달앱 중개 수수료 2.0~7.8% 범위 안" },
+  { icon: "store", who: "점주", v: "예약 식대의 최대 5%", d: "플랫폼 2% + 결제대행 실비 약 3%. 골목이 확정된 밤에, 앱으로 결제된 예약 식대에만 냅니다. 확정되지 않으면 비용이 없습니다.", s: "요율은 가정 · 플랫폼 2%는 배달앱 중개 수수료 2.0~7.8% 범위의 맨 아래" },
+  { icon: "play", who: "공연·팝업 주최자", v: "골목밤당 3만 원", d: "공연이 끝난 뒤 갈 곳을 관객에게 안내하는 예약 페이지와 티켓 인증 혜택을 주최자 이름으로 엽니다. 관객이 공연 뒤에도 근처에 머무는 것이 주최자의 성과가 됩니다.", s: "금액은 가정 · 협력 희망 단계 · 아직 맺은 계약은 없음" },
+  { icon: "bulb", who: "브랜드 협찬", v: "골목밤당 2만 원", d: "음료·카드사 같은 브랜드가 그날 밤 골목의 웰컴 음료나 혜택을 후원합니다. 사장님 부담 없이 티켓 손님 혜택이 늘어납니다.", s: "금액은 가정 · 협력 희망 단계 · 아직 맺은 계약은 없음" },
   { icon: "chart", who: "자치구", v: "연 1,200만 원", d: "골목별 야간 영업률, 참여 전환율, 확정률, 이행률을 보는 대시보드 이용료입니다.", s: "계획가 · 지자체 관광분석 솔루션 2,000만~5,000만 원(KT)보다 낮게 책정" },
   { icon: "ticket", who: "티켓 예매사", v: "패키지 수수료 배분", d: "예매 완료 화면과 공연 당일 알림에 점등 게이지를 띄우고, 공연과 식사를 묶은 패키지를 함께 팝니다.", s: "협력 희망 단계 · 아직 맺은 계약은 없음" },
 ];
@@ -59,11 +61,11 @@ const benefits = [
 const paidWhen = [
   { t: "시범 기간은 0%", d: "돈보다 먼저, 골목이 스스로 돌아가는지 확인합니다." },
   { t: "기준을 넘긴 골목부터", d: "본 시범 4주 동안 점포 확정률 60%, 이행률 90%를 넘긴 골목부터 받습니다." },
-  { t: "8%는 상한", d: "결제대행 3%는 실비, 플랫폼 5%는 운영비를 회수하는 요율입니다. 아래에서 직접 바꿔 볼 수 있습니다." },
+  { t: "사장님 부담은 최대 5%", d: "결제대행 실비 약 3%에 플랫폼 2%만 더합니다. 모자라는 운영비는 주최자·협찬·자치구에서 받습니다. 아래에서 직접 바꿔 볼 수 있습니다." },
 ];
 const scale = [
   { v: "4.6조 원", k: "서울 외식업 21~24시 연간 결제액", s: "서울 열린데이터광장 추정매출 2025, 자체 집계" },
-  { v: "약 140억 원", k: "150골목 운영 때 연 거래액 (수수료 약 7.0억 원)", s: "가설: 연 50밤 × 20곳 × 확정률 60% × 이행률 90% × 17.2만 원" },
+  { v: "약 140억 원", k: "150골목 운영 때 연 거래액 (연 수입 약 6.5억 원)", s: "가설: 연 50밤 × 20곳 × 확정률 60% × 이행률 90% × 17.2만 원 · 수입은 점주 2% 2.8억 + 주최자 2.3억 + 협찬 1.5억(가정)" },
   { v: "46억 원", k: "가장 보수적으로 잡은 연 거래액", s: "단기 공연만 + 서울 평균 단가 5.1만 원 적용" },
 ];
 const road = [
@@ -101,6 +103,7 @@ const proposals = [
   { t: "서울시 주최 행사 안내에 연장영업 현황 게시", d: "행사 안내 화면에서 배후 골목의 「오늘 밤 확정된 가게」를 바로 볼 수 있게 합니다." },
   { t: "점포 영업시간을 열린데이터 표준 항목으로", d: "지금은 영업시간 공공 자료가 없어 팀이 직접 조사했습니다. 표준 항목이 되면 모든 골목을 같은 기준으로 볼 수 있습니다." },
   { t: "예약 데이터를 심야 귀갓길 교통에 활용", d: "어느 골목에 몇 명이 자정까지 머무는지가 공연 전날 저녁에 정해집니다. 이 값을 올빼미버스·지하철 막차·따릉이 배치의 참고 자료로 제공합니다." },
+  { t: "연장영업 가게를 소상공인 지원과 연계", d: "밤에 문을 더 여는 부담을 사장님 혼자 지지 않도록, 연장영업에 참여한 가게를 서울시 소상공인 지원 사업의 대상으로 잇는 방안입니다. 참여 기록(확정·이행 횟수)이 그 근거 자료가 됩니다." },
 ];
 
 // 긴 설명은 한 번에 하나만 보여 준다. 메뉴의 /#about · /#business · /#policy 가 이 탭을 연다
@@ -357,7 +360,7 @@ export default function Home() {
               </div>
               <div className="bg-panel2/70 p-4">
                 <dt className="text-xs font-medium text-dim">오늘 주변에서 열리는 행사</dt>
-                <dd className="mt-1 text-2xl font-extrabold tracking-tight">{near === undefined ? "–" : `${near}건`}</dd>
+                <dd className="mt-1 text-2xl font-extrabold tracking-tight">{near === undefined ? "확인 중" : `${near}건`}</dd>
                 <dd className="mt-0.5 text-xs leading-5 text-dim">1.5km 안 전체(전시·낮 행사 포함), 서울시 문화행사 정보(실시간)</dd>
               </div>
               <div className="bg-panel2/70 p-4">
@@ -461,14 +464,14 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
             <Eyebrow>사업 모델</Eyebrow>
             <h2 className="lamp-title text-2xl font-extrabold tracking-tight sm:text-[2rem]">사장님이 먼저 벌어야 우리도 법니다</h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-dim">손님이 확정된 밤에만 수수료를 받습니다. 확정되지 않으면 사장님도 우리도 0원입니다.</p>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-dim">사장님에게는 손님이 확정된 밤에만, 식대의 최대 5%를 받습니다. 확정되지 않으면 0원입니다. 나머지 운영비는 골목에 손님이 머물러서 이득을 보는 여러 곳이 나눠 냅니다.</p>
 
             <h3 className="mt-10 text-lg font-extrabold tracking-tight">① 사장님이 얻는 것</h3>
             <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_1.35fr]">
               <div className="rounded-2xl border border-glow/50 bg-gradient-to-b from-[#fff3d6] to-[#fffaf0] p-6">
                 <p className="text-base leading-7">예약 <b>2팀</b>이면 밤 2시간에</p>
-                <p className="mt-1 text-4xl font-extrabold tracking-tight text-glow2">+5.2만 원</p>
-                <p className="mt-3 text-sm leading-6 text-dim">2팀 식대 17.2만 원에서 원가 35%, 수수료 8%, 인건비 3.1만 원, 공과금 1.5만 원을 뺀 금액입니다. 건당 결제액 8.6만 원은 광화문역 상권 21~24시 실제 자료입니다.</p>
+                <p className="mt-1 text-4xl font-extrabold tracking-tight text-glow2">+5.7만 원</p>
+                <p className="mt-3 text-sm leading-6 text-dim">2팀 식대 17.2만 원에서 원가 35%, 수수료 5%, 인건비 3.1만 원, 공과금 1.5만 원을 뺀 금액입니다. 건당 결제액 8.6만 원은 광화문역 상권 21~24시 실제 자료입니다.</p>
                 <Link href="/owner" onClick={() => choose("owner")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">내 가게 조건으로 계산해 보기 <Icon name="arrow" /></Link>
               </div>
               <ul className="grid gap-px overflow-hidden rounded-2xl border border-line/80 bg-line/80 sm:grid-cols-3 lg:grid-cols-1">
@@ -482,7 +485,8 @@ export default function Home() {
             </div>
 
             <h3 className="mt-10 text-lg font-extrabold tracking-tight">② 누가 얼마를 내나</h3>
-            <div className="mt-3 grid gap-4 md:grid-cols-3">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-dim">사장님 수수료는 낮게 두고, 다섯 곳이 나눠 냅니다. 사장님 말고는 모두 금액이 가정이고 아직 맺은 계약이 없습니다.</p>
+            <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {income.map((c) => (
                 <div key={c.who} className="flex flex-col rounded-2xl border border-line/80 bg-panel p-6 shadow-[0_1px_2px_rgba(21,27,48,0.05)]">
                   <div className="flex items-center gap-3">
@@ -571,7 +575,7 @@ export default function Home() {
             ))}
           </div>
           <div className="mt-8 rounded-2xl border border-line/80 bg-panel2/70 p-6">
-            <h3 className="text-base font-extrabold tracking-tight">제도 제안 네 가지</h3>
+            <h3 className="text-base font-extrabold tracking-tight">제도 제안 다섯 가지</h3>
             <ol className="mt-4 grid gap-5 md:grid-cols-2">
               {proposals.map((p, i) => (
                 <li key={p.t} className="flex gap-3">

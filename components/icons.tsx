@@ -29,6 +29,18 @@ export function Icon({ name, className = "", size = "1.1em" }: { name: IconName 
   );
 }
 
+/** 불 켜진 집: 안내 도우미 단추에 쓴다 (자체 제작). 어두운 바탕 위에 놓는다 */
+export function LitHouse({ size = 22 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="shrink-0">
+      <circle cx="12" cy="14.5" r="9" fill="#ffb53a" opacity="0.22" />
+      <path d="M3.5 11.5 12 4.5l8.5 7" fill="none" stroke="#ffd98a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="6" y="11.5" width="12" height="8.5" rx="1.3" fill="#ffb53a" />
+      <rect x="10.3" y="14.8" width="3.4" height="5.2" rx="0.7" fill="#7a3a05" />
+    </svg>
+  );
+}
+
 /** 서비스 표지: 골목 지붕 아래 켜진 창 (자체 제작) */
 export function Mark({ size = 28 }: { size?: number }) {
   return (

@@ -1,4 +1,4 @@
-import type { Reservation, Shop, State } from "./engine";
+import { breakEvenTeams, CARD, type Reservation, type Shop, type State } from "./engine";
 import { REAL_SHOPS } from "./realShops";
 
 // 일정은 시연용 가상 일정이다. 가게는 실제 가게(공개 영업시간 조사에서 읽은 곳)지만 모두 제휴 전이고,
@@ -91,8 +91,11 @@ export const eventOf = (alley?: string) => ALLEYS[alleyId(alley)].event;
  * 저장돼 있던 옛 상태를 지금의 가게 목록에 맞춘다. 가상 점포였던 자리는 같은 자리의 실제 가게로 바꾸고,
  * 빠진 가게는 덧붙인다. 약정·좌석·혜택과 예약은 건드리지 않는다
  */
-export function withAllShops(s: State): State {
-  const seed = makeState("start", s.alley).shops;
+export function withAllShops(s0: State): State {
+  const seed = makeState("start", s0.alley).shops;
+  // 예전 기본 메뉴 가격(한식 38,000원 · 카페 24,000원)으로 저장된 가게는 지금 기본 가격으로 맞춘다
+  const stale = (v: Shop) => OLD_PRICE[v.kind] === v.menuPrice && seed.some((x) => x.id === v.id && x.kind === v.kind && x.menuPrice !== v.menuPrice);
+  const s = s0.shops.some(stale) ? { ...s0, shops: s0.shops.map((v) => (stale(v) ? { ...v, menuPrice: seed.find((x) => x.id === v.id)!.menuPrice, menu: v.menu === "디저트 2인 세트" ? "디저트·음료 2인 세트" : v.menu } : v)) } : s0;
   if (s.shops.length >= seed.length && s.shops.every((v) => v.addr || !seed.some((x) => x.id === v.id))) return s;
   const shops = s.shops.map((v) => {
     const r = seed.find((x) => x.id === v.id);
@@ -102,10 +105,11 @@ export function withAllShops(s: State): State {
 }
 
 export type Preset = "start" | "almost" | "empty";
+const OLD_PRICE: Record<string, number> = { 한식: 38000, 카페: 24000 };
 
 // 업종별로 받을 수 있는 팀 수와 앙코르 메뉴(예약 손님용 세트) 예시. 가게는 실제 가게지만 이 값은 시연용 가정이다
 const KIND: Record<string, [seats: number, menu: string, price: number]> = {
-  한식: [6, "앙코르 2인 한 상", 38000], 주점: [8, "안주 한 상과 2잔", 52000], 카페: [5, "디저트 2인 세트", 24000], 분식: [6, "분식 2인 세트", 26000],
+  한식: [6, "앙코르 2인 한 상", 40000], 주점: [8, "안주 한 상과 2잔", 52000], 카페: [5, "디저트·음료 2인 세트", 26000], 분식: [6, "분식 2인 세트", 26000],
   치킨: [8, "치킨 한 마리 세트", 36000], 일식: [5, "일식 2인 세트", 48000], 양식: [6, "양식 2인 세트", 46000], 중식: [6, "중식 2인 세트", 34000],
 };
 // 시연용 약정 조건(가정). 실제 가게가 약속한 조건이 아니다. 앞쪽 몇 곳은 문턱을 낮게 두고,
@@ -123,7 +127,9 @@ const pledgeAt = (i: number, main: boolean): number[] => {
 const realShops = (alley: string): Shop[] =>
   REAL_SHOPS[alley].map(([name, kind, cat, addr, closes], i) => {
     const [seats, menu, menuPrice] = KIND[kind] ?? KIND["한식"];
-    const [n, x] = pledgeAt(i, alley === DEFAULT_ALLEY);
+    const [n, x0] = pledgeAt(i, alley === DEFAULT_ALLEY);
+    // 예약 팀 수 문턱은 이 가게 메뉴 가격으로 본 손익분기보다 낮게 두지 않는다(기본 약정이 적자로 보이지 않게)
+    const x = Math.min(seats, Math.max(x0, breakEvenTeams({ ...CARD, ticket: menuPrice })));
     return { id: alley === DEFAULT_ALLEY ? "s" + (i + 1) : `${alley}-${i + 1}`, name, kind, cat, addr, closes, seats, menu, menuPrice, pledge: n ? { n, x } : null, pickup: false };
   });
 const base = (): Shop[] => realShops(DEFAULT_ALLEY);
@@ -134,25 +140,34 @@ const seedRes = (i: number, shopId: string): Reservation => ({
   at: 0, lit: 0, checkedIn: false, noShow: false, bill: null, paid: false, movedFrom: null,
 });
 
+/** 가게별로 정한 수만큼 씨앗 예약을 만든다 */
+const seeds = (plan: [shopId: string, count: number][]): Reservation[] => {
+  const out: Reservation[] = [];
+  for (const [shopId, count] of plan) for (let k = 0; k < count; k++) out.push(seedRes(out.length + 1, shopId));
+  return out;
+};
+
 export function makeState(preset: Preset = "start", alleyIn?: string): State {
   const alley = alleyId(alleyIn);
   if (alley !== DEFAULT_ALLEY) {
     let list = others(alley);
     const id = (n: number) => `${alley}-${n}`;
     let r: Reservation[] = [];
-    if (preset === "start") r = [seedRes(1, id(1)), seedRes(2, id(3))]; // 확정까지 2팀
-    else if (preset === "almost") r = [seedRes(1, id(1)), seedRes(2, id(1)), seedRes(3, id(3))]; // 확정까지 1팀
+    const x = (n: number) => list[n - 1].pledge?.x ?? 0;
+    if (preset === "start") r = seeds([[id(1), x(1) - 1], [id(2), x(2) - 1], [id(3), x(3)]]); // 확정까지 2팀
+    else if (preset === "almost") r = seeds([[id(1), x(1)], [id(2), x(2) - 1], [id(3), x(3)]]); // 확정까지 1팀
     else list = list.map((v, i) => (i < 2 ? v : { ...v, pledge: null }));
     return { alley, phase: "open", instant: true, shops: list, reservations: r, confirmedShopIds: [], seq: 100, updatedAt: 0 };
   }
   let shops = base();
+  const x = (n: number) => shops[n - 1].pledge?.x ?? 0;
   let res: Reservation[] = [];
   if (preset === "start") {
-    // 확정까지 3팀: 달빛국수 1건 + 새문안 포차 2건이 더 필요
-    res = [seedRes(1, "s1"), seedRes(2, "s3")];
+    // 확정까지 3팀: 첫 가게 1팀 + 둘째 가게 2팀이 더 필요
+    res = seeds([["s1", x(1) - 1], ["s2", x(2) - 2], ["s3", x(3)]]);
   } else if (preset === "almost") {
-    // 확정까지 1팀: 새문안 포차에 1건이 들어오면 세 곳이 한꺼번에 켜진다
-    res = [seedRes(1, "s1"), seedRes(2, "s1"), seedRes(3, "s2"), seedRes(4, "s3")];
+    // 확정까지 1팀: 둘째 가게에 1건이 들어오면 세 곳이 한꺼번에 켜진다
+    res = seeds([["s1", x(1)], ["s2", x(2) - 1], ["s3", x(3)]]);
   } else {
     // 예약 열림 직후: 대표 점포 2곳만 약정
     shops = shops.map((s) => (s.id === "s1" || s.id === "s2" ? s : { ...s, pledge: null }));

@@ -277,7 +277,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                       </>
                     )}
                     {!r.checkedIn && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "noshow", shopId, resId: r.id })}>{r.noShow ? "미방문 취소" : "미방문"}</Btn>}
-                    {!r.checkedIn && !r.noShow && <p className="w-full text-xs text-dim">식대 청구는 입장을 확인한 뒤에 할 수 있어요.</p>}
+                    {!r.checkedIn && !r.noShow && <p className="w-full text-xs text-dim">식대 청구는 입장을 확인한 뒤에 할 수 있어요. 손님은 예약할 때 카드를 등록하지 않고, 청구를 받으면 그때 결제 수단을 골라 냅니다.</p>}
                   </div>
                 )}
               </li>
@@ -295,6 +295,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                 {data.settle.noShowTotal > 0 && <Line k="미방문 예약금" v={won(data.settle.noShowTotal)} />}
                 <Line k="받을 금액" v={won(data.settle.payout)} strong />
               </div>
+              <p className="mt-2 text-xs leading-5 text-dim">손님이 식사 뒤 앱에서 낸 식대만 셉니다. 손님이 가게 카드기나 현금으로 낸 식대에는 수수료가 없습니다.</p>
             </Card>
             <Card className="flex flex-col items-center gap-2">
               <h2 className="self-start text-sm font-bold">현장 QR · 남은 자리 예약</h2>

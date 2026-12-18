@@ -85,7 +85,7 @@ export default function JoinPage() {
             <Card>
               <div className="mb-5 flex items-start gap-3 rounded-xl bg-panel2/70 p-3.5 text-sm leading-6">
                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel text-glow2 ring-1 ring-line"><Icon name="users" /></span>
-                <p><b>비용이 드나요?</b> 신청과 시범 운영에는 비용이 없습니다. 수수료는 골목이 확정되어 실제로 결제된 예약 식대에서만 나옵니다(8%, 가정). 조건이 안 맞아 열지 않은 밤에는 내는 돈이 없습니다.</p>
+                <p><b>비용이 드나요?</b> 신청과 시범 운영에는 비용이 없습니다. 수수료는 골목이 확정되어 실제로 결제된 예약 식대에서만 나옵니다(최대 5%, 가정). 조건이 안 맞아 열지 않은 밤에는 내는 돈이 없습니다.</p>
               </div>
               <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); send(); }}>
                 <fieldset>

@@ -26,9 +26,9 @@ export function HaechiCredit({ className = "" }: { className?: string }) {
  */
 export function HaechiGuide({ pose = "idea", height = 132, title, children, className = "" }: { pose?: keyof typeof POSE; height?: number; title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`flex items-end gap-4 sm:gap-6 ${className}`}>
+    <div className={`flex items-stretch gap-4 sm:gap-6 ${className}`}>
       {SHOW_HAECHI && (
-        <div className="haechi-stage hidden shrink-0 sm:inline-flex">
+        <div className="haechi-stage hidden shrink-0 sm:flex">
           <Haechi pose={pose} height={height} />
         </div>
       )}

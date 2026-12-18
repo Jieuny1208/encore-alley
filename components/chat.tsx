@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { currentAlley, isEmbed } from "@/lib/client";
+import { LitHouse } from "@/components/icons";
 
 type Msg = { role: "user" | "assistant"; content: string; ai?: boolean };
 const HINTS = ["골목이 안 열리면 어떻게 되나요?", "점주는 얼마를 내나요?", "팝업도 등록할 수 있나요?", "서울시 정책과 어떻게 이어지나요?"];
@@ -57,7 +58,7 @@ export function ChatHelper() {
           aria-label="안내 도우미 열기"
           className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-white shadow-[0_8px_24px_rgba(21,27,48,0.28)] hover:bg-[#232b4a] md:bottom-6 md:right-6"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9 11h.01M12 11h.01M15 11h.01" /></svg>
+          <LitHouse size={24} />
           무엇이든 물어보세요
         </button>
       )}
@@ -68,7 +69,8 @@ export function ChatHelper() {
           className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex max-h-[min(34rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_16px_48px_rgba(21,27,48,0.3)] md:inset-x-auto md:bottom-6 md:right-6 md:w-[23.5rem]"
         >
           <header className="flex items-center justify-between gap-3 bg-ink px-4 py-3 text-white">
-            <div className="min-w-0">
+            <LitHouse size={28} />
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold">앙코르 골목 안내 도우미</p>
               <p className="text-xs text-white/70">서비스 안내용입니다. 답이 틀릴 수 있어요.</p>
             </div>

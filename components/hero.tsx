@@ -123,7 +123,7 @@ export function NightHero() {
         {/* 점등 전광판: 좁은 화면에서는 제목 바로 아래, 넓은 화면에서는 오른쪽 */}
         <div className="hero-panel mt-7 flex min-h-[20.5rem] lg:min-h-[26rem] flex-col self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
           <div className="flex items-center justify-between text-xs font-extrabold tracking-widest">
-            <span className="hero-board-time">{now === null ? "--:--" : `지금 ${clock(now)}`}</span>
+            <span className="hero-board-time">{now === null ? "오늘 밤 서울" : `지금 ${clock(now)}`}</span>
             <span className="text-white/45">{step === "ask" ? "1 / 3 고르기" : step === "dark" ? "2 / 3 지금 골목" : "3 / 3 점등"}</span>
           </div>
           <div aria-live="polite" className="flex flex-1 flex-col">

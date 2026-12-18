@@ -299,7 +299,7 @@ export default function AudiencePage() {
             <div className="rounded-xl bg-panel2 p-3 text-sm">
               <div className="flex justify-between"><span className="text-dim">예약할 때 내는 돈<Help k="예약금" /></span><b className="text-ok">{won(party * data.deposit)}</b></div>
               <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-sm leading-6">
-                <li><b className="text-ok">카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤에 냅니다.</li>
+                <li><b className="text-ok">예약할 때는 카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤, 사장님이 청구하면 이 화면에서 결제 수단을 골라 냅니다.</li>
                 <li>{data.phase === "open" ? "확정 전에는 언제든 취소할 수 있어요. " : ""}<b>확정된 뒤에는 꼭 와 주세요.</b> 가게가 이 예약을 믿고 문을 엽니다. 못 오게 되면 공연 시작 전까지 취소해 주세요.</li>
               </ul>
               <details className="mt-2 text-xs leading-5 text-dim">
@@ -381,7 +381,7 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
       <h2 className="mt-2 text-base font-bold">{my.shopName} · {my.party}명 · {data.event.openHours}</h2>
       <p className="text-xs text-dim">예약번호 <b className="text-ink tabular-nums">{my.no}</b> · 가게에서 이 번호로 확인해요</p>
       {my.movedFrom && <p className="text-xs text-dim">{my.movedFrom}에서 옮긴 예약</p>}
-      <p className="mt-1 text-sm text-dim">{my.deposit > 0 ? `예약금 ${won(my.deposit)} 결제됨 (모의)` : "예약금 없이 확정됐어요. 식대는 식사 뒤에 냅니다."}</p>
+      <p className="mt-1 text-sm text-dim">{my.deposit > 0 ? `예약금 ${won(my.deposit)} 결제됨 (모의)` : "예약금 없이 확정됐어요. 식대는 식사 뒤, 사장님이 청구하면 이 화면에서 냅니다."}</p>
       {!my.checkedIn && my.bill == null && (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel2 px-3 py-2">
           <span className="text-sm font-bold">인원 바꾸기<span className="ml-1.5 text-xs font-normal text-dim">도착 전까지</span></span>

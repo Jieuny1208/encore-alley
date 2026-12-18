@@ -9,7 +9,11 @@ const LEFT = new Set(["gwanghwamun", "seongsu", "jamsil"]);
 export type MapEvent = { title: string; place: string; lat: number; lng: number };
 
 /** 실제 지도(오픈스트리트맵) 위에 골목과 오늘의 주변 행사를 찍는다. */
-export default function AlleyMap({ alleys, events, sel, onSelect }: { alleys: MapAlley[]; events: MapEvent[]; sel: string | null; onSelect: (id: string) => void }) {
+export type MapMe = { lat: number; lng: number };
+// 서울과 그 둘레. 이 밖에서 위치를 찾으면 지도를 그쪽으로 옮기지 않는다
+export const nearSeoul = (p: MapMe) => p.lat > 37.3 && p.lat < 37.8 && p.lng > 126.6 && p.lng < 127.4;
+
+export default function AlleyMap({ alleys, events, sel, onSelect, me = null }: { alleys: MapAlley[]; events: MapEvent[]; sel: string | null; onSelect: (id: string) => void; me?: MapMe | null }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const layer = useRef<LayerGroup | null>(null);
@@ -41,7 +45,7 @@ export default function AlleyMap({ alleys, events, sel, onSelect }: { alleys: Ma
 
   // 처음 한 번 모든 골목이 보이게 맞춘다
   const fitted = useRef(false);
-  const sig = alleys.map((a) => `${a.id}${a.on ? 1 : 0}`).join(",") + "|" + events.length + "|" + sel;
+  const sig = alleys.map((a) => `${a.id}${a.on ? 1 : 0}`).join(",") + "|" + events.length + "|" + sel + "|" + (me ? `${me.lat},${me.lng}` : "");
   useEffect(() => {
     const L = lib.current;
     if (!ready || !L || !map.current || !layer.current) return;
@@ -59,12 +63,29 @@ export default function AlleyMap({ alleys, events, sel, onSelect }: { alleys: Ma
         .on("click", () => pick.current(a.id))
         .addTo(layer.current);
     }
+    if (me) {
+      // 내 위치: 파란 점. 위치 값은 이 기기 안에서만 쓴다
+      L.circleMarker([me.lat, me.lng], { radius: 16, stroke: false, fillColor: "#2f7bff", fillOpacity: 0.22, interactive: false }).addTo(layer.current);
+      L.circleMarker([me.lat, me.lng], { radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#2f7bff", fillOpacity: 1 })
+        .bindTooltip("내 위치", { permanent: true, direction: "top", offset: [0, -8], className: "alley-label" })
+        .addTo(layer.current);
+    }
     if (!fitted.current && alleys.length) {
       map.current.fitBounds(L.latLngBounds(alleys.map((a) => [a.lat, a.lng] as [number, number])), { paddingTopLeft: [34, 30], paddingBottomRight: [34, 30] });
       fitted.current = true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, sig]);
+
+  // 내 위치를 찾으면 나와 가장 가까운 골목이 함께 보이게 지도를 옮긴다
+  const meKey = me ? `${me.lat},${me.lng}` : "";
+  useEffect(() => {
+    const L = lib.current;
+    if (!ready || !L || !map.current || !me || !nearSeoul(me) || !alleys.length) return;
+    const near = [...alleys].sort((a, b) => (a.lat - me.lat) ** 2 + (a.lng - me.lng) ** 2 - ((b.lat - me.lat) ** 2 + (b.lng - me.lng) ** 2))[0];
+    map.current.fitBounds(L.latLngBounds([[me.lat, me.lng], [near.lat, near.lng]]), { padding: [60, 60], maxZoom: 15 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, meKey]);
 
   return <div ref={box} role="img" aria-label="서울 지도. 골목 열한 곳의 위치와 점등 여부, 오늘 주변에서 열리는 행사" className="relative z-0 isolate h-[340px] w-full overflow-hidden rounded-xl bg-panel2 lg:h-[520px]" />;
 }
