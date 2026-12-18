@@ -85,13 +85,75 @@ export const ALLEYS: Record<string, AlleyInfo> = {
 export const alleyId = (v: string | null | undefined) => (v && ALLEYS[v] ? v : DEFAULT_ALLEY);
 export const eventOf = (alley?: string) => ALLEYS[alleyId(alley)].event;
 
+/** 저장돼 있던 옛 상태(가게 6~8곳)에 새로 늘린 가상 점포를 덧붙인다. 기존 가게와 예약은 건드리지 않는다 */
+export function withAllShops(s: State): State {
+  if (s.shops.length >= SHOPS_PER_ALLEY) return s;
+  const seed = makeState("start", s.alley).shops;
+  const missing = seed.filter((v) => !s.shops.some((x) => x.id === v.id));
+  return missing.length ? { ...s, shops: [...s.shops, ...missing] } : s;
+}
+
 export type Preset = "start" | "almost" | "empty";
 
 const shop = (id: string, name: string, kind: string, seats: number, menu: string, menuPrice: number, n = 0, x = 0): Shop => ({
   id, name, kind, seats, menu, menuPrice, pledge: n ? { n, x } : null, pickup: false,
 });
 
-const base = (): Shop[] => [
+// 골목마다 가상 점포를 24곳으로 맞춘다. 앞쪽 대표 점포 뒤에 아래 목록에서 뽑아 채운다.
+// [이름 뒷부분, 업종, 받을 수 있는 팀 수, 앙코르 메뉴, 가격]
+const EXTRA: [string, string, number, string, number][] = [
+  ["곱창", "한식", 6, "야채곱창 2인 세트", 42000],
+  ["전집", "주점", 8, "모둠전과 막걸리", 38000],
+  ["우동", "일식", 5, "심야 우동 2인 세트", 24000],
+  ["이자카야", "주점", 6, "모둠 꼬치와 하이볼 2잔", 54000],
+  ["화덕피자", "양식", 6, "화덕 피자와 맥주 2잔", 39000],
+  ["짜장", "중식", 6, "짜장·탕수육 2인 세트", 34000],
+  ["통닭", "치킨", 8, "옛날 통닭 한 마리 세트", 29000],
+  ["김밥", "분식", 5, "김밥·라면 2인 세트", 18000],
+  ["젤라또", "카페", 5, "젤라또 2컵과 커피", 16000],
+  ["수제버거", "양식", 6, "버거 2개와 감자튀김", 32000],
+  ["족발", "한식", 8, "반반 족발 세트", 46000],
+  ["맥줏집", "주점", 8, "생맥주 2잔과 감자튀김", 28000],
+  ["마라탕", "중식", 6, "마라탕 2인 세트", 30000],
+  ["초밥", "일식", 5, "모둠 초밥 2인", 48000],
+  ["빙수", "카페", 6, "팥빙수 2인", 18000],
+  ["감자탕", "한식", 8, "감자탕 2인", 36000],
+  ["오뎅바", "주점", 6, "오뎅탕과 사케 2잔", 36000],
+  ["즉석떡볶이", "분식", 6, "즉석 떡볶이 2인", 22000],
+];
+// 골목별로 가게 이름 앞에 붙이는 말 (모두 지어낸 가상 점포 이름이다)
+const PREFIX: Record<string, string[]> = {
+  gwanghwamun: ["새문안", "세종로", "당주동", "경희궁길", "정동", "신문로"],
+  insadong: ["인사", "낙원", "관훈", "쌈지길", "북촌", "안국"],
+  ddp: ["동대문", "을지", "장충", "광희", "신당", "밤샘"],
+  seongsu: ["성수", "연무장", "뚝섬", "서울숲", "공장", "수제화"],
+  kondae: ["건대", "자양", "화양", "로데오", "능동", "맛의거리"],
+  jamsil: ["잠실", "새내", "석촌", "송파", "직관", "9회말"],
+  yeouido: ["여의", "나루", "한강", "샛강", "벚꽃길", "불꽃"],
+  daehakro: ["대학로", "혜화", "낙산", "마로니에", "소극장", "동숭"],
+  ikseon: ["익선", "한옥", "돈화문", "수표로", "종로3가", "처마"],
+  hannam: ["한남", "이태원", "언덕", "보광", "경리단", "우사단"],
+  seochon: ["서촌", "통인", "자하문", "체부동", "누하", "옥인"],
+};
+export const SHOPS_PER_ALLEY = 24;
+// 채워 넣는 가게의 조건. 절반은 약정, 절반은 약정 전. 「5곳 이상 함께 열면」처럼 문턱을 높게 둬서
+// 대표 점포 몇 곳이 먼저 켜지고, 예약이 더 모이면 뒤따라 켜지게 한다
+const EXTRA_PLEDGE = [[5, 2], [6, 1], [7, 2], [8, 2]];
+const fill = (alley: string, list: Shop[], idOf: (n: number) => string): Shop[] => {
+  const pre = PREFIX[alley] ?? PREFIX.gwanghwamun;
+  const shift = Object.keys(PREFIX).indexOf(alley) * 5; // 골목마다 다른 업종부터 채운다
+  const out = [...list];
+  for (let j = 0; out.length < SHOPS_PER_ALLEY && j < EXTRA.length; j++) {
+    const [tail, kind, seats, menu, price] = EXTRA[(j + shift) % EXTRA.length];
+    const p = j % 2 === 0 ? EXTRA_PLEDGE[(j / 2) % EXTRA_PLEDGE.length] : [0, 0];
+    // 이미 있는 가게와 이름이 겹치면 다음 앞말을 쓴다
+    const name = pre.map((_, t) => `${pre[(j + t) % pre.length]} ${tail}`).find((v) => !out.some((x) => x.name === v))!;
+    out.push(shop(idOf(out.length + 1), name, kind, seats, menu, price, p[0], p[1]));
+  }
+  return out;
+};
+
+const base = (): Shop[] => fill("gwanghwamun", [
   shop("s1", "달빛국수", "한식", 6, "앙코르 잔치국수 2인 세트", 38000, 2, 2),
   shop("s2", "새문안 포차", "주점", 8, "커튼콜 안주 한 상", 52000, 2, 2),
   shop("s3", "광화문 솥밥", "한식", 5, "밤 솥밥 정식", 44000, 3, 1),
@@ -100,9 +162,9 @@ const base = (): Shop[] => [
   shop("s6", "야심 분식", "분식", 6, "공연 뒤 떡볶이 세트", 26000),
   shop("s7", "해치 치킨", "치킨", 8, "앙코르 반반 세트", 36000),
   shop("s8", "마지막 한 잔", "주점", 5, "막차 전 하이볼 세트", 40000),
-];
+], (n) => "s" + n);
 
-// 확대 후보 골목의 가상 점포 6곳 (앞 4곳은 약정, 뒤 2곳은 약정 전)
+// 확대 후보 골목의 대표 가상 점포 6곳 (앞 4곳은 약정, 뒤 2곳은 약정 전). 나머지는 fill 이 24곳까지 채운다
 const OTHER: Record<string, [string, string, number, string, number][]> = {
   insadong: [["인사 한정식", "한식", 6, "국악 뒤 한 상 2인", 56000], ["쌈지 막걸리", "주점", 8, "막걸리와 전 세트", 42000], ["북촌 찻집", "카페", 5, "심야 다과 세트", 22000], ["낙원 국밥", "한식", 6, "밤 국밥 2인", 24000], ["골동 와인", "주점", 4, "와인 페어링", 66000], ["종로 만두", "분식", 6, "야식 만두 세트", 21000]],
   ddp: [["동대문 닭한마리", "한식", 8, "닭한마리 2인", 34000], ["을지 골뱅이", "주점", 8, "골뱅이와 맥주 세트", 39000], ["밤샘 칼국수", "한식", 6, "칼국수 2인 세트", 22000], ["패션거리 포차", "주점", 6, "야간 안주 한 상", 48000], ["심야 베이커리", "카페", 5, "디저트 플레이트", 23000], ["장충 족발", "한식", 6, "족발 중 세트", 41000]],
@@ -117,7 +179,7 @@ const OTHER: Record<string, [string, string, number, string, number][]> = {
 };
 const PLEDGE = [[2, 2], [2, 1], [3, 1], [3, 2]];
 const others = (alley: string): Shop[] =>
-  OTHER[alley].map(([name, kind, seats, menu, price], i) => shop(`${alley}-${i + 1}`, name, kind, seats, menu, price, PLEDGE[i]?.[0] ?? 0, PLEDGE[i]?.[1] ?? 0));
+  fill(alley, OTHER[alley].map(([name, kind, seats, menu, price], i) => shop(`${alley}-${i + 1}`, name, kind, seats, menu, price, PLEDGE[i]?.[0] ?? 0, PLEDGE[i]?.[1] ?? 0)), (n) => `${alley}-${n}`);
 
 const seedRes = (i: number, shopId: string): Reservation => ({
   id: "seed" + i, shopId, cid: "seed", nick: "관객 " + i, party: 2, status: "held",

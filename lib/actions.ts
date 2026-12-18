@@ -82,7 +82,9 @@ export function apply(state: State, a: Action, now: number): State {
     case "party": {
       const r = resOf(a.resId);
       if (r.cid !== a.cid) fail("내 예약이 아니에요.");
-      if (r.status !== "held") fail("확정된 뒤에는 인원을 바꿀 수 없어요. 가게에 알려 주세요.");
+      // 확정된 뒤에도 가게에 도착하기 전까지는 바꿀 수 있다 (자리는 팀 단위라 묶음 계산은 그대로)
+      if (r.status !== "held" && r.status !== "confirmed") fail("인원을 바꿀 수 없는 예약이에요.");
+      if (r.checkedIn || r.bill != null || r.noShow) fail("가게에 도착한 뒤에는 인원을 바꿀 수 없어요. 가게에 직접 말씀해 주세요.");
       patchRes(r.id, { party: int(a.party, 1, 8, "인원") });
       break;
     }

@@ -1,5 +1,5 @@
 import type { State } from "./engine";
-import { alleyId, DEFAULT_ALLEY, makeState } from "./seed";
+import { alleyId, DEFAULT_ALLEY, makeState, withAllShops } from "./seed";
 import { apply, describe, type Action } from "./actions";
 
 // 저장소. 기본은 서버 메모리(노트북 한 대로 시연할 때).
@@ -52,14 +52,14 @@ export async function readState(alleyIn?: string | null, roomIn?: string | null)
   const room = roomId(roomIn);
   if (useSupabase) {
     const s = await sbRead(alley, room);
-    if (s) return s;
+    if (s) return withAllShops(s);
     const f = fresh(alley, room);
     await sbWrite(alley, room, f);
     if (room) await sweepRooms(Date.now());
     return f;
   }
   const all = (g.__encoreAll ??= {});
-  return (all[row(alley, room)] ??= fresh(alley, room));
+  return withAllShops((all[row(alley, room)] ??= fresh(alley, room)));
 }
 
 export async function dispatch(action: Action, alleyIn?: string | null, roomIn?: string | null): Promise<State> {

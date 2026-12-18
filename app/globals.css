@@ -295,3 +295,40 @@ button:disabled {
 
 /* 다크(기본)에서는 본문도 밤 색이라 이음 띠를 짧게 둔다 */
 html[data-theme="dark"] .hero-fade { height: 28px; }
+
+/* 메뉴로 화면을 옮기면 제목이 가로등처럼 깜박이다 켜진다 */
+@keyframes lamp-on {
+  0%, 16% { color: #3b4470; text-shadow: none; }
+  18%, 22% { color: #ffd27a; text-shadow: 0 0 6px #ffb019, 0 0 20px rgba(255, 150, 20, 0.75); }
+  24%, 40% { color: #46508a; text-shadow: none; }
+  42%, 46% { color: #ffd27a; text-shadow: 0 0 6px #ffb019, 0 0 20px rgba(255, 150, 20, 0.75); }
+  48%, 54% { color: #5a5f86; text-shadow: none; }
+  58%, 100% { color: #ffd27a; text-shadow: 0 0 6px #ffb019, 0 0 20px rgba(255, 150, 20, 0.75), 0 0 50px rgba(255, 90, 60, 0.45); }
+}
+.page-band .hero-title.lamp-on { animation: lamp-on 1.25s linear both; }
+/* 제목 아래 전구 줄은 왼쪽부터 차례로 켜진다 */
+@keyframes bulb-on { from { background: #3b4470; box-shadow: none; } } /* 끝 모습은 전구 본래 색(노랑·분홍) */
+.page-band .band-bulbs span { animation: bulb-on 0.25s ease-out both; }
+.page-band .band-bulbs span:nth-child(1) { animation-delay: 0.55s; }
+.page-band .band-bulbs span:nth-child(2) { animation-delay: 0.63s; }
+.page-band .band-bulbs span:nth-child(3) { animation-delay: 0.71s; }
+.page-band .band-bulbs span:nth-child(4) { animation-delay: 0.79s; }
+.page-band .band-bulbs span:nth-child(5) { animation-delay: 0.87s; }
+.page-band .band-bulbs span:nth-child(6) { animation-delay: 0.95s; }
+.page-band .band-bulbs span:nth-child(7) { animation-delay: 1.03s; }
+.page-band .band-bulbs span:nth-child(8) { animation-delay: 1.11s; }
+.page-band .band-bulbs span:nth-child(9) { animation-delay: 1.19s; }
+/* 첫 화면의 탭 제목(서비스 소개·사업 모델·정책 연계)도 같은 식으로 켜진다 */
+@keyframes lamp-title {
+  0%, 16% { opacity: 0.25; text-shadow: none; }
+  18%, 22% { opacity: 1; text-shadow: 0 0 14px rgba(255, 176, 25, 0.8); }
+  24%, 40% { opacity: 0.3; text-shadow: none; }
+  42%, 46% { opacity: 1; text-shadow: 0 0 14px rgba(255, 176, 25, 0.8); }
+  48%, 54% { opacity: 0.45; text-shadow: none; }
+  58%, 80% { opacity: 1; text-shadow: 0 0 18px rgba(255, 176, 25, 0.85); }
+  100% { opacity: 1; text-shadow: 0 0 0 rgba(255, 176, 25, 0); }
+}
+.lamp-title { animation: lamp-title 1.4s linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .page-band .hero-title.lamp-on, .page-band .band-bulbs span, .lamp-title { animation: none; }
+}

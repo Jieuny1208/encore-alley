@@ -87,12 +87,12 @@ export function useLive<T>(query: string | null) {
 }
 
 /** 동작 요청. 실패하면 사용자에게 보여 줄 문장을 돌려준다 */
-export async function act(action: Action): Promise<string | null> {
+export async function act(action: Action, alley?: string): Promise<string | null> {
   try {
     const r = await fetch("/api/action", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...action, alley: currentAlley() ?? undefined, room: currentRoom() ?? undefined }),
+      body: JSON.stringify({ ...action, alley: alley ?? currentAlley() ?? undefined, room: currentRoom() ?? undefined }),
     });
     if (r.ok) return null;
     const j = await r.json().catch(() => ({}));

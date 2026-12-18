@@ -3,6 +3,7 @@ import { perkOf,
   type Reservation, type State,
 } from "./engine";
 import { ALLEYS, eventOf } from "./seed";
+import { menuBoard } from "./menu";
 
 /** 예약번호: 관객 입장 QR과 점주 예약 목록을 짝짓는 번호 */
 export const resNo = (id: string) => (id.startsWith("seed") ? `S-${id.slice(4).padStart(3, "0")}` : `A-${id.replace(/\D/g, "").padStart(3, "0")}`);
@@ -43,7 +44,7 @@ export function audienceView(s: State, cid: string) {
     const r = rec.find((x) => x.shopId === v.id);
     const isLit = g.lit.includes(v.id);
     return {
-      id: v.id, name: v.name, kind: v.kind, menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v),
+      id: v.id, name: v.name, kind: v.kind, menu: v.menu, menuPrice: v.menuPrice, perk: perkOf(v), menus: menuBoard(v),
       pledged: !!v.pledge, lit: isLit, count: counts[v.id] ?? 0, seatsLeft: Math.max(0, v.seats - (counts[v.id] ?? 0)),
       grows: r?.grows ?? 0, closer: r?.closer ?? false, pickup: v.pickup,
       canReserve:
@@ -145,6 +146,19 @@ export function adminView(s: State, store: string, reveal = false) {
   };
 }
 
+/** 내 예약 화면: 모든 골목에서 이 기기로 한 예약만 모은다 */
+export function myView(ids: string[], states: State[], cid: string) {
+  const list = states.flatMap((s, i) => {
+    const g = gaugeOf(s);
+    const a = ALLEYS[ids[i]];
+    return s.reservations
+      .filter((r) => r.cid === cid && (r.status !== "cancelled" || s.phase === "failed"))
+      .map((r) => ({ ...mine(r, s), alley: ids[i], alleyName: a.name, district: a.district, event: a.event, phase: s.phase, need: g.need, litCount: g.lit.length }));
+  });
+  return { role: "my" as const, list };
+}
+
+export type MyView = ReturnType<typeof myView>;
 export type AudienceView = ReturnType<typeof audienceView>;
 export type OwnerView = NonNullable<ReturnType<typeof ownerView>>;
 export type AdminView = ReturnType<typeof adminView>;

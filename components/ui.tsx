@@ -33,7 +33,7 @@ export function Shell({ title, sub, children, action }: { title: string; sub?: s
           </p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="hero-title font-extrabold tracking-tight">{title}</h1>
+              <h1 key={title} className="hero-title lamp-on font-extrabold tracking-tight">{title}</h1>
               {sub && <p className="mt-2 text-sm leading-6 text-white/70">{sub}</p>}
             </div>
             {action}
@@ -94,21 +94,22 @@ export function Tag({ children, tone = "dim" }: { children: React.ReactNode; ton
 /** 골목 그림: 조건이 맞은 가게에 불이 켜진다 */
 /** pending: 조건은 맞았지만 마감 전(확정 대기). 불은 켜지 않고 테두리만 주황으로 */
 export function Alley({ shops, big = false, pending = false }: { shops: { id: string; name: string; lit: boolean; pledged?: boolean }[]; big?: boolean; pending?: boolean }) {
+  const many = shops.length > 12; // 가게가 많으면 한 줄에 12곳씩 작게 그린다
   return (
-    <div className={`grid gap-1.5 ${big ? (shops.length <= 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8") : shops.length <= 6 ? "grid-cols-6" : "grid-cols-8"}`} role="img" aria-label={`가게 ${shops.length}곳 중 ${shops.filter((s) => s.lit).length}곳에 불이 켜짐`}>
+    <div className={`grid gap-1.5 ${many ? (big ? "grid-cols-6 sm:grid-cols-12" : "grid-cols-12") : big ? (shops.length <= 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8") : shops.length <= 6 ? "grid-cols-6" : "grid-cols-8"}`} role="img" aria-label={`가게 ${shops.length}곳 중 ${shops.filter((s) => s.lit).length}곳에 불이 켜짐`}>
       {shops.map((s) => (
         <div key={s.id} className="flex flex-col items-center gap-1">
           <div
-            className={`relative w-full overflow-hidden rounded-t-md border-x border-t ${big ? "h-24" : "h-11"} ${
+            className={`relative w-full overflow-hidden rounded-t-md border-x border-t ${big ? (many ? "h-14" : "h-24") : many ? "h-8" : "h-11"} ${
               s.lit ? (pending ? "border-2 border-glow bg-[#fff3d6]" : "lit-on border-glow bg-gradient-to-b from-[#ffd98a] to-[#ff9d1f] shadow-[0_0_24px_rgba(255,181,58,0.75)]") : "border-line bg-[#e3e7f2]"
             }`}
           >
             <div className={`absolute inset-x-0 top-0 ${big ? "h-3" : "h-1.5"} ${s.lit ? (pending ? "bg-[#f0c070]" : "bg-[#b3530a]") : "bg-[#c5cce0]"}`} />
             <div
-              className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-sm ${big ? "h-10 w-6" : "h-4 w-2.5"} ${s.lit && !pending ? "bg-[#7a3a05]" : s.pledged === false ? "bg-[#d3d9e8]" : "bg-[#222c4d]"}`}
+              className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-sm ${big ? (many ? "h-6 w-3.5" : "h-10 w-6") : many ? "h-3 w-1.5" : "h-4 w-2.5"} ${s.lit && !pending ? "bg-[#7a3a05]" : s.pledged === false ? "bg-[#d3d9e8]" : "bg-[#222c4d]"}`}
             />
           </div>
-          {big && <span className={`w-full truncate text-center text-xs ${s.lit ? "font-bold text-glow2" : "text-dim"}`}>{s.name}</span>}
+          {big && (!many || s.lit) && <span className={`w-full truncate text-center text-xs ${s.lit ? "font-bold text-glow2" : "text-dim"}`}>{s.name}</span>}
         </div>
       ))}
     </div>

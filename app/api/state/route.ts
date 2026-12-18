@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { readState, roomId, storeKind } from "@/lib/store";
 import { ALLEYS } from "@/lib/seed";
-import { adminView, alleySummary, audienceView, guView, ownerView } from "@/lib/views";
+import { adminView, alleySummary, audienceView, guView, myView, ownerView } from "@/lib/views";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,10 @@ export async function GET(req: NextRequest) {
     if (role === "gu") {
       const ids = Object.keys(ALLEYS);
       return Response.json(guView(ids, await Promise.all(ids.map((id) => readState(id, room)))));
+    }
+    if (role === "my") {
+      const ids = Object.keys(ALLEYS);
+      return Response.json(myView(ids, await Promise.all(ids.map((id) => readState(id, room))), q.get("cid") ?? ""));
     }
     const s = await readState(q.get("alley"), room);
     if (role === "owner") {

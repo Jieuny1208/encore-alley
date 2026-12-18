@@ -53,7 +53,7 @@ const income = [
 const benefits = [
   { t: "손님이 확정된 밤에만 엽니다", d: "정한 팀 수가 모이지 않으면 열지 않습니다. 그때는 비용도 0원입니다." },
   { t: "할인을 강요하지 않습니다", d: "티켓 손님 혜택은 식대 할인이 아니라 웰컴 음료처럼 사장님이 고르는 서비스입니다." },
-  { t: "노쇼는 기록으로 막습니다", d: "오지 않은 예약은 계정에 남습니다. 노쇼가 반복된 계정은 다음 예약부터 보증금을 걸어야 합니다." },
+  { t: "노쇼는 기록으로 막습니다", d: "오지 않은 예약은 계정에 남습니다. 2번째는 경고, 3번째부터는 보증금을 걸어야 예약할 수 있습니다." },
 ];
 // 유료 전환 기준. 숫자는 시범 운영 계획의 목표치(확정률 60%, 이행률 90%)를 그대로 쓴 가정이다
 const paidWhen = [
@@ -300,7 +300,7 @@ export default function Home() {
         <section className="border-y border-line/70 bg-panel/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 md:py-20">
             <Eyebrow>서비스 소개</Eyebrow>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">앙코르 골목이 뭔가요?</h2>
+            <h2 className="lamp-title text-2xl font-extrabold tracking-tight sm:text-[2rem]">앙코르 골목이 뭔가요?</h2>
             <p className="mt-3 max-w-3xl text-[1.0625rem] leading-8 text-ink/85">
               공연이 끝나고 「뭐 좀 먹고 갈까」 하고 나왔는데 근처 가게가 다 닫혀 있던 적 있으신가요? 사장님도 손님이 올지 몰라서 닫은 것입니다.
               앙코르 골목은 <b>관객의 예약</b>과 <b>사장님의 「이 정도 모이면 열게요」</b>를 미리 맞춰서, 공연 날 밤 그 골목의 가게들이 함께 문을 열게 합니다.
@@ -460,7 +460,7 @@ export default function Home() {
         <section className="border-y border-line/70 bg-panel/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
             <Eyebrow>사업 모델</Eyebrow>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">사장님이 먼저 벌어야 우리도 법니다</h2>
+            <h2 className="lamp-title text-2xl font-extrabold tracking-tight sm:text-[2rem]">사장님이 먼저 벌어야 우리도 법니다</h2>
             <p className="mt-3 max-w-2xl text-base leading-7 text-dim">손님이 확정된 밤에만 수수료를 받습니다. 확정되지 않으면 사장님도 우리도 0원입니다.</p>
 
             <h3 className="mt-10 text-lg font-extrabold tracking-tight">① 사장님이 얻는 것</h3>
@@ -559,7 +559,7 @@ export default function Home() {
         {/* 정책 연계 */}
         <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Eyebrow>정책 연계</Eyebrow>
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">서울시 야간경제 정책의 빈칸을 채웁니다</h2>
+          <h2 className="lamp-title text-2xl font-extrabold tracking-tight sm:text-[2rem]">서울시 야간경제 정책의 빈칸을 채웁니다</h2>
           <p className="mt-3 max-w-2xl leading-7 text-dim">행사를 여는 정책은 이미 있습니다. 앙코르 골목은 행사가 끝난 뒤 그 사람들이 근처 골목에 머물도록, 가게가 문을 여는 쪽을 맡습니다.</p>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {policy.map((p) => (

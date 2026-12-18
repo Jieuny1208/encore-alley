@@ -16,9 +16,12 @@ const REST = [
   { href: "/gu", t: "자치구", icon: "chart" },
   { href: "/demo", t: "체험", icon: "play" },
 ];
-const NAV = [{ href: "/audience", t: "관객 예약", icon: "ticket" }, { href: "/owner", t: "사장님", icon: "store" }, ...REST];
-// 역할을 골랐으면 그 역할의 메뉴만 보여 준다
-const navFor = (role: "audience" | "owner" | null) => (role ? [MINE[role], ...REST] : NAV);
+const MY = { href: "/my", t: "내 예약", icon: "check" };
+const NAV = [{ href: "/audience", t: "관객 예약", icon: "ticket" }, MY, { href: "/owner", t: "사장님", icon: "store" }, ...REST];
+// 역할을 골랐으면 그 역할의 메뉴만 보여 준다. 손님에게는 「내 예약」을 예약 바로 옆에 둔다
+const navFor = (role: "audience" | "owner" | null) => (role === "audience" ? [MINE.audience, MY, ...REST] : role ? [MINE[role], ...REST] : NAV);
+// 휴대폰 아래 메뉴는 다섯 칸이라, 손님에게는 구청용 화면(자치구)을 빼고 체험을 남긴다
+const tabsFor = (role: "audience" | "owner" | null) => (role === "owner" ? navFor(role) : [MINE.audience, MY, REST[0], REST[2]]);
 // 머리글에만 나오는 안내 메뉴
 const INFO = [
   { href: "/#about", t: "서비스 소개" },
@@ -101,7 +104,7 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
 export function TabBar() {
   const path = usePathname();
   const [role] = useRole();
-  const tabs = [{ href: "/", t: "홈", icon: "home" }, ...navFor(role)].slice(0, 5);
+  const tabs = [{ href: "/", t: "홈", icon: "home" }, ...tabsFor(role)].slice(0, 5);
   return (
     <nav aria-label="하단 메뉴" className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>

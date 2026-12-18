@@ -333,7 +333,7 @@ export default function DemoPage() {
               <Tag tone={data.instant ? "glow" : "dim"}>{data.instant ? "지금: 조건이 맞는 순간 확정" : "지금: 마감 때 한 번에 확정"}</Tag>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 반복되면 그 계정은 다음 예약부터 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 2번째는 경고, 3번째부터는 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 오지 않은 예약은 미방문으로 정산됩니다.")}>영업 종료로 넘기기 (24시)</Btn>
               {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
             </div>
@@ -348,7 +348,7 @@ export default function DemoPage() {
               <h2 className="text-sm font-bold">가게별 현황</h2>
               <button type="button" onClick={() => setReveal(!reveal)} className="text-xs text-dim underline">{reveal ? "비공개 조건 가리기" : "비공개 조건 보기 (운영자)"}</button>
             </div>
-            <div className="mt-2 overflow-x-auto">
+            <div className="mt-2 max-h-[26rem] overflow-auto">
               <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="text-left text-xs text-dim">

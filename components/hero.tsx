@@ -192,7 +192,8 @@ export function NightHero() {
             예약이 모이면 일찍 닫던 가게가 <b className="font-extrabold text-[#ffc24d]">밤 12시까지</b> 엽니다. 안 모이면 <b className="font-extrabold text-[#ffc24d]">0원.</b>
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/audience" className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-lg font-extrabold text-[#1a1200]">
+            {/* 위 전광판에서 공연장을 골랐으면 그 골목의 예약 화면으로 간다 */}
+            <Link href={step === "ask" ? "/audience" : `/audience?alley=${pick}`} className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-lg font-extrabold text-[#1a1200]">
               오늘 밤 갈 가게 고르기 <span aria-hidden="true">→</span>
             </Link>
             <Link href="/demo" className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-6 text-base font-bold text-white hover:bg-white/[0.12]">

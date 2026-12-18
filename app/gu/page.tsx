@@ -121,8 +121,8 @@ export default function GuPage() {
           ))}
         </div>
         <Card>
-          <h2 className="text-sm font-bold">가게별 현황</h2>
-          <ul className="mt-2 divide-y divide-line text-sm">
+          <h2 className="text-sm font-bold">가게별 현황 · {data.shops.length}곳</h2>
+          <ul className="mt-2 max-h-[26rem] divide-y divide-line overflow-y-auto pr-1 text-sm">
             {data.shops.map((v) => (
               <li key={v.id} className="flex items-center justify-between py-2">
                 <span>{v.name} <span className="text-xs text-dim">{v.kind}</span></span>
