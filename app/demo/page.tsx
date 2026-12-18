@@ -25,6 +25,8 @@ export default function DemoPage() {
   const [now, setNow] = useState(0);
   const [copied, setCopied] = useState(false);
   const [auto, setAuto] = useState<string | null>(null); // 자동 시연이 지금 하는 일
+  const [focus, setFocus] = useState<Tab | null>(null); // 자동 시연 중 지금 봐야 할 화면
+  const [autoShop, setAutoShop] = useState<string | null>(null);
   const [nextRoom] = useState(newRoom); // 「새 방으로 다시 시작」이 갈 방
 
   // 들어올 때마다 나만 쓰는 시연 방을 만든다. 주소에 방 번호가 있으면 그 방에 함께 들어간다
@@ -51,46 +53,72 @@ export default function DemoPage() {
     setMsg(e);
     setOk(e ? null : (done ?? null));
     await reload();
-    if (refresh && !e) setFrames((f) => f + 1);
+    if (refresh && !e) {
+      setAutoShop(null);
+      setFrames((f) => f + 1);
+    }
     setBusy(false);
   };
-  // 10초 자동 시연: 예약 → 점등 → 입장 확인 → 식대 청구 → 결제를 차례로 실행한다
+  // 30초 자동 시연: 한 번에 한 화면만 밝혀서 관객 → 사장님 → 관객 → 가운데 순서로 보여 준다
   const runAuto = async () => {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const get = (q: string) => fetch(withAlley(`/api/state?${q}`), { cache: "no-store" }).then((r) => r.json());
-    const cid = `auto-${room}`;
-    const step = async (label: string, a: Parameters<typeof act>[0]) => {
+    // 관객 화면(같은 브라우저)의 손님 번호를 쓰면 그 화면에 「내 예약」으로 나온다
+    const cid = window.localStorage.getItem("encore.cid") || `auto-${room}`;
+    const show = (who: Tab, label: string) => {
+      setFocus(who);
+      setTab(who);
       setAuto(label);
+    };
+    const doAct = async (a: Parameters<typeof act>[0]) => {
       const e = await act(a);
       await reload();
       if (e) throw new Error(e);
-      await wait(1300);
     };
     setBusy(true);
     setMsg(null);
     setOk(null);
     try {
-      setAuto("0/5 · 확정 직전 상태로 준비");
+      show("ops", "준비 · 한 팀만 더 오면 켜지는 상태로 맞추는 중");
       const e0 = await act({ type: "reset", preset: "almost", instant: true });
       if (e0) throw new Error(e0);
-      setFrames((f) => f + 1);
       await reload();
-      await wait(900);
       const a = (await get("role=admin")) as AdminView;
       const shop = a.shops.find((v) => v.grows > 0) ?? a.shops.find((v) => v.canAdd);
       if (!shop) throw new Error("예약할 가게를 찾지 못했어요.");
-      await step(`1/5 · 관객이 ${shop.name} 예약 → 골목 점등`, { type: "reserve", cid, nick: "자동 시연", shopId: shop.id, party: 2 });
-      const mine = ((await get(`cid=${cid}`)) as { mine: { id: string }[] }).mine[0];
-      if (!mine) throw new Error("예약을 찾지 못했어요.");
-      await step("2/5 · 점주가 입장 확인", { type: "checkin", shopId: shop.id, resId: mine.id });
-      await step(`3/5 · 점주가 식대 ${won(shop.menuPrice)} 청구`, { type: "bill", shopId: shop.id, resId: mine.id, amount: shop.menuPrice });
-      await step("4/5 · 관객이 결제 (예약금 1만 원 차감)", { type: "pay", cid, resId: mine.id });
-      setAuto("5/5 · 자치구 지표와 운영사 수입이 늘었습니다");
+      setAutoShop(shop.id); // 점주 화면을 예약이 들어갈 가게로 맞춘다
+      setFrames((f) => f + 1);
       await wait(1500);
+
+      show("audience", `1/5 · 관객 화면 — 지금은 불이 꺼져 있습니다. 곧 ${shop.name}에 2명을 예약합니다`);
+      await wait(3000);
+      await doAct({ type: "reserve", cid, nick: "자동 시연", shopId: shop.id, party: 2 });
+      show("audience", "1/5 · 관객 화면 — 예약 한 건으로 골목이 확정되어 불이 켜졌습니다");
+      await wait(4000);
+
+      const mine = ((await get(`cid=${cid}`)) as { mine: { id: string; shopId?: string }[] }).mine.find((m) => !m.shopId || m.shopId === shop.id);
+      if (!mine) throw new Error("예약을 찾지 못했어요.");
+      show("owner", `2/5 · 사장님 화면 — ${shop.name}에 예약이 들어왔고 영업이 확정됐습니다`);
+      await wait(4000);
+      await doAct({ type: "checkin", shopId: shop.id, resId: mine.id });
+      show("owner", "3/5 · 사장님 화면 — 손님이 도착해 입장을 확인했습니다");
+      await wait(2500);
+      await doAct({ type: "bill", shopId: shop.id, resId: mine.id, amount: shop.menuPrice });
+      show("owner", `3/5 · 사장님 화면 — 식대 ${won(shop.menuPrice)}을 청구했습니다`);
+      await wait(2500);
+
+      show("audience", "4/5 · 관객 화면 — 식대 청구가 도착했습니다. 예약금을 뺀 금액을 결제합니다");
+      await wait(2000);
+      await doAct({ type: "pay", cid, resId: mine.id });
+      await wait(2000);
+
+      show("ops", "5/5 · 가운데 — 자치구 지표와 운영사 수입이 늘었습니다");
+      await wait(3000);
       setOk("자동 시연이 끝났어요. 아래 「자치구에 남는 숫자」와 「운영사 수입」을 확인해 보세요.");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "자동 시연을 끝내지 못했어요.");
     }
+    setFocus(null);
     setAuto(null);
     setBusy(false);
   };
@@ -101,7 +129,7 @@ export default function DemoPage() {
   const ago = now && data.updatedAt ? Math.max(0, Math.round((now - data.updatedAt) / 1000)) : null;
   const igniter = data.shops.find((v) => v.grows > 0) ?? data.shops[1];
   const audienceSrc = withAlley("/audience?embed=1");
-  const ownerSrc = withAlley(`/owner?embed=1&shop=${igniter?.id ?? ""}`);
+  const ownerSrc = withAlley(`/owner?embed=1&shop=${autoShop ?? igniter?.id ?? ""}`);
   const share = `${origin}${withAlley("/demo")}`;
 
   const steps = [
@@ -152,7 +180,7 @@ export default function DemoPage() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[400px_1fr_400px]">
-        <Phone title="관객 화면" src={audienceSrc} k={frames} show={tab === "audience"} />
+        <Phone title="관객 화면" src={audienceSrc} k={frames} show={tab === "audience"} focus={focus ? focus === "audience" : null} />
 
         <div className={`min-w-0 flex-col gap-4 xl:flex ${tab === "ops" ? "flex" : "hidden"}`}>
           <Card>
@@ -161,8 +189,8 @@ export default function DemoPage() {
               <span className="text-xs text-dim">{cur < 0 ? "끝까지 보셨습니다" : `${cur + 1} / ${steps.length} 단계`}</span>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-glow/60 bg-[#fff6e0] p-3">
-              <Btn disabled={busy} onClick={runAuto}><Icon name="play" />{auto ? "자동 시연 중…" : "10초 자동 시연"}</Btn>
-              <p aria-live="polite" className="min-w-0 flex-1 text-sm leading-6">{auto ? <b className="text-glow2">{auto}</b> : <span className="text-dim">시간이 없다면 한 번만 누르세요. 예약 → 골목 점등 → 입장 확인 → 식대 결제 → 수입 증가까지 자동으로 보여 줍니다.</span>}</p>
+              <Btn disabled={busy} onClick={runAuto}><Icon name="play" />{auto ? "자동 시연 중…" : "30초 자동 시연"}</Btn>
+              <p aria-live="polite" className="min-w-0 flex-1 text-sm leading-6">{auto ? <b className="text-glow2">{auto}</b> : <span className="text-dim">한 번만 누르세요. 관객 화면 → 사장님 화면 → 관객 화면 순서로, 봐야 할 화면만 밝혀서 차례로 보여 줍니다.</span>}</p>
             </div>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
               {steps.map((x, i) => (
@@ -331,20 +359,20 @@ export default function DemoPage() {
           </Card>
         </div>
 
-        <Phone title="점주 화면" src={ownerSrc} k={frames} show={tab === "owner"} />
+        <Phone title="점주 화면" src={ownerSrc} k={frames} show={tab === "owner"} focus={focus ? focus === "owner" : null} />
       </div>
     </main>
   );
 }
 
-function Phone({ title, src, k, show }: { title: string; src: string; k: number; show: boolean }) {
+function Phone({ title, src, k, show, focus }: { title: string; src: string; k: number; show: boolean; focus: boolean | null }) {
   // 주소가 바뀌어도(점화 추천 가게가 바뀌어도) 틀을 다시 띄우지 않도록 처음 주소를 붙잡아 둔다
   const [fixed, setFixed] = useState({ k, src });
   if (fixed.k !== k) setFixed({ k, src });
   return (
-    <div className={`xl:block ${show ? "block" : "hidden"}`}>
-      <p className="mb-2 hidden text-center text-sm font-bold text-dim xl:block">{title}</p>
-      <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-4 border-[#151b30] bg-night xl:max-w-none">
+    <div className={`transition-opacity duration-500 xl:block ${show ? "block" : "hidden"} ${focus === false ? "pointer-events-none opacity-25" : ""}`}>
+      <p className={`mb-2 hidden text-center text-sm font-bold xl:block ${focus ? "text-glow2" : "text-dim"}`}>{title}{focus && " · 지금 여기를 보세요"}</p>
+      <div className={`mx-auto max-w-md overflow-hidden rounded-[2rem] border-4 bg-night transition-shadow duration-500 xl:max-w-none ${focus ? "border-glow shadow-[0_0_0_6px_rgba(255,184,77,0.35)]" : "border-[#151b30]"}`}>
         <iframe key={k} src={fixed.src} title={title} className="h-[780px] w-full" />
       </div>
     </div>

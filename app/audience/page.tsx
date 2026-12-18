@@ -42,6 +42,22 @@ export default function AudiencePage() {
     if (nick) setName(nick);
   }, [nick]);
 
+  // 체험 화면 안에서는 점등 화면이 다음 장면을 가리지 않도록 4초 뒤 스스로 닫힌다
+  useEffect(() => {
+    if (!flash || !embed) return;
+    const t = setTimeout(() => setFlash(false), 4000);
+    return () => clearTimeout(t);
+  }, [flash, embed]);
+
+  // 체험 화면 안에서는 식대 청구·결제가 생기면 「내 예약」이 보이도록 내려 준다
+  const billKey = data?.mine.map((m) => `${m.bill ?? ""}/${m.paid ? 1 : 0}`).join(",") ?? "";
+  useEffect(() => {
+    if (!embed || !/\d/.test(billKey)) return;
+    const el = document.getElementById("my-reservation");
+    // scrollIntoView 는 바깥 체험 화면까지 움직이므로 이 틀 안에서만 내린다
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" });
+  }, [embed, billKey]);
+
   // 조건이 맞는 순간: 골목 점등 화면
   useEffect(() => {
     if (!data) return;
@@ -137,7 +153,7 @@ export default function AudiencePage() {
 
         <Notice text={msg} />
 
-        {my && <Mine my={my} data={data} origin={origin} busy={busy} run={run} cid={cid} onShare={() => setSharing(true)} />}
+        {my && <div id="my-reservation" className="scroll-mt-4"><Mine my={my} data={data} origin={origin} busy={busy} run={run} cid={cid} onShare={() => setSharing(true)} /></div>}
         {data.cancelled.map((c) => (
           <Card key={c.id}>
             <Tag tone="bad">취소됨 · 결제 0원</Tag>
