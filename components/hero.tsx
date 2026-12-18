@@ -21,7 +21,7 @@ const GROUND = 210;
 const STARS = [[40, 30], [130, 62], [215, 22], [300, 80], [388, 38], [470, 14], [545, 70], [640, 30], [720, 58], [810, 20], [880, 74], [955, 36], [60, 96], [760, 100], [500, 104]];
 
 // 해치(서울특별시, 공공누리 제4유형): 건물 사이에 따로 자리를 내어 세운다. 원본 그림을 비율 그대로 줄이기만 하고,
-// 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않고 불이 켜지면 제 색 그대로 나타난다.
+// 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않는다. 옆 가게 창에 불이 다 들어온 조금 뒤에 한 마리씩 나타나고, 옆 가게 불이 꺼질 때 함께 사라진다.
 const HAECHI = [
   { after: 2, file: "sit", w: 76, h: 92 }, // 원본 427×518
   { after: 4, file: "idea", w: 71, h: 116 }, // 원본 432×705
@@ -81,7 +81,8 @@ export function NightHero() {
     const flip = () => {
       on = !on;
       setIntro(on);
-      if (!still) id = setTimeout(flip, on ? 2600 : 1300);
+      // 켜진 시간은 해치가 다 나온 뒤에도 잠시 머물 만큼 둔다
+      if (!still) id = setTimeout(flip, on ? 3200 : 1300);
     };
     id = setTimeout(flip, 450);
     return () => clearTimeout(id);
@@ -256,7 +257,7 @@ export function NightHero() {
           <rect x="0" y={GROUND} width={width} height="26" fill="#0a0e20" />
           <rect x="0" y={GROUND} width={width} height="1.5" fill="#39457a" />
           {haechi.map((h) => (
-            <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--d": `${h.after * 0.09}s` } as React.CSSProperties} />
+            <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--on": `${(h.after * 0.09 + 0.38).toFixed(2)}s`, "--off": `${(h.after * 0.09).toFixed(2)}s` } as React.CSSProperties} />
           ))}
         </svg>
       </div>
