@@ -37,3 +37,8 @@ export async function inquiryCounts() {
   const items = await read();
   return { total: items.length, byKind: KINDS.map((k) => ({ kind: k, n: items.filter((i) => i.kind === k).length })) };
 }
+
+/** 문의함: 운영자 암호를 확인한 요청에만 내용을 돌려준다 (최근 것부터) */
+export async function listInquiries(): Promise<Inquiry[]> {
+  return [...(await read())].reverse();
+}

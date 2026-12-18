@@ -39,7 +39,7 @@ export default function InquiryPage() {
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         {done ? (
           <HaechiGuide pose="basic" height={128} title={<h2 className="text-lg font-extrabold">잘 받았습니다</h2>}>
-            <p className="text-sm leading-6 text-dim">보내 주신 내용은 팀이 확인합니다. 시연용 서비스라 답변이 늦을 수 있어요.</p>
+            <p className="text-sm leading-6 text-dim">보내 주신 내용은 담당자 이지은이 확인합니다. 시연용 서비스라 답변이 늦을 수 있어요.</p>
             <Btn className="mt-4" kind="ghost" onClick={() => setDone(false)}>하나 더 보내기</Btn>
             <HaechiCredit className="mt-3" />
           </HaechiGuide>
@@ -47,7 +47,7 @@ export default function InquiryPage() {
           <Card>
             <div className="mb-5 flex items-start gap-3 rounded-xl bg-panel2/70 p-3.5 text-sm leading-6">
               <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-panel text-glow2 ring-1 ring-line"><Icon name="users" /></span>
-              <p><b>누가 받나요?</b> 앙코르 골목을 만든 해치 24시 팀이 받습니다. 보낸 내용은 팀만 볼 수 있는 저장소에 모이고, 다른 이용자에게는 건수만 보입니다.</p>
+              <p><b>누가 받나요?</b> 해치 24시 팀의 담당자 이지은이 받아 확인합니다. 보낸 내용은 팀만 볼 수 있는 문의함에 모이고, 다른 이용자에게는 건수만 보입니다. 급한 일은 <a href="mailto:lu3873@gmail.com" className="font-medium underline underline-offset-2">lu3873@gmail.com</a>으로 보내 주세요.</p>
             </div>
             <form
               className="flex flex-col gap-5"
