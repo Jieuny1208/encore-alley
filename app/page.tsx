@@ -100,7 +100,12 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function Home() {
-  const [tab, setTab] = useState<TabId>("about");
+  // null = 처음 상태: 넓은 화면은 서비스 소개가 펼쳐져 있고, 좁은 화면은 모두 접혀 있다. "none" = 직접 접음
+  const [tab, setTab] = useState<TabId | "none" | null>(null);
+  const toggle = (id: TabId) => {
+    const cur = tab ?? (window.matchMedia("(min-width: 768px)").matches ? "about" : "none");
+    setTab(cur === id ? "none" : id);
+  };
   useEffect(() => {
     const open = (href: string) => {
       const id = href.slice(href.indexOf("#") + 1);
@@ -125,7 +130,8 @@ export default function Home() {
   }, []);
   const go = (id: TabId) => {
     setTab(id);
-    document.getElementById("more")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // 내용이 바뀐 뒤에 탭 줄로 올라간다(길이가 달라지므로 부드러운 이동은 중간에 멈춘다)
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("more")?.scrollIntoView({ block: "start" })));
   };
   const nextTab = (to: TabId, pad: string) => (
     <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${pad}`}>
@@ -267,15 +273,16 @@ export default function Home() {
           <Eyebrow>더 알아보기</Eyebrow>
           <div role="tablist" aria-label="더 알아보기" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {TABS.map((x) => (
-              <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${tab === x.id ? "border-glow bg-glow/15 shadow-[0_0_24px_rgba(247,165,28,0.18)]" : "border-line/80 bg-panel hover:border-glow/60"}`}>
-                <span className={`block text-base font-extrabold tracking-tight ${tab === x.id ? "text-glow2" : ""}`}>{x.t}</span>
+              <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => toggle(x.id)} className={`rounded-2xl border px-4 py-3 text-left transition-colors ${tab === x.id ? "border-glow bg-glow/15 shadow-[0_0_24px_rgba(247,165,28,0.18)]" : tab === null && x.id === "about" ? "border-line/80 bg-panel hover:border-glow/60 md:border-glow md:bg-glow/15 md:shadow-[0_0_24px_rgba(247,165,28,0.18)]" : "border-line/80 bg-panel hover:border-glow/60"}`}>
+                <span className={`block text-base font-extrabold tracking-tight ${tab === x.id ? "text-glow2" : tab === null && x.id === "about" ? "md:text-glow2" : ""}`}>{x.t}</span>
                 <span className="mt-0.5 block text-xs leading-5 text-dim">{x.s}</span>
               </button>
             ))}
           </div>
+          {(tab === null || tab === "none") && <p className={`mt-3 text-sm leading-6 text-dim ${tab === null ? "md:hidden" : ""}`}>궁금한 항목을 누르면 아래에 펼쳐집니다. 다시 누르면 접힙니다.</p>}
         </section>
 
-        {tab === "about" && (<>
+        {(tab === "about" || tab === null) && (<div className={tab === null ? "hidden md:block" : undefined}>
         {/* 서비스 소개 */}
         <section className="border-y border-line/70 bg-panel/60">
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 md:py-20">
@@ -368,7 +375,7 @@ export default function Home() {
         </section>
 
         {nextTab("how", "py-10")}
-        </>)}
+        </div>)}
 
         {tab === "how" && (<>
         {/* 방식 */}
