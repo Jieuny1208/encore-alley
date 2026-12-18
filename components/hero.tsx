@@ -22,17 +22,23 @@ const STARS = [[40, 30], [130, 62], [215, 22], [300, 80], [388, 38], [470, 14], 
 
 // 해치(서울특별시, 공공누리 제4유형): 건물 사이에 따로 자리를 내어 세운다. 원본 그림을 비율 그대로 줄이기만 하고,
 // 건물·가로등·글자와 겹치지 않게 한다(가로등은 홀수 번째 건물 뒤에 서므로 해치는 짝수 번째 뒤에만 세우고, 화면 오른쪽 아래 챗봇 단추 자리도 피한다). 골목이 꺼져 있을 때는 아예 그리지 않는다. 불은 왼쪽부터 한 칸씩 켜지는데 해치도 그 줄의 한 칸이다(가게, 가게, 가게, 해치, 가게 … 순서).
-const HAECHI = [
-  { after: 2, file: "sit", w: 76, h: 92 }, // 원본 427×518
-  { after: 4, file: "idea", w: 71, h: 116 }, // 원본 432×705
-  { after: 6, file: "basic", w: 88, h: 98 }, // 원본 519×575
-] as const;
-const slotBefore = (i: number) => HAECHI.filter((h) => h.after < i).reduce((a, h) => a + h.w + GAP, 0);
+type Spot = { after: number; file: "sit" | "idea" | "basic"; w: number; h: number };
 // seq: 왼쪽부터 센 차례(가게와 해치를 함께 센다). 불 켜지는 순서와 시간 간격이 이 값을 따른다
 const STEP = 0.09;
-const placed = BUILDINGS.map((b, i) => ({ ...b, i, seq: i + HAECHI.filter((h) => h.after < i).length, x: 20 + BUILDINGS.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) + slotBefore(i) }));
-const haechi = HAECHI.map((h, n) => ({ ...h, seq: h.after + 1 + n, x: placed[h.after].x + placed[h.after].w + GAP }));
-const width = 26 + BUILDINGS.reduce((a, v) => a + v.w + GAP, 0) + slotBefore(BUILDINGS.length);
+function lay(shops: readonly (typeof BUILDINGS)[number][], spots: readonly Spot[], lampsAfter: readonly number[]) {
+  const slotBefore = (i: number) => spots.filter((h) => h.after < i).reduce((a, h) => a + h.w + GAP, 0);
+  const placed = shops.map((b, i) => ({ ...b, i, seq: i + spots.filter((h) => h.after < i).length, x: 20 + shops.slice(0, i).reduce((a, v) => a + v.w + GAP, 0) + slotBefore(i) }));
+  const haechi = spots.map((h, n) => ({ ...h, seq: h.after + 1 + n, x: placed[h.after].x + placed[h.after].w + GAP }));
+  const width = 26 + shops.reduce((a, v) => a + v.w + GAP, 0) + slotBefore(shops.length);
+  // 가로등: 건물 사이에 세운다. 불이 꺼져 있어도 은은하게 켜져 있다
+  const lamps = lampsAfter.map((k) => placed[k].x + placed[k].w + GAP / 2);
+  return { placed, haechi, width, lamps };
+}
+// 넓은 화면: 가게 9곳 사이에 해치 세 마리. 원본 427×518, 432×705, 519×575 의 비율 그대로
+const WIDE = lay(BUILDINGS, [{ after: 2, file: "sit", w: 76, h: 92 }, { after: 4, file: "idea", w: 71, h: 116 }, { after: 6, file: "basic", w: 88, h: 98 }], [1, 3, 5, 7]);
+// 좁은 화면(휴대폰): 한 줄에 다 넣으면 해치가 너무 작아지므로 가게를 6곳으로 줄이고 해치를 가게만 한 크기로 세운다
+const NARROW = lay([0, 1, 2, 4, 6, 8].map((k) => BUILDINGS[k]), [{ after: 1, file: "sit", w: 107, h: 130 }, { after: 2, file: "idea", w: 104, h: 170 }, { after: 3, file: "basic", w: 126, h: 140 }], [0, 4]);
+const ROWS = [{ ...WIDE, cls: "hidden w-full sm:block" }, { ...NARROW, cls: "block w-full sm:hidden" }];
 // 공연 끝난 관객의 한마디. 유행어는 금방 바뀌니 여기 문장만 바꾸면 된다
 const TALK = [
   "공연 끝났는데 벌써 집 가라고요?",
@@ -49,8 +55,6 @@ const VENUES = [
 ];
 type Step = "ask" | "dark" | "lit";
 
-// 가로등: 건물 사이에 세운다. 불이 꺼져 있어도 은은하게 켜져 있다
-const LAMPS = [1, 3, 5, 7].map((i) => placed[i].x + placed[i].w + GAP / 2);
 const clock = (t: number) => `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
 const SPARKS = Array.from({ length: 18 }, (_, i) => ({ left: 4 + ((i * 53) % 92), delay: (i % 6) * 0.5, dur: 3 + (i % 4) * 0.7, size: 3 + (i % 3) * 2 }));
@@ -73,6 +77,16 @@ export function NightHero() {
     return () => clearInterval(id);
   }, []);
   const lit = step === "lit";
+  // 휴대폰 폭에서는 골목 그림의 가게 수가 다르다. 전광판의 「문 연 가게」 수도 그림과 같게 센다
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 639px)");
+    const sync = () => setNarrow(m.matches);
+    sync();
+    m.addEventListener("change", sync);
+    return () => m.removeEventListener("change", sync);
+  }, []);
+  const total = narrow ? NARROW.placed.length : WIDE.placed.length;
   // 들어오면 골목이 저절로 켜졌다가 다시 꺼지기를 되풀이한다(고르기 단계에서만). 움직임을 줄인 기기에서는 켜진 채로 둔다
   const [intro, setIntro] = useState(false);
   useEffect(() => {
@@ -105,11 +119,11 @@ export function NightHero() {
     const t = setInterval(() => {
       n += 1;
       setCount(n);
-      if (n >= BUILDINGS.length) clearInterval(t);
+      if (n >= total) clearInterval(t);
     }, 100);
     return () => clearInterval(t);
-  }, [lit]);
-  const shown = lit ? count : 0;
+  }, [lit, total]);
+  const shown = lit ? Math.min(count, total) : 0;
   return (
     <section className={`night-hero relative overflow-hidden text-white ${glow ? "is-lit" : step === "dark" ? "is-hit" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -186,7 +200,7 @@ export function NightHero() {
                 <p className="hero-board-msg mt-1 text-[1.7rem] font-extrabold leading-9">문 연 가게 {shown}곳</p>
                 <p className="mt-1 text-sm font-bold text-white/70">마지막 한 팀이 채워져 오늘 밤 24:00까지 함께 엽니다</p>
                 <div aria-hidden="true" className="mt-4 flex gap-1.5">
-                  {BUILDINGS.map((b, i) => <span key={b.name} className={`hero-bulb ${i < shown ? "on" : ""}`} />)}
+                  {Array.from({ length: total }, (_, i) => <span key={i} className={`hero-bulb ${i < shown ? "on" : ""}`} />)}
                 </div>
                 <p className="hero-toast show mt-4 self-start">방금 내 예약 1건 · 조건이 맞았습니다</p>
                 <div className="mt-auto pt-4">
@@ -222,7 +236,8 @@ export function NightHero() {
       </div>
 
       <div aria-hidden="true" className="relative mx-auto mt-6 w-full max-w-6xl px-0 sm:px-6">
-        <svg viewBox={`0 0 ${width} 236`} className="block w-full" preserveAspectRatio="xMidYMax meet">
+        {ROWS.map(({ placed, haechi, width, lamps, cls }) => (
+        <svg key={cls} viewBox={`0 0 ${width} 236`} className={cls} preserveAspectRatio="xMidYMax meet">
           {STARS.map(([sx, sy], i) => (
             <circle key={i} cx={(sx / 1000) * width} cy={sy} r={i % 3 === 0 ? 1.6 : 1} fill="#fff" className="hero-star" style={{ animationDelay: `${(i % 5) * 0.7}s` }} />
           ))}
@@ -247,7 +262,7 @@ export function NightHero() {
               </g>
             );
           })}
-          {LAMPS.map((x) => (
+          {lamps.map((x) => (
             <g key={x}>
               <path d={`M${x - 34} ${GROUND} L${x - 5} ${GROUND - 78} h10 L${x + 34} ${GROUND} Z`} className="hero-lamp-cone" />
               <ellipse cx={x} cy={GROUND + 4} rx="40" ry="7" className="hero-lamp-pool" />
@@ -262,6 +277,7 @@ export function NightHero() {
             <image key={h.file} href={`/haechi/${h.file}.png`} x={h.x} y={GROUND - h.h} width={h.w} height={h.h} className="hero-haechi" style={{ "--d": `${(h.seq * STEP).toFixed(2)}s` } as React.CSSProperties} />
           ))}
         </svg>
+        ))}
       </div>
       <div aria-hidden="true" className="hero-band">
         <div className="hero-band-run">
