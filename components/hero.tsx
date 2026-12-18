@@ -62,6 +62,22 @@ export function NightHero() {
     return () => clearInterval(id);
   }, []);
   const lit = step === "lit";
+  // 들어오면 골목이 저절로 켜졌다가 다시 꺼지기를 되풀이한다(고르기 단계에서만). 움직임을 줄인 기기에서는 켜진 채로 둔다
+  const [intro, setIntro] = useState(false);
+  useEffect(() => {
+    if (step !== "ask") return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let on = false;
+    let id: ReturnType<typeof setTimeout>;
+    const flip = () => {
+      on = !on;
+      setIntro(on);
+      if (!still) id = setTimeout(flip, on ? 2600 : 1300);
+    };
+    id = setTimeout(flip, 450);
+    return () => clearTimeout(id);
+  }, [step]);
+  const glow = lit || (step === "ask" && intro);
   const a = ALLEYS[pick];
   const where = a.name.includes(a.district) ? a.name : `${a.district} ${a.name}`;
   const close = a.close ?? { rate: 0, n: 0, at: "" };
@@ -83,7 +99,7 @@ export function NightHero() {
   }, [lit]);
   const shown = lit ? count : 0;
   return (
-    <section className={`night-hero relative overflow-hidden text-white ${lit ? "is-lit" : step === "dark" ? "is-hit" : ""}`}>
+    <section className={`night-hero relative overflow-hidden text-white ${glow ? "is-lit" : step === "dark" ? "is-hit" : ""}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {SPARKS.map((k, i) => (
           <span key={i} className="hero-spark" style={{ left: `${k.left}%`, width: k.size, height: k.size, animationDelay: `${k.delay}s`, animationDuration: `${k.dur}s` }} />

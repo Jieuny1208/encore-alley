@@ -206,22 +206,22 @@ export default function DemoPage() {
         ))}
       </div>
 
-      <div className={easy ? "mx-auto grid max-w-5xl items-start gap-4 lg:grid-cols-[1fr_420px]" : "grid gap-4 xl:grid-cols-[400px_1fr_400px]"}>
+      <div className={easy ? "mx-auto grid max-w-5xl items-start gap-4 lg:grid-cols-2" : "grid gap-4 xl:grid-cols-[400px_1fr_400px]"}>
         {easy && (
-          <Card>
+          <Card className="lg:col-span-2">
             <p className="text-xs font-bold text-glow2">처음 보시는 분께</p>
             <h2 className="mt-1 text-2xl font-extrabold leading-9">공연 뒤에 갈 가게를 미리 예약하면,<br />일찍 닫던 골목 가게가 그날 밤 문을 엽니다.</h2>
-            <p className="mt-2 text-sm leading-6 text-dim">아래 버튼을 한 번만 누르세요. 30초 동안 손님 화면과 사장님 화면을 차례로 보여 드립니다. 직접 누를 것은 없습니다.</p>
+            <p className="mt-2 text-sm leading-6 text-dim">아래 버튼을 한 번만 누르세요. 30초 동안 손님 화면과 사장님 화면을 차례로 밝혀 보여 드립니다. 두 화면은 나란히 있고, 끝난 뒤에는 직접 눌러 봐도 됩니다.</p>
             <div className="mt-4">
               <Btn disabled={busy} onClick={runAuto} className="w-full text-base"><Icon name="play" />{auto ? "보여 드리는 중…" : watched ? "다시 보기 (30초)" : "30초 시연 보기"}</Btn>
             </div>
             <p aria-live="polite" className={`mt-3 rounded-xl p-3 text-sm font-bold leading-6 ${auto ? "bg-[#fff6e0] text-glow2" : "hidden"}`}>{auto}</p>
-            <ol className="mt-4 flex flex-col gap-2">
+            <ol className="mt-4 flex flex-col gap-2 lg:grid lg:grid-cols-5">
               {scenes.map((t, i) => {
                 const on = !!auto && scene === i + 1;
                 const done = (!!auto && scene > i + 1) || (!auto && watched);
                 return (
-                  <li key={t} aria-current={on ? "step" : undefined} className={`flex items-center gap-3 rounded-xl border p-3 text-sm leading-6 ${on ? "border-glow bg-[#fff6e0] font-bold" : "border-line/80"}`}>
+                  <li key={t} aria-current={on ? "step" : undefined} className={`flex items-center gap-3 rounded-xl border p-3 text-sm leading-6 lg:flex-col lg:items-start lg:gap-2 lg:text-[0.8125rem] lg:leading-5 ${on ? "border-glow bg-[#fff6e0] font-bold" : "border-line/80"}`}>
                     <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${done ? "bg-ok text-white" : on ? "bg-glow text-[#1a1200]" : "bg-line text-dim"}`}>{done ? "✓" : i + 1}</span>
                     <span className={done ? "text-dim" : ""}>{t}</span>
                   </li>
@@ -235,9 +235,9 @@ export default function DemoPage() {
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-dim">화면 바꿔 보기</span>
+              <span className="text-dim lg:hidden">화면 바꿔 보기</span>
               {([["audience", "손님 화면"], ["owner", "사장님 화면"]] as ["audience" | "owner", string][]).map(([k, t]) => (
-                <button key={k} type="button" aria-pressed={who === k} disabled={!!auto} onClick={() => setWho(k)} className={`min-h-9 rounded-lg border px-3 font-bold ${who === k ? "border-glow bg-[#fff6e0] text-ink" : "border-line bg-panel text-dim"}`}>{t}</button>
+                <button key={k} type="button" aria-pressed={who === k} disabled={!!auto} onClick={() => setWho(k)} className={`min-h-9 rounded-lg border px-3 font-bold lg:hidden ${who === k ? "border-glow bg-[#fff6e0] text-ink" : "border-line bg-panel text-dim"}`}>{t}</button>
               ))}
               <button type="button" disabled={!!auto} onClick={() => pickView(false)} className="ml-auto min-h-9 font-bold text-glow2 underline">직접 눌러 보려면 · 자세히 보기</button>
             </div>
@@ -246,7 +246,7 @@ export default function DemoPage() {
         )}
         {easy && auto && <p className="fixed inset-x-3 top-3 z-40 rounded-xl border border-glow bg-[#fff6e0] p-3 text-sm font-bold leading-6 text-glow2 shadow-lg lg:hidden">{auto}</p>}
         <span id="demo-phones" className={easy ? "block scroll-mt-20 lg:hidden" : "hidden"} />
-        <Phone title={easy ? "손님 화면" : "관객 화면"} src={audienceSrc} k={frames} show={easy ? who === "audience" : tab === "audience"} solo={easy} focus={easy ? (focus === "audience" ? true : null) : focus ? focus === "audience" : null} />
+        <Phone title={easy ? "손님 화면" : "관객 화면"} src={audienceSrc} k={frames} show={easy ? who === "audience" : tab === "audience"} solo={easy} focus={easy ? (focus === "audience" ? true : focus === "owner" ? false : null) : focus ? focus === "audience" : null} />
 
         <div className={easy ? "hidden" : `min-w-0 flex-col gap-4 xl:flex ${tab === "ops" ? "flex" : "hidden"}`}>
           <Card>
@@ -425,7 +425,7 @@ export default function DemoPage() {
           </Card>
         </div>
 
-        <Phone title={easy ? "사장님 화면" : "점주 화면"} src={ownerSrc} k={frames} show={easy ? who === "owner" : tab === "owner"} solo={easy} focus={easy ? (focus === "owner" ? true : null) : focus ? focus === "owner" : null} />
+        <Phone title={easy ? "사장님 화면" : "점주 화면"} src={ownerSrc} k={frames} show={easy ? who === "owner" : tab === "owner"} solo={easy} focus={easy ? (focus === "owner" ? true : focus === "audience" ? false : null) : focus ? focus === "owner" : null} />
       </div>
     </main>
   );
@@ -436,7 +436,7 @@ function Phone({ title, src, k, show, focus, solo }: { title: string; src: strin
   const [fixed, setFixed] = useState({ k, src });
   if (fixed.k !== k) setFixed({ k, src });
   return (
-    <div className={`transition-opacity duration-500 ${solo ? "" : "xl:block"} ${show ? "block" : "hidden"} ${focus === false ? "pointer-events-none opacity-25" : ""}`}>
+    <div className={`transition-opacity duration-500 ${solo ? "lg:block" : "xl:block"} ${show ? "block" : "hidden"} ${focus === false ? "pointer-events-none opacity-25" : ""}`}>
       <p className={`mb-2 text-center text-sm font-bold ${solo ? "block" : "hidden xl:block"} ${focus ? "text-glow2" : "text-dim"}`}>{title}{focus && " · 지금 여기를 보세요"}</p>
       <div className={`mx-auto max-w-md overflow-hidden rounded-[2rem] border-4 bg-night transition-shadow duration-500 xl:max-w-none ${focus ? "border-glow shadow-[0_0_0_6px_rgba(255,184,77,0.35)]" : "border-[#151b30]"}`}>
         <iframe key={k} src={fixed.src} title={title} className="h-[780px] w-full" />
