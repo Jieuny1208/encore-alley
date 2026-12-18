@@ -1,0 +1,300 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Help } from "@/components/term";
+import { Btn, Card, Loading, Notice, Qr, Shell, Stepper, Tag } from "@/components/ui";
+import { act, currentAlley, man, useLive, useRole, useStored, withAlley, won } from "@/lib/client";
+import type { AudienceView, OwnerView } from "@/lib/views";
+import { ProfitCalc } from "@/components/calc";
+
+export default function OwnerPage() {
+  useRole("owner");
+  const [shopId, setShopId, ready] = useStored("encore.shop" + (currentAlley() ? "." + currentAlley() : ""));
+  if (!ready) return <Shell title="점주 화면"><Loading /></Shell>;
+  return shopId ? <Board shopId={shopId} leave={() => setShopId(null)} /> : <PickShop pick={setShopId} />;
+}
+
+function PickShop({ pick }: { pick: (id: string) => void }) {
+  const { data, error } = useLive<AudienceView>("role=audience&cid=");
+  return (
+    <Shell title="점주 화면" sub={data ? `${data.event.alley} · 내 가게를 골라 주세요` : "내 가게를 골라 주세요"}>
+      {!data ? (
+        <Loading error={error} />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {data.shops.map((s) => (
+            <li key={s.id}>
+              <button onClick={() => pick(s.id)} className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-line bg-panel px-4 text-left">
+                <span className="font-bold">{s.name} <span className="ml-1 text-xs font-normal text-dim">{s.kind}</span></span>
+                {s.pledged ? <Tag tone="glow">약정 중</Tag> : <Tag>약정 전</Tag>}
+              </button>
+            </li>
+          ))}
+          <p className="mt-2 text-center text-[0.6875rem] text-dim">시연용이라 로그인 없이 가게를 고릅니다. 실제 서비스에서는 점주 인증을 거쳐요.</p>
+        </ul>
+      )}
+    </Shell>
+  );
+}
+
+function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
+  const { data, error, reload } = useLive<OwnerView>(`role=owner&shop=${shopId}`);
+  const [n, setN] = useState(2);
+  const [x, setX] = useState(2);
+  const [menu, setMenu] = useState("");
+  const [price, setPrice] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const [bills, setBills] = useState<Record<string, string>>({});
+  const loaded = useRef(false);
+  const checkin = useRef<string | null>(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    checkin.current = new URLSearchParams(window.location.search).get("checkin"); // 관객 입장 QR
+  }, []);
+
+  const run = async (a: Parameters<typeof act>[0], done?: string) => {
+    setBusy(true);
+    const e = await act(a);
+    setMsg(e);
+    setOk(e ? null : (done ?? null));
+    await reload();
+    setBusy(false);
+  };
+
+  // 저장된 약정 조건으로 입력 칸을 한 번 채운다
+  useEffect(() => {
+    if (!data || loaded.current) return;
+    loaded.current = true;
+    setN(data.shop.pledge?.n ?? 2);
+    setX(data.shop.pledge?.x ?? Math.max(2, data.card.recommendX));
+    setMenu(data.shop.menu);
+    setPrice(String(data.shop.menuPrice));
+  }, [data]);
+
+  useEffect(() => {
+    if (!data || !checkin.current) return;
+    const id = checkin.current;
+    checkin.current = null;
+    if (data.reservations.some((r) => r.id === id && r.status === "confirmed" && !r.checkedIn)) run({ type: "checkin", shopId, resId: id }, "입장을 확인했어요.");
+    else if (!data.reservations.some((r) => r.id === id)) setMsg("이 가게의 예약이 아니에요.");
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (error && !data) return <Shell title="점주 화면"><Loading error={error} /><Btn kind="ghost" onClick={leave}>가게 다시 고르기</Btn></Shell>;
+  if (!data) return <Shell title="점주 화면"><Loading /></Shell>;
+
+  const { shop, card } = data;
+  const open = data.phase === "open";
+  const changed = !shop.pledge || shop.pledge.n !== n || shop.pledge.x !== x || menu !== shop.menu || Number(price) !== shop.menuPrice;
+  const status =
+    data.phase === "confirmed"
+      ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 예약금은 결제되지 않았어요.", glow: false }
+      : data.phase === "failed"
+        ? { t: "이번 공연은 무산됐어요", d: "골목 조건이 맞지 않아 예약이 모두 미결제로 취소됐어요.", glow: false }
+        : !shop.pledge
+          ? { t: "아직 약정 전이에요", d: "아래에서 조건을 정하면 관객 예약을 받을 수 있어요.", glow: false }
+          : data.inBundle
+            ? { t: "조건 충족 · 불 켜짐", d: `지금 마감하면 가게 ${data.litCount}곳이 함께 열어요.`, glow: true }
+            : { t: "조건을 기다리는 중", d: `예약 ${data.count}/${shop.pledge.x}건 · 함께 여는 가게 ${data.litCount}/${shop.pledge.n}곳`, glow: false };
+
+  return (
+    <Shell title={shop.name} sub={`점주 화면 · ${data.event.venue} ${data.event.title}`}>
+      <div className="flex flex-col gap-4">
+        <Card glow={status.glow} className="order-1">
+          <h2 className={`text-xl font-extrabold ${status.glow ? "text-glow2" : ""}`}>{status.t}</h2>
+          <p className="mt-1 text-sm text-dim">{status.d}</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            <Stat k="내 가게 예약" v={`${data.count}팀`} />
+            <Stat k="약정한 가게" v={`${data.pledgedCount}/${data.shopCount}곳`} />
+            <Stat k="조건 맞은 가게" v={`${data.litCount}곳`} />
+          </div>
+        </Card>
+
+        <div className="order-1 flex flex-col gap-2 empty:hidden">
+          <Notice text={msg} />
+          <Notice text={ok} tone="ok" />
+        </div>
+
+        {data.relax.length > 0 && (
+          <Card glow className="order-1">
+            <Tag tone="glow">문턱 완화 제안</Tag>
+            <p className="mt-2 text-sm">조건을 1만 낮추면 지금 바로 내 가게가 묶음에 들어가요.</p>
+            <div className="mt-3 flex flex-col gap-2">
+              {data.relax.map((r) => (
+                <Btn
+                  key={r.field}
+                  disabled={busy}
+                  onClick={() => {
+                    const p = { n: r.field === "n" ? r.to : shop.pledge!.n, x: r.field === "x" ? r.to : shop.pledge!.x };
+                    setN(p.n);
+                    setX(p.x);
+                    run({ type: "pledge", shopId, ...p }, "조건을 낮췄어요.");
+                  }}
+                >
+                  {r.field === "n" ? `함께 여는 가게 ${r.to}곳 이상으로 낮추기` : `내 가게 예약 ${r.to}건 이상으로 낮추기`}
+                </Btn>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        <Card className="order-3">
+          <h2 className="text-sm font-bold">손익 카드 · 연장영업 2시간<Help k="실수령" /></h2>
+          <p className="mt-1 text-xs text-dim">건당 결제액 {won(card.ticket)} (광화문역 상권 21~24시) 기준 실수령</p>
+          <table className="mt-3 w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-dim"><th className="pb-1 font-normal">예약</th><th className="pb-1 text-right font-normal">매출</th><th className="pb-1 text-right font-normal">실수령</th></tr>
+            </thead>
+            <tbody>
+              {card.rows.map((r) => (
+                <tr key={r.teams} className={`border-t border-line ${r.teams === Math.min(data.count, 4) ? "bg-panel2 font-bold" : ""}`}>
+                  <td className="py-2 pl-1">{r.teams}팀{r.teams === Math.min(data.count, 4) && <span className="ml-1 text-[0.6875rem] text-glow2">지금</span>}</td>
+                  <td className="py-2 text-right tabular-nums text-dim">{won(r.sales)}</td>
+                  <td className={`py-2 pr-1 text-right tabular-nums ${r.net >= 0 ? "text-ok" : "text-bad"}`}>{man(r.net)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs leading-5 text-dim">
+            권장 문턱: 예약 {card.recommendX}건 이상 (손익분기). 비용은 근무자 1명 야간 가산 {won(card.labor)}, 공과금 {won(card.utility)}, 식재료 {Math.round(card.costRate * 100)}%, 수수료 {Math.round(card.feeRate * 100)}%로 계산했어요(가정 포함). 예약 없이 오는 현장 손님 매출은 넣지 않았어요.
+          </p>
+        </Card>
+
+        <Card className="order-3">
+          <h2 className="text-sm font-bold">손익 계산기 · 내 가게 숫자로<Help k="손익분기" /></h2>
+          <p className="mt-1 text-xs text-dim">막대를 움직여 몇 건이 모이면 열 만한지 확인하세요.</p>
+          <ProfitCalc base={card} seats={shop.seats} current={data.count} onUse={(v) => { setX(v); setOk(`예약 건수 조건을 ${v}건으로 맞췄어요. 아래에서 약정을 눌러 등록하세요.`); }} />
+        </Card>
+
+        <Card className="order-3">
+          <h2 className="text-sm font-bold">약정 보드<Help k="약정" /></h2>
+          <p className="mt-1 text-xs text-dim">내 조건은 다른 점주와 관객에게 공개되지 않아요.</p>
+          <fieldset disabled={!open} className="mt-4 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm">나 포함 <b className="text-glow2">{n}곳</b> 이상이 열고</span>
+              <Stepper value={n} set={setN} min={1} max={data.shopCount} label="가게 수" />
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm">내 가게 예약이 <b className="text-glow2">{x}건</b> 이상이면 연다<Help k="문턱" /></span>
+              <Stepper value={x} set={setX} min={1} max={shop.seats} label="예약 건수" />
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm">
+              앙코르 메뉴 (이 공연 한정)
+              <input value={menu} onChange={(e) => setMenu(e.target.value)} maxLength={30} className="min-h-11 rounded-xl border border-line bg-night px-3 text-base" />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              메뉴 가격 (원)
+              <input value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className="min-h-11 rounded-xl border border-line bg-night px-3 text-base tabular-nums" />
+            </label>
+            {open && (
+              <>
+            <Btn disabled={busy || !changed} onClick={() => run({ type: "pledge", shopId, n, x, menu, menuPrice: Number(price) || 0 }, shop.pledge ? "조건을 바꿨어요." : "약정했어요. 이제 관객이 예약할 수 있어요.")}>
+                  {shop.pledge ? "조건 바꾸기" : "이 조건으로 약정하기"}
+                </Btn>
+                {shop.pledge && (
+                  <Btn kind="danger" disabled={busy} onClick={() => { if (window.confirm("약정을 거두면 이 가게의 예약이 모두 취소돼요. 거둘까요?")) run({ type: "unpledge", shopId }, "약정을 거뒀어요."); }}>
+                    약정 거두기
+                  </Btn>
+                )}
+              </>
+            )}
+          </fieldset>
+          {!open && <p className="mt-3 text-xs text-dim">마감 뒤에는 조건을 바꿀 수 없어요.</p>}
+        </Card>
+
+        {!open && !data.inBundle && (
+          <Card className="order-2">
+            <h2 className="text-sm font-bold">포장 픽업으로 열기</h2>
+            <p className="mt-1 text-sm text-dim">연장영업이 성사되지 않았어도 포장 픽업만 열 수 있어요. 관객 화면에 표시돼요.</p>
+            <Btn kind={shop.pickup ? "ghost" : "main"} className="mt-3 w-full" disabled={busy} onClick={() => run({ type: "pickup", shopId, on: !shop.pickup })}>
+              {shop.pickup ? "포장 픽업 닫기" : "포장 픽업으로 열기"}
+            </Btn>
+          </Card>
+        )}
+
+        <Card className={open ? "order-last" : "order-2"}>
+          <h2 className="text-sm font-bold">예약 {data.reservations.length}건</h2>
+          {data.reservations.length === 0 && <p className="mt-2 text-sm text-dim">아직 예약이 없어요.</p>}
+          <ul className="mt-2 flex flex-col divide-y divide-line">
+            {data.reservations.map((r) => (
+              <li key={r.id} className="py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold">{r.nick} · {r.party}명</span>
+                  <span className="flex gap-1">
+                    {r.status === "held" && <Tag>확정 전</Tag>}
+                    {r.status === "needs_move" && <Tag tone="bad">변경 안내 중</Tag>}
+                    {r.status === "confirmed" && !r.checkedIn && !r.noShow && <Tag tone="glow">예약금 {won(r.deposit)}</Tag>}
+                    {r.checkedIn && !r.paid && <Tag tone="ok">입장</Tag>}
+                    {r.paid && <Tag tone="ok">결제 {won(r.bill ?? 0)}</Tag>}
+                    {r.noShow && <Tag tone="bad">미방문 · 예약금 지급</Tag>}
+                  </span>
+                </div>
+                {r.status === "confirmed" && !r.paid && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {!r.checkedIn && !r.noShow && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "checkin", shopId, resId: r.id })}>입장 확인</Btn>}
+                    {!r.noShow && (
+                      <>
+                        <input
+                          aria-label={`${r.nick} 식대`}
+                          value={bills[r.id] ?? String(r.bill ?? card.ticket)}
+                          onChange={(e) => setBills({ ...bills, [r.id]: e.target.value.replace(/\D/g, "") })}
+                          inputMode="numeric"
+                          className="min-h-11 w-28 rounded-xl border border-line bg-night px-3 text-right text-base tabular-nums"
+                        />
+                        <Btn disabled={busy} onClick={() => run({ type: "bill", shopId, resId: r.id, amount: Number(bills[r.id] ?? r.bill ?? card.ticket) }, "식대를 청구했어요. 관객 화면에 결제 버튼이 떠요.")}>
+                          {r.bill == null ? "식대 청구" : "다시 청구"}
+                        </Btn>
+                      </>
+                    )}
+                    {!r.checkedIn && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "noshow", shopId, resId: r.id })}>{r.noShow ? "미방문 취소" : "미방문"}</Btn>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        {data.phase === "confirmed" && data.inBundle && (
+          <div className="order-2 flex flex-col gap-4">
+            <Card>
+              <h2 className="text-sm font-bold">오늘 밤 정산 (모의)</h2>
+              <div className="mt-2 text-sm">
+                <Line k="앱 결제 식대" v={won(data.settle.paidTotal)} />
+                <Line k={`수수료 ${Math.round(card.feeRate * 100)}%`} v={`- ${won(data.settle.fee)}`} />
+                <Line k="미방문 예약금" v={won(data.settle.noShowTotal)} />
+                <Line k="받을 금액" v={won(data.settle.payout)} strong />
+              </div>
+            </Card>
+            <Card className="flex flex-col items-center gap-2">
+              <h2 className="self-start text-sm font-bold">현장 QR · 남은 자리 예약</h2>
+              {origin && <Qr text={origin + withAlley(`/audience?shop=${shopId}`)} size={150} />}
+              <p className="text-center text-xs text-dim">가게 앞에 붙여 두면 예약하지 않은 관객이 남은 자리를 예약해요.</p>
+            </Card>
+          </div>
+        )}
+
+        <Btn kind="ghost" className="order-last" onClick={leave}>다른 가게로 보기</Btn>
+      </div>
+    </Shell>
+  );
+}
+
+function Stat({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="rounded-xl bg-night/60 px-2 py-2">
+      <div className="text-base font-extrabold tabular-nums">{v}</div>
+      <div className="text-[0.6875rem] text-dim">{k}</div>
+    </div>
+  );
+}
+
+function Line({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+  return (
+    <div className={`mt-1 flex justify-between ${strong ? "border-t border-line pt-2 text-base font-bold" : "text-dim"}`}>
+      <span>{k}</span>
+      <span className="tabular-nums">{v}</span>
+    </div>
+  );
+}

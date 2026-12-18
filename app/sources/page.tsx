@@ -1,0 +1,39 @@
+import { HaechiCredit } from "@/components/haechi";
+import { Card, Shell, Tag } from "@/components/ui";
+
+const rows = [
+  { name: "서울 실시간 도시데이터", id: "OA-21285", from: "서울 열린데이터광장", use: "열린 골목 지도의 실시간 인구와 혼잡도 (화면에서 API를 직접 호출)", live: true },
+  { name: "상권분석서비스 추정매출-상권", id: "OA-15572", from: "서울 열린데이터광장", use: "21~24시 매출과 결제 건수로 구한 건당 결제액 8.6만 원(광화문역 상권). 손익 카드의 기준값", live: false },
+  { name: "상권분석서비스 점포-상권", id: "OA-15577", from: "서울 열린데이터광장", use: "상권·업종별 점포 수. 손익 계산과 탄력성 추정에 결합", live: false },
+  { name: "서울시 문화행사 정보", id: "OA-15486", from: "서울 열린데이터광장", use: "오늘 각 골목 1.5km 안에서 열리는 실제 행사를 지도와 관객 화면에 표시 (API 직접 호출). 저녁 공연일 집계와 대상 골목 선정에도 사용", live: true },
+  { name: "일반·휴게음식점 인허가 정보", id: "OA-16094, OA-16095", from: "서울 열린데이터광장", use: "영업 중인 음식점·카페의 위치와 업태로 골목별 대상 점포 선정", live: false },
+  { name: "서울 생활인구", id: "OA-23016, OA-14991", from: "서울 열린데이터광장", use: "시간대별 방문 인구로 밤 수요 진단", live: false },
+  { name: "KOPIS 공연 정보", id: "공연예술통합전산망", from: "예술경영지원센터", use: "공연 런타임으로 종료 시각 계산", live: false },
+  { name: "공개 영업시간 조사", id: "2026.12.4.", from: "팀 자체 조사", use: "새문안로5길 등 4개 골목 452곳의 22시 이전 종료 비율", live: false },
+];
+
+export default function SourcesPage() {
+  return (
+    <Shell title="데이터 출처">
+      <div className="flex flex-col gap-3">
+        {rows.map((r) => (
+          <Card key={r.name}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-sm font-bold">{r.name}</h2>
+              <Tag>{r.id}</Tag>
+              {r.live ? <Tag tone="glow">실시간 연동</Tag> : <Tag>사전 분석</Tag>}
+            </div>
+            <p className="mt-1 text-xs text-dim">{r.from}</p>
+            <p className="mt-2 text-sm leading-6">{r.use}</p>
+          </Card>
+        ))}
+        <p className="mt-2 text-center text-[0.6875rem] leading-5 text-dim">
+          「사전 분석」은 미리 계산한 결과를 서비스 기준값으로 쓴 데이터입니다.
+          <br />
+          예약·약정에 쓰는 공연 일정과 점포는 시연용 가상 자료입니다. 지도: © OpenStreetMap 기여자.
+        </p>
+      </div>
+      <HaechiCredit className="mt-6" />
+    </Shell>
+  );
+}
