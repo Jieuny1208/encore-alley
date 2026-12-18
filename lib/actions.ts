@@ -74,7 +74,7 @@ export function apply(state: State, a: Action, now: number): State {
     case "cancel": {
       const r = resOf(a.resId);
       if (r.cid !== a.cid) fail("내 예약이 아니에요.");
-      if (r.status === "confirmed") fail("확정된 예약은 취소할 수 없어요. 예약금이 결제됐어요.");
+      if (r.status === "confirmed") fail("확정된 예약은 취소할 수 없어요. 가게가 이 예약을 믿고 문을 열어요.");
       if (r.status === "cancelled") break;
       patchRes(r.id, { status: "cancelled" });
       break;
@@ -189,7 +189,7 @@ export function apply(state: State, a: Action, now: number): State {
       fail("알 수 없는 요청이에요.");
   }
 
-  // 시연용 즉시 확정: 조건이 맞는 순간 바로 확정하고 예약금을 결제한다
+  // 시연용 즉시 확정: 조건이 맞는 순간 바로 확정한다
   if (s.phase === "open" && s.instant && computeBundle(s.shops, countByShop(s)).length > 0) s = confirm(s);
   return s;
 }
@@ -210,9 +210,9 @@ export function describe(prev: State, next: State, a: Action): string[] {
     case "pickup": out.push(`${name(a.shopId)} 포장 픽업 ${a.on ? "참여" : "해제"}`); break;
     case "checkin": out.push(`${name(a.shopId)} · ${res(a.resId)?.nick ?? "관객"} 입장 확인`); break;
     case "bill": out.push(`${name(a.shopId)} · 식대 ${a.amount.toLocaleString("ko-KR")}원 청구`); break;
-    case "pay": out.push("관객이 식대 결제 (예약금 차감)"); break;
+    case "pay": out.push("관객이 식대 결제"); break;
     case "noshow": out.push(`${name(a.shopId)} · 미방문 처리`); break;
-    case "endNight": out.push(a.one ? "노쇼 1건 발생 · 예약금은 가게에 지급" : "영업 종료(24시) · 오지 않은 예약은 미방문 정산"); break;
+    case "endNight": out.push(a.one ? "노쇼 1건 발생 · 계정에 기록" : "영업 종료(24시) · 오지 않은 예약은 미방문 정산"); break;
     case "instant": out.push(`즉시 확정 ${a.on ? "켬" : "끔"}`); break;
     case "confirmNow": out.push("마감 시각으로 넘김"); break;
     case "reset": return ["시연 상태 초기화"];

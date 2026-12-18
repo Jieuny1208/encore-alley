@@ -116,7 +116,7 @@ export default function AudiencePage() {
   const shareText =
     data.phase === "confirmed"
       ? [`${ev.endsAt} 공연 끝나고 바로 집 가기 아쉽지 않아?`, where, "", `원래 일찍 닫던 골목인데 오늘 밤은 가게 ${data.gauge.litCount}곳이 밤 ${until}까지 열기로 확정됐어.`, "자리 남아 있을 때 같이 가자."].join("\n")
-      : [`${ev.endsAt} 공연 끝나고 바로 집 가기 아쉽지 않아?`, where, "", data.gauge.need > 0 ? `지금 딱 ${data.gauge.need}팀만 더 모이면 닫혀 있던 골목 가게들이 밤 ${until}까지 문을 열어. 네가 예약하면 그 한 팀이 돼.` : `예약이 다 모여서 마감(${ev.deadline}) 때 가게 ${data.gauge.litCount}곳이 밤 ${until}까지 열 예정이야.`, "예약금은 골목이 확정될 때만 결제되고, 안 열리면 100% 돌려받아(결제 자체가 안 돼). 1분이면 돼."].join("\n");
+      : [`${ev.endsAt} 공연 끝나고 바로 집 가기 아쉽지 않아?`, where, "", data.gauge.need > 0 ? `지금 딱 ${data.gauge.need}팀만 더 모이면 닫혀 있던 골목 가게들이 밤 ${until}까지 문을 열어. 네가 예약하면 그 한 팀이 돼.` : `예약이 다 모여서 마감(${ev.deadline}) 때 가게 ${data.gauge.litCount}곳이 밤 ${until}까지 열 예정이야.`, "예약금 없이 0원으로 예약하고, 밥값은 먹고 나서 내면 돼. 1분이면 돼."].join("\n");
 
   return (
     <Shell title={ev.alley} sub={`${ev.venue} · ${ev.title} ${ev.endsAt} 종료 · ${ev.note}`}>
@@ -126,7 +126,7 @@ export default function AudiencePage() {
             <p className="text-sm leading-6 text-dim">
               {data.phase === "confirmed"
                 ? `가게 ${data.gauge.litCount}곳이 ${ev.openHours} 문을 엽니다. 예약한 분은 아래 입장 QR을 가게에서 보여 주세요.`
-                : "걸어 둔 예약금은 결제되지 않고 모두 취소됐습니다. 그래서 지금은 예약 버튼이 나오지 않습니다."}
+                : "예약은 모두 자동으로 취소됐고, 낸 돈은 없습니다. 그래서 지금은 예약 버튼이 나오지 않습니다."}
             </p>
             {data.phase === "failed" && !embed && <Link href="/demo" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">체험 화면에서 처음 상태로 되돌리기 <Icon name="arrow" /></Link>}
           </HaechiGuide>
@@ -168,7 +168,7 @@ export default function AudiencePage() {
           <Card key={c.id}>
             <Tag tone="bad">취소됨 · 결제 0원</Tag>
             <h2 className="mt-2 text-base font-bold">{c.shopName} · {c.party}명</h2>
-            <p className="mt-1 text-sm text-dim">골목 조건이 맞지 않아 예약이 자동으로 취소됐어요. 예약금은 결제되지 않았습니다.</p>
+            <p className="mt-1 text-sm text-dim">골목 조건이 맞지 않아 예약이 자동으로 취소됐어요. 낸 돈은 없습니다.</p>
           </Card>
         ))}
 
@@ -264,20 +264,18 @@ export default function AudiencePage() {
             </div>
             <p className="-mt-2 text-sm text-dim">{ev.openHours} 사이에 오시면 됩니다. 인원은 확정 전까지 바꿀 수 있어요.</p>
             <div className="rounded-xl bg-panel2 p-3 text-sm">
-              <div className="flex justify-between"><span className="text-dim">예약금 (1인 {won(data.deposit)})<Help k="예약금" /></span><b>{won(party * data.deposit)}</b></div>
+              <div className="flex justify-between"><span className="text-dim">예약할 때 내는 돈<Help k="예약금" /></span><b className="text-ok">{won(party * data.deposit)}</b></div>
               <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-sm leading-6">
-                {data.phase === "open"
-                  ? <li><b className="text-ok">지금은 0원.</b> 안 열리면 결제되지 않고, 확정 전에는 무료로 취소돼요.</li>
-                  : <li><b>이미 확정된 골목이라 예약금이 바로 결제돼요.</b></li>}
-                <li><b>확정되면 결제</b>되고 식대에서 그만큼 빠져요. 확정 뒤에는 환불되지 않아요.</li>
+                <li><b className="text-ok">카드 등록도 결제도 없어요.</b> 식대는 식사한 뒤에 냅니다.</li>
+                <li>{data.phase === "open" ? "확정 전에는 언제든 취소할 수 있어요. " : ""}<b>확정된 뒤에는 꼭 와 주세요.</b> 가게가 이 예약을 믿고 문을 엽니다.</li>
               </ul>
               <details className="mt-2 text-xs leading-5 text-dim">
                 <summary className="cursor-pointer font-bold underline underline-offset-2">자세히 보기</summary>
-                <p className="mt-1.5">{data.phase === "open" ? "지금은 결제 예약만 걸립니다. 조건이 안 맞아 무산되면 예약이 자동 취소돼 결제 자체가 되지 않습니다(0원)." : "이 골목은 이미 영업이 확정됐습니다."} 확정되면 예약금이 결제되고, 가게에서 식대를 낼 때 그만큼 빠집니다. 확정 뒤에는 취소·환불이 안 되고, 오지 않으면 예약금은 가게에 지급됩니다.</p>
+                <p className="mt-1.5">{data.phase === "open" ? "조건이 안 맞아 골목이 열리지 않으면 예약은 자동으로 취소됩니다." : "이 골목은 이미 영업이 확정됐습니다."} 확정된 뒤 연락 없이 오지 않으면 노쇼로 기록됩니다. 시범 기간에는 보증금이 없고, 노쇼가 반복된 계정만 다음 예약부터 보증금을 겁니다.</p>
               </details>
             </div>
             <Notice text={msg} />
-            <Btn type="submit" disabled={busy}>{data.phase === "open" ? "결제예약 하기 (모의)" : "예약하고 결제 (모의)"}</Btn>
+            <Btn type="submit" disabled={busy}>{data.phase === "open" ? "0원으로 예약하기" : "예약하기"}</Btn>
           </form>
         )}
       </Sheet>
@@ -305,7 +303,7 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
       <Card>
         <Tag tone="bad">가게 변경 필요</Tag>
         <h2 className="mt-2 text-base font-bold">{my.shopName}은 이번에 열지 않아요</h2>
-        <p className="mt-1 text-sm text-dim">예약금은 결제되지 않았어요. 문을 여는 가게로 옮길 수 있어요.</p>
+        <p className="mt-1 text-sm text-dim">문을 여는 가게로 옮길 수 있어요. 낸 돈은 없습니다.</p>
         <div className="mt-3 flex flex-col gap-2">
           {openShops.map((s) => (
             <Btn key={s.id} kind="ghost" disabled={busy} onClick={() => run({ type: "move", cid, resId: my.id, shopId: s.id })}>
@@ -313,7 +311,7 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
             </Btn>
           ))}
           {openShops.length === 0 && <p className="text-sm text-dim">남은 자리가 있는 가게가 없어요.</p>}
-          <Btn kind="danger" disabled={busy} onClick={() => run({ type: "cancel", cid, resId: my.id })}>예약 취소 (미결제)</Btn>
+          <Btn kind="danger" disabled={busy} onClick={() => run({ type: "cancel", cid, resId: my.id })}>예약 취소</Btn>
         </div>
       </Card>
     );
@@ -321,7 +319,7 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
   if (my.status === "held")
     return (
       <Card>
-        <Tag tone="glow">결제예약 완료 · 아직 미결제</Tag>
+        <Tag tone="glow">예약 완료 · 낸 돈 0원</Tag>
         <h2 className="mt-2 text-base font-bold">{my.shopName} · {my.party}명 <span className="ml-1 text-xs font-normal text-dim">예약번호 {my.no}</span></h2>
         <p className="mt-1 text-sm text-dim">
           {data.gauge.need > 0 ? `골목이 켜지려면 ${data.gauge.need}팀이 더 필요해요. 일행에게 공유하면 더 빨리 켜져요.` : `조건이 맞았어요. 마감(${data.event.deadline}) 때 가게 ${data.gauge.litCount}곳이 함께 확정돼요.`}
@@ -349,27 +347,27 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
       <h2 className="mt-2 text-base font-bold">{my.shopName} · {my.party}명 · {data.event.openHours}</h2>
       <p className="text-xs text-dim">예약번호 <b className="text-ink tabular-nums">{my.no}</b> · 가게에서 이 번호로 확인해요</p>
       {my.movedFrom && <p className="text-xs text-dim">{my.movedFrom}에서 옮긴 예약</p>}
-      <p className="mt-1 text-sm text-dim">예약금 {won(my.deposit)} 결제됨 (모의)</p>
+      <p className="mt-1 text-sm text-dim">{my.deposit > 0 ? `예약금 ${won(my.deposit)} 결제됨 (모의)` : "예약금 없이 확정됐어요. 식대는 식사 뒤에 냅니다."}</p>
 
       {my.paid ? (
         <div className="mt-3 rounded-xl bg-night/60 p-3 text-sm">
           <p className="font-bold text-ok">식대 정산 완료</p>
           <Row k="식대" v={won(my.bill ?? 0)} />
-          <Row k="예약금 차감" v={`- ${won(my.deposit)}`} />
+          {my.deposit > 0 && <Row k="예약금 차감" v={`- ${won(my.deposit)}`} />}
           <Row k="오늘 결제" v={won(my.due ?? 0)} strong />
         </div>
       ) : my.bill != null ? (
         <div className="mt-3 rounded-xl bg-night/60 p-3 text-sm">
           <p className="font-bold">식대가 청구됐어요</p>
           <Row k="식대" v={won(my.bill)} />
-          <Row k="예약금 차감" v={`- ${won(my.deposit)}`} />
+          {my.deposit > 0 && <Row k="예약금 차감" v={`- ${won(my.deposit)}`} />}
           <Row k="결제할 금액" v={won(my.due ?? 0)} strong />
           <Btn className="mt-3 w-full" disabled={busy} onClick={() => run({ type: "pay", cid, resId: my.id })}>{won(my.due ?? 0)} 결제하기 (모의)</Btn>
         </div>
       ) : (
         <div className="mt-3 flex flex-col items-center gap-2">
           {origin && <Qr text={origin + withAlley(`/owner?checkin=${my.id}`)} />}
-          <p className="text-center text-xs text-dim">가게에서 이 QR을 보여 주세요. 식사 뒤 이 화면에서 식대를 결제하면 예약금이 빠져요.</p>
+          <p className="text-center text-xs text-dim">가게에서 이 QR을 보여 주세요. 식사 뒤 이 화면에서 식대를 결제해요.</p>
         </div>
       )}
     </Card>

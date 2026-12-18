@@ -58,7 +58,11 @@ export type State = {
   log?: { t: number; text: string }[]; // 최근 기록 (확정 근거를 보여 주는 데 쓴다)
 };
 
-export const DEPOSIT_PER_PERSON = 5000;
+/**
+ * 예약금(1인). 시범 단계는 0원이다: 카드 등록도 결제도 없이 예약만 받는다.
+ * 멘토 피드백(예약금은 초기 유입의 큰 허들)에 따라 바꿨다. 보증금은 노쇼가 반복된 계정에만 다음 예약부터 건다(본 운영 계획).
+ */
+export const DEPOSIT_PER_PERSON = 0;
 
 const ACTIVE: ResStatus[] = ["held", "confirmed"];
 
@@ -165,7 +169,7 @@ export function relaxOptions(shops: Shop[], counts: Record<string, number>, shop
   return out;
 }
 
-/** 마감 처리: 묶음이 있으면 확정과 예약금 결제, 없으면 자동 취소와 미결제 */
+/** 마감 처리: 묶음이 있으면 예약 확정, 없으면 자동 취소 */
 export function confirm(state: State): State {
   if (state.phase !== "open") return state;
   const bundle = computeBundle(state.shops, countByShop(state));

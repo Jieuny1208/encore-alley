@@ -103,7 +103,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
   const changed = !shop.pledge || shop.pledge.n !== n || shop.pledge.x !== x || menu !== shop.menu || Number(price) !== shop.menuPrice || perk !== shop.perk;
   const status =
     data.phase === "confirmed"
-      ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 예약금은 결제되지 않았어요.", glow: false }
+      ? data.inBundle ? { t: "연장영업 확정", d: `${data.event.openHours} · 가게 ${data.litCount}곳이 함께 열어요`, glow: true } : { t: "이번에는 열지 않아요", d: "조건이 맞지 않아 묶음에서 빠졌어요. 들어온 예약은 자동으로 취소됐어요.", glow: false }
       : data.phase === "failed"
         ? { t: "이번 공연은 무산됐어요", d: "골목 조건이 맞지 않아 예약이 모두 미결제로 취소됐어요.", glow: false }
         : !shop.pledge
@@ -251,10 +251,10 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                   <span className="flex gap-1">
                     {r.status === "held" && <Tag>확정 전</Tag>}
                     {r.status === "needs_move" && <Tag tone="bad">변경 안내 중</Tag>}
-                    {r.status === "confirmed" && !r.checkedIn && !r.noShow && <Tag tone="glow">예약금 {won(r.deposit)}</Tag>}
+                    {r.status === "confirmed" && !r.checkedIn && !r.noShow && <Tag tone="glow">{r.deposit > 0 ? `예약금 ${won(r.deposit)}` : "확정 · 방문 전"}</Tag>}
                     {r.checkedIn && !r.paid && <Tag tone="ok">입장</Tag>}
                     {r.paid && <Tag tone="ok">결제 {won(r.bill ?? 0)}</Tag>}
-                    {r.noShow && <Tag tone="bad">미방문 · 예약금 지급</Tag>}
+                    {r.noShow && <Tag tone="bad">{r.deposit > 0 ? "미방문 · 예약금 지급" : "미방문 · 노쇼 기록"}</Tag>}
                   </span>
                 </div>
                 {r.status === "confirmed" && !r.paid && (
@@ -290,7 +290,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
               <div className="mt-2 text-sm">
                 <Line k="앱 결제 식대" v={won(data.settle.paidTotal)} />
                 <Line k={`수수료 ${Math.round(card.feeRate * 100)}%`} v={`- ${won(data.settle.fee)}`} />
-                <Line k="미방문 예약금" v={won(data.settle.noShowTotal)} />
+                {data.settle.noShowTotal > 0 && <Line k="미방문 예약금" v={won(data.settle.noShowTotal)} />}
                 <Line k="받을 금액" v={won(data.settle.payout)} strong />
               </div>
             </Card>

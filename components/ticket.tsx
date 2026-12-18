@@ -32,7 +32,7 @@ export function TicketMockButton({ className = "" }: { className?: string }) {
               <>
                 <div className="mt-2"><Gauge need={data.gauge.need} have={data.gauge.have} total={data.gauge.total} phase={data.phase} litCount={data.gauge.litCount} /></div>
                 <div className="mt-3"><Alley shops={data.shops} pending={data.phase === "open" && data.gauge.need === 0} /></div>
-                <p className="mt-3 text-xs leading-5 text-dim">{data.event.alley} 가게들이 {data.event.openHours} 문을 열지, 예약이 모이는 만큼 정해집니다. 골목이 안 열리면 예약금은 결제되지 않습니다.</p>
+                <p className="mt-3 text-xs leading-5 text-dim">{data.event.alley} 가게들이 {data.event.openHours} 문을 열지, 예약이 모이는 만큼 정해집니다. 예약할 때 내는 돈은 없습니다.</p>
                 <Link href={withAlley("/audience")} className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-glow px-4 text-sm font-bold text-[#1a1200] hover:bg-[#ffbd4d]">공연 뒤 갈 가게 예약하기</Link>
               </>
             ) : <p className="mt-2 text-xs text-dim">골목 상태를 불러오는 중…</p>}
@@ -43,7 +43,7 @@ export function TicketMockButton({ className = "" }: { className?: string }) {
           <div className="text-xs leading-5 text-dim">
             <p className="text-sm font-bold text-ink">입장 QR (예시)</p>
             <p>예약번호 <b className="tabular-nums text-ink">A-012</b> · 2명</p>
-            <p className="mt-1">골목이 확정되면 관객 화면의 내 예약 카드에 나옵니다. 가게에서 보여 주면 점주가 같은 번호로 입장을 확인하고, 식대에서 예약금이 빠집니다.</p>
+            <p className="mt-1">골목이 확정되면 관객 화면의 내 예약 카드에 나옵니다. 가게에서 보여 주면 점주가 같은 번호로 입장을 확인합니다. 식대는 식사한 뒤에 냅니다.</p>
           </div>
         </div>
       </Sheet>

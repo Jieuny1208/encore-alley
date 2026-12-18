@@ -70,7 +70,7 @@ export default function InquiryPage() {
               </fieldset>
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="font-bold">내용</span>
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={1000} required placeholder={kind === "기능 요청" ? "예: 예약한 가게까지 가는 길을 보여 주면 좋겠어요." : kind === "오류 신고" ? "예: 예약하기를 눌렀는데 화면이 넘어가지 않아요." : "예: 조건이 안 맞으면 예약금은 어떻게 되나요?"} className="rounded-xl border border-line bg-panel2/60 p-3 leading-6 outline-none focus:border-glow" />
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={1000} required placeholder={kind === "기능 요청" ? "예: 예약한 가게까지 가는 길을 보여 주면 좋겠어요." : kind === "오류 신고" ? "예: 예약하기를 눌렀는데 화면이 넘어가지 않아요." : "예: 골목이 안 열리면 내 예약은 어떻게 되나요?"} className="rounded-xl border border-line bg-panel2/60 p-3 leading-6 outline-none focus:border-glow" />
                 <span className="self-end text-xs text-dim tabular-nums">{text.length} / 1,000</span>
               </label>
               <label className="flex flex-col gap-1.5 text-sm">

@@ -116,7 +116,7 @@ export default function DemoPage() {
       show("owner", `3/5 · 사장님 화면 — 식대 ${won(shop.menuPrice)}을 청구했습니다`, 3);
       await wait(2500);
 
-      show("audience", "4/5 · 손님 화면 — 식대 청구가 도착했습니다. 예약금을 뺀 금액을 결제합니다", 4);
+      show("audience", "4/5 · 손님 화면 — 식대 청구가 도착했습니다. 식사한 만큼만 결제합니다", 4);
       await wait(2000);
       await doAct({ type: "pay", cid, resId: mine.id });
       await wait(2000);
@@ -150,14 +150,14 @@ export default function DemoPage() {
     "손님이 공연 뒤에 갈 가게를 미리 예약해요",
     "예약이 모이면 가게들이 오늘 밤 문을 열기로 확정해요",
     "사장님이 손님 도착을 확인하고 음식값을 청구해요",
-    "손님은 미리 낸 예약금을 뺀 금액만 결제해요",
+    "손님은 미리 낸 돈 없이, 식사한 뒤에 음식값을 결제해요",
     "구청에는 「밤에 몇 곳이 열었는지」 기록이 남아요",
   ];
 
   const steps = [
     { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${igniter?.name ?? "가게"}를 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
     { t: "입장 확인 · 식대 청구", d: "오른쪽 점주 화면의 예약 목록에서 입장 확인 → 식대 청구", done: s.billed > 0, tab: "owner" as Tab },
-    { t: "식대 결제", d: "왼쪽 관객 화면에서 결제하기 (예약금이 빠집니다)", done: s.paidCount > 0, tab: "audience" as Tab },
+    { t: "식대 결제", d: "왼쪽 관객 화면에서 결제하기 (미리 낸 돈은 없습니다)", done: s.paidCount > 0, tab: "audience" as Tab },
     { t: "남는 숫자 확인", d: "아래 자치구 지표와 운영사 수입이 바뀐 것을 확인", done: s.paidCount > 0, tab: "ops" as Tab },
   ];
   const cur = steps.findIndex((x) => !x.done);
@@ -231,7 +231,7 @@ export default function DemoPage() {
             <Notice text={msg} />
             {watched && !auto && (
               <div className="mt-4 rounded-xl bg-panel2/60 p-4 text-sm leading-6">
-                <b>방금 본 것:</b> 예약 한 건이 더해지자 가게 {data.gauge.litCount}곳이 오늘 밤 22시부터 24시까지 문을 열기로 확정됐습니다. 예약이 모자라면 아무도 열지 않고, 손님 예약금도 결제되지 않습니다.
+                <b>방금 본 것:</b> 예약 한 건이 더해지자 가게 {data.gauge.litCount}곳이 오늘 밤 22시부터 24시까지 문을 열기로 확정됐습니다. 예약이 모자라면 아무도 열지 않고, 손님이 낸 돈도 없습니다.
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
@@ -333,12 +333,12 @@ export default function DemoPage() {
               <Tag tone={data.instant ? "glow" : "dim"}>{data.instant ? "지금: 조건이 맞는 순간 확정" : "지금: 마감 때 한 번에 확정"}</Tag>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 생겼어요. 예약금은 가게에 지급됩니다.")}>노쇼 1건 발생</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 반복되면 그 계정은 다음 예약부터 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 오지 않은 예약은 미방문으로 정산됩니다.")}>영업 종료로 넘기기 (24시)</Btn>
               {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
             </div>
             <p className="mt-3 text-xs leading-5 text-dim">
-              즉시 확정이 켜져 있으면 조건이 맞는 순간 바로 확정되고 예약금이 결제됩니다(모의). 끄면 실제처럼 마감 시각에 한 번에 확정합니다.
+              즉시 확정이 켜져 있으면 조건이 맞는 순간 바로 확정됩니다. 끄면 실제처럼 마감 시각에 한 번에 확정합니다.
               「확정 직전」과 「처음부터」는 즉시 확정을 함께 켭니다. 초기화하면 양쪽 화면도 새로 시작합니다.
             </p>
           </Card>
