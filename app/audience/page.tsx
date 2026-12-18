@@ -10,6 +10,7 @@ import { Alley, Btn, Card, Gauge, Loading, Notice, Qr, Sheet, Shell, Stepper, Ta
 import { act, currentAlley, isEmbed, meters, newId, useLive, useRole, useStored, withAlley, won } from "@/lib/client";
 import { Nearby, useEvents } from "@/components/nearby";
 import type { AudienceView } from "@/lib/views";
+import { josa } from "@/lib/josa";
 
 type ShopV = AudienceView["shops"][number];
 type MineV = AudienceView["mine"][number];
@@ -370,12 +371,12 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
     return (
       <Card>
         <Tag tone="bad">가게 변경 필요</Tag>
-        <h2 className="mt-2 text-base font-bold">{my.shopName}은 이번에 열지 않아요</h2>
+        <h2 className="mt-2 text-base font-bold">{josa(my.shopName, "은/는")} 이번에 열지 않아요</h2>
         <p className="mt-1 text-sm text-dim">문을 여는 가게로 옮길 수 있어요. 낸 돈은 없습니다.</p>
         <div className="mt-3 flex flex-col gap-2">
           {openShops.map((s) => (
             <Btn key={s.id} kind="ghost" disabled={busy} onClick={() => run({ type: "move", cid, resId: my.id, shopId: s.id })}>
-              {s.name}로 옮기기 · 남은 자리 {s.seatsLeft}팀
+              {josa(s.name, "으로/로")} 옮기기 · 남은 자리 {s.seatsLeft}팀
             </Btn>
           ))}
           {openShops.length === 0 && <p className="text-sm text-dim">남은 자리가 있는 가게가 없어요.</p>}

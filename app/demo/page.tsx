@@ -8,6 +8,7 @@ import { PlatformRevenue } from "@/components/platform";
 import { Alley, Btn, Card, Gauge, Loading, Notice, Qr, Tag } from "@/components/ui";
 import { act, currentAlley, currentRoom, newRoom, useLive, withAlley, won } from "@/lib/client";
 import type { AdminView } from "@/lib/views";
+import { josa } from "@/lib/josa";
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 type Tab = "audience" | "ops" | "owner";
@@ -155,7 +156,7 @@ export default function DemoPage() {
   ];
 
   const steps = [
-    { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${igniter?.name ?? "가게"}를 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
+    { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${josa(igniter?.name ?? "가게", "을/를")} 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
     { t: "입장 확인 · 식대 청구", d: "오른쪽 사장님 화면의 예약 목록에서 입장 확인 → 식대 청구", done: s.billed > 0, tab: "owner" as Tab },
     { t: "식대 결제", d: "왼쪽 관객 화면에서 결제하기 (미리 낸 돈은 없습니다)", done: s.paidCount > 0, tab: "audience" as Tab },
     { t: "남는 숫자 확인", d: "아래 자치구 지표와 운영사 수입이 바뀐 것을 확인", done: s.paidCount > 0, tab: "ops" as Tab },
@@ -307,7 +308,7 @@ export default function DemoPage() {
               <div className="bg-panel2/70 p-3">
                 <dt className="text-xs text-dim">예상 추가 매출</dt>
                 <dd className={`mt-1 text-lg font-extrabold tabular-nums ${s.expected > 0 ? "text-glow2" : ""}`}>{won(s.expected)}</dd>
-                <dd className="text-xs text-dim">확정 예약 {s.confirmedCount - s.noShow}팀 × 앙코르 메뉴</dd>
+                <dd className="text-xs text-dim">확정 예약 {s.confirmedCount - s.noShow}팀 × 앙코르 메뉴 · 자치구 화면과 같은 값</dd>
               </div>
             </dl>
           </Card>
@@ -335,7 +336,7 @@ export default function DemoPage() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 기록됐어요. 2번째는 경고, 3번째부터는 보증금을 겁니다.")}>노쇼 1건 발생</Btn>
               <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.started} onClick={() => run({ type: "startShow" }, "공연 시작으로 넘겼어요. 이제 확정 예약은 취소할 수 없습니다.")}>공연 시작으로 넘기기</Btn>
-              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 오지 않은 예약은 미방문으로 정산됩니다.")}>영업 종료로 넘기기 (24시)</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 가상 관객은 다녀간 것으로 정산하고, 직접 한 예약 가운데 오지 않은 건만 미방문으로 남깁니다.")}>영업 종료로 넘기기 (24시)</Btn>
               {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
             </div>
             <p className="mt-3 text-xs leading-5 text-dim">
@@ -384,7 +385,16 @@ export default function DemoPage() {
                   <li key={v.id} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-panel2/70 px-3 py-2">
                     <b>{v.name}</b>
                     <span className="text-xs tabular-nums text-dim">
-                      {v.pledge ? <>함께 여는 가게 <b className="text-ink">{data.gauge.litCount}곳</b> ≥ 조건 {v.pledge.n}곳 · 예약 <b className="text-ink">{v.count}팀</b> ≥ 조건 {v.pledge.x}팀</> : <>예약 {v.count}팀 · 조건 충족</>}
+                      {!v.pledge ? <>예약 {v.count}팀 · 조건 충족</> : data.phase !== "confirmed" ? (
+                        <>함께 여는 가게 <b className="text-ink">{data.gauge.litCount}곳</b> ≥ 조건 {v.pledge.n}곳 · 예약 <b className="text-ink">{v.count}팀</b> ≥ 조건 {v.pledge.x}팀</>
+                      ) : (
+                        <>
+                          함께 여는 가게 <b className="text-ink">{data.gauge.litCount}곳</b> ≥ 조건 {v.pledge.n}곳 ·{" "}
+                          {v.countAt != null ? <>확정 때 예약 <b className="text-ink">{v.countAt}팀</b> ≥ 조건 {v.pledge.x}팀</> : <>확정 때 조건 {v.pledge.x}팀 충족</>}
+                          {v.late > 0 && <> · 이후 취소 <b className="text-bad">{v.late}팀</b></>}
+                          {(v.late > 0 || (v.countAt != null && v.count !== v.countAt)) && <> · 지금 {v.count}팀</>}
+                        </>
+                      )}
                     </span>
                   </li>
                 ))}

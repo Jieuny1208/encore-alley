@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  computeBundle, needForSize, recommend, relaxOptions, confirm, countByShop, netIncome, breakEvenTeams, perkOf, PERKS,
+  computeBundle, needForSize, recommend, relaxOptions, confirm, countByShop, netIncome, breakEvenTeams, perkOf, PERKS, incomeBoth, FLOOR_TICKET, CARD,
 } from "../lib/engine.ts";
+import { josa } from "../lib/josa.ts";
 
 const shop = (id, n, x, seats = 6) => ({ id, name: id, kind: "", seats, menu: "", menuPrice: 0, pledge: n ? { n, x } : null, pickup: false });
 const res = (id, shopId, status = "held") => ({ id, shopId, cid: "c", nick: "n", party: 2, status, at: 0, lit: 0, checkedIn: false, noShow: false, bill: null, paid: false, movedFrom: null });
@@ -135,4 +136,32 @@ test("티켓 인증 혜택: 가게가 고른 값이 먼저이고, 고른 적 없
   assert.equal(perkOf({ ...shop("a", 1, 1), perk: "" }), ""); // '혜택 없음'을 고르면 비어 있다
   assert.equal(perkOf({ ...shop("a", 1, 1), kind: "주점" }), PERKS[0]);
   assert.equal(perkOf(shop("a", 0, 0)), ""); // 약정 전에는 혜택이 없다
+});
+
+test("확정 근거: 확정되던 순간의 가게별 예약 팀 수를 남긴다 (그 뒤 취소로 바뀌지 않는다)", () => {
+  const s = st([shop("a", 2, 2), shop("b", 2, 1), shop("c", 4, 1)], [res("1", "a"), res("2", "a"), res("3", "b"), res("4", "c")]);
+  const out = confirm(s);
+  assert.deepEqual(out.confirmedCounts, { a: 2, b: 1 });
+  // 확정 뒤 한 건이 취소돼도 확정 때 값은 그대로다
+  const after = { ...out, reservations: out.reservations.map((r) => (r.id === "1" ? { ...r, status: "cancelled", late: true } : r)) };
+  assert.equal(countByShop(after).a, 1);
+  assert.equal(after.confirmedCounts.a, 2);
+  assert.equal(confirm(st([shop("a", 2, 1)], [res("1", "a")])).confirmedCounts, undefined); // 무산이면 남기지 않는다
+});
+
+test("손익의 두 기준: 메뉴만 주문(가장 적은 값)과 상권 평균을 함께 낸다", () => {
+  const two = incomeBoth(2);
+  assert.equal(two.area, netIncome(2)); // 홈·사업 모델의 +5.7만 원
+  assert.equal(two.floor, netIncome(2, { ...CARD, ticket: FLOOR_TICKET }));
+  assert.equal(two.floor, 2000); // 한식 4만 원 세트 2팀 +0.2만 원
+  assert.equal(incomeBoth(2, 26000).floor, -14800); // 카페 2.6만 원 세트 2팀 -1.5만 원
+  assert.ok(two.floor < two.area);
+});
+
+test("조사: 받침에 맞춰 붙인다", () => {
+  assert.equal(josa("다락", "을/를"), "다락을");
+  assert.equal(josa("가게", "을/를"), "가게를");
+  assert.equal(josa("서울", "으로/로"), "서울로");
+  assert.equal(josa("다락", "으로/로"), "다락으로");
+  assert.equal(josa("이도곰탕 광화문직영점", "은/는"), "이도곰탕 광화문직영점은");
 });

@@ -102,10 +102,10 @@ export default function GuPage() {
             <div className="mt-4 rounded-xl border border-glow/50 bg-glow/10 p-4">
               <p className="text-xs font-bold text-glow2">이 공연 한 번의 골목 효과</p>
               <p className="mt-1 text-lg font-extrabold leading-7">
-                오늘 밤 {s.lit}곳 점등 · 확정 예약 {s.confirmedCount}건 · 예상 추가 매출 {won(s.confirmedCount * CARD.ticket)}
+                오늘 밤 {s.lit}곳 점등 · 확정 예약 {s.confirmedCount}건 · 예상 추가 매출 {won(s.expected)}
               </p>
               <p className="mt-1 text-xs leading-5 text-dim">
-                예상 추가 매출 = 확정 예약 {s.confirmedCount}건 × 건당 결제액 {won(CARD.ticket)}(광화문역 상권 21~24시, 서울 열린데이터광장 추정매출 기준). 다른 골목에도 같은 값을 적용한 추정이며, 예약 없이 오는 현장 손님은 넣지 않았습니다. 예약금 결제 {won(s.deposits)}(모의).
+                예상 추가 매출 = 확정 예약 {s.confirmedCount - s.noShow}팀 × 가게별 앙코르 메뉴 가격(식대가 청구된 예약은 그 금액). 한 팀이 메뉴 하나만 주문한다고 본 가장 적은 값이고, 체험 화면과 같은 값입니다. 메뉴 가격은 시연용 가정입니다. 추가 주문까지 포함된 상권 평균 건당 결제액 {won(CARD.ticket)}(광화문역 상권 21~24시, 서울 열린데이터광장 추정매출)으로 보면 {won(s.expectedArea)}입니다. 예약 없이 오는 현장 손님은 넣지 않았습니다.{s.lateCancel > 0 && ` 확정 뒤 취소 ${s.lateCancel}건은 뺐습니다.`}
               </p>
             </div>
           )}

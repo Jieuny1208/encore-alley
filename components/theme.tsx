@@ -8,6 +8,7 @@ const MODES = [
 ] as const;
 type Mode = (typeof MODES)[number]["k"];
 const KEY = "encore.theme";
+const EVENT = "encore:theme";
 
 const resolve = (m: Mode) => (m === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : m);
 const paint = (m: Mode) => {
@@ -18,14 +19,21 @@ const paint = (m: Mode) => {
 export function ThemeToggle() {
   const [mode, setMode] = useState<Mode>("dark");
   useEffect(() => {
-    const v = window.localStorage.getItem(KEY);
-    if (v === "light" || v === "system") setMode(v);
+    const read = () => {
+      const v = window.localStorage.getItem(KEY);
+      setMode(v === "light" || v === "system" ? v : "dark");
+    };
+    read();
+    // 머리글과 메뉴 안, 두 곳에 같은 단추가 있어서 한쪽에서 바꾸면 다른 쪽도 따라간다
+    window.addEventListener(EVENT, read);
+    return () => window.removeEventListener(EVENT, read);
   }, []);
   const next = () => {
     const n = MODES[(MODES.findIndex((x) => x.k === mode) + 1) % MODES.length].k;
     setMode(n);
     window.localStorage.setItem(KEY, n);
     paint(n);
+    window.dispatchEvent(new Event(EVENT));
   };
   const t = MODES.find((x) => x.k === mode)!.t;
   return (

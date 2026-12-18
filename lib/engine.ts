@@ -56,6 +56,7 @@ export type State = {
   shops: Shop[];
   reservations: Reservation[];
   confirmedShopIds: string[];
+  confirmedCounts?: Record<string, number>; // 확정되던 순간의 가게별 예약 팀 수 (확정 근거는 이 값으로 고정해 보여 준다)
   seq: number;
   updatedAt: number;
   closed?: boolean; // 시연에서 '영업 종료'로 넘겼는지
@@ -177,7 +178,8 @@ export function relaxOptions(shops: Shop[], counts: Record<string, number>, shop
 /** 마감 처리: 묶음이 있으면 예약 확정, 없으면 자동 취소 */
 export function confirm(state: State): State {
   if (state.phase !== "open") return state;
-  const bundle = computeBundle(state.shops, countByShop(state));
+  const counts = countByShop(state);
+  const bundle = computeBundle(state.shops, counts);
   if (bundle.length === 0) {
     return {
       ...state,
@@ -190,6 +192,7 @@ export function confirm(state: State): State {
     ...state,
     phase: "confirmed",
     confirmedShopIds: bundle,
+    confirmedCounts: Object.fromEntries(bundle.map((id) => [id, counts[id] ?? 0])),
     reservations: state.reservations.map((r) =>
       r.status !== "held" ? r : { ...r, status: bundle.includes(r.shopId) ? "confirmed" : "needs_move" },
     ),
@@ -216,6 +219,18 @@ export const CARD = {
 
 export function netIncome(teams: number, c = CARD): number {
   return Math.round(teams * c.ticket * (1 - c.costRate - c.feeRate) - (c.labor + c.utility));
+}
+
+/** 예시 가게(한식)의 앙코르 메뉴 가격. 손익을 가장 적게 잡을 때 쓰는 값 (시연용 가정, seed 의 한식 가격과 같다) */
+export const FLOOR_TICKET = 40000;
+
+/**
+ * 손익을 보는 두 기준. 모든 화면이 이 두 값을 같은 이름으로 함께 보여 준다.
+ * floor: 1팀이 앙코르 메뉴 하나만 주문한다고 본 가장 적은 값
+ * area: 추가 주문까지 포함된 상권 평균 건당 결제액(CARD.ticket)으로 본 값
+ */
+export function incomeBoth(teams: number, menuPrice = FLOOR_TICKET) {
+  return { floor: netIncome(teams, { ...CARD, ticket: menuPrice }), area: netIncome(teams) };
 }
 
 /** 권장 문턱: 손익분기를 넘는 최소 예약 건수 */

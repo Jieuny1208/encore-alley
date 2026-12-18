@@ -54,7 +54,7 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5" onClick={() => setOpen(false)}>
           <Mark />
-          <span className="whitespace-nowrap text-[1.0625rem] font-extrabold tracking-tight">앙코르 골목</span>
+          <span className="min-w-0 truncate text-[1.0625rem] font-extrabold tracking-tight">앙코르 골목</span>
         </Link>
         <nav aria-label="주 메뉴" className="hidden items-center lg:flex">
           {items.map((n) => {
@@ -67,14 +67,15 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ThemeToggle />
-          <TextSize />
+          {/* 좁은 휴대폰에서는 덜 급한 단추부터 메뉴 안으로 옮겨, 로고 글자와 겹치지 않게 한다 (globals.css) */}
+          <span className="hdr-theme"><ThemeToggle /></span>
+          <span className="hdr-text"><TextSize /></span>
           {role ? (
             <div className="relative">
               {/* 누르면 그 자리에서 관객 / 사장님을 고른다 */}
               <button type="button" aria-haspopup="menu" aria-expanded={pick} aria-label={`지금 ${role === "owner" ? "사장님" : "관객"} 화면 · 역할 바꾸기`} onClick={() => { setPick(!pick); setOpen(false); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
                 <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
-                {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
+                <span className="hdr-role-label whitespace-nowrap">{role === "owner" ? "사장님" : "관객"}</span> <span className="hidden text-dim sm:inline">· 바꾸기</span>
                 <span aria-hidden="true" className="hidden text-dim sm:inline">▾</span>
               </button>
               {pick && (
@@ -117,6 +118,11 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
             ))}
             <li><Link href="/join" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-panel2">골목 참여 신청</Link></li>
             <li><Link href="/sources" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink hover:bg-panel2">데이터 출처</Link></li>
+            <li className="menu-prefs col-span-2 min-h-11 items-center gap-2 border-t border-line/70 px-3 pt-3 text-sm text-dim">
+              화면 설정
+              <span className="menu-theme"><ThemeToggle /></span>
+              <span className="menu-text"><TextSize /></span>
+            </li>
           </ul>
         </nav>
       )}

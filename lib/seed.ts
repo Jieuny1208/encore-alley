@@ -117,17 +117,27 @@ const KIND: Record<string, [seats: number, menu: string, price: number]> = {
 const HEAD_MAIN = [[2, 2], [2, 2], [3, 1], [3, 2], [4, 1], [0, 0], [0, 0], [0, 0]];
 const HEAD_OTHER = [[2, 2], [2, 1], [3, 1], [3, 2], [0, 0], [0, 0]];
 const TAIL = [[5, 2], [6, 1], [7, 2], [8, 2]];
-const pledgeAt = (i: number, main: boolean): number[] => {
+// 골목 이름과 순번으로 만든 고정 난수(0~99). 같은 골목은 언제나 같은 값이 나온다
+const hash = (alley: string, i: number): number => {
+  let h = 2166136261;
+  for (const ch of `${alley}:${i}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 9973) % 100;
+};
+// 골목마다 뒤쪽 가게의 약정 참여율을 다르게 둔다(35~65%, 시연용 가정). 광화문은 예전 그대로 한 곳 걸러 한 곳
+const joinRate = (alley: string) => 35 + (hash(alley, 999) % 31);
+const pledgeAt = (i: number, alley: string): number[] => {
+  const main = alley === DEFAULT_ALLEY;
   const head = main ? HEAD_MAIN : HEAD_OTHER;
   if (i < head.length) return head[i];
   const k = i - head.length;
-  return k % 2 === 0 ? TAIL[(k / 2) % TAIL.length] : [0, 0];
+  if (main) return k % 2 === 0 ? TAIL[(k / 2) % TAIL.length] : [0, 0];
+  return hash(alley, i) < joinRate(alley) ? TAIL[k % TAIL.length] : [0, 0];
 };
 /** 골목의 실제 가게 목록(공개 영업시간 조사에서 읽은 상호·업종·주소·영업 종료 시각)에 시연용 조건을 붙인다 */
 const realShops = (alley: string): Shop[] =>
   REAL_SHOPS[alley].map(([name, kind, cat, addr, closes], i) => {
     const [seats, menu, menuPrice] = KIND[kind] ?? KIND["한식"];
-    const [n, x0] = pledgeAt(i, alley === DEFAULT_ALLEY);
+    const [n, x0] = pledgeAt(i, alley);
     // 예약 팀 수 문턱은 이 가게 메뉴 가격으로 본 손익분기보다 낮게 두지 않는다(기본 약정이 적자로 보이지 않게)
     const x = Math.min(seats, Math.max(x0, breakEvenTeams({ ...CARD, ticket: menuPrice })));
     return { id: alley === DEFAULT_ALLEY ? "s" + (i + 1) : `${alley}-${i + 1}`, name, kind, cat, addr, closes, seats, menu, menuPrice, pledge: n ? { n, x } : null, pickup: false };
@@ -135,8 +145,8 @@ const realShops = (alley: string): Shop[] =>
 const base = (): Shop[] => realShops(DEFAULT_ALLEY);
 const others = (alley: string): Shop[] => realShops(alley);
 
-const seedRes = (i: number, shopId: string): Reservation => ({
-  id: "seed" + i, shopId, cid: "seed", nick: "관객 " + i, party: 2, status: "held",
+const seedRes = (i: number, shopId: string, party = 2): Reservation => ({
+  id: "seed" + i, shopId, cid: "seed", nick: "관객 " + i, party, status: "held",
   at: 0, lit: 0, checkedIn: false, noShow: false, bill: null, paid: false, movedFrom: null,
 });
 
@@ -157,6 +167,15 @@ export function makeState(preset: Preset = "start", alleyIn?: string): State {
     if (preset === "start") r = seeds([[id(1), x(1) - 1], [id(2), x(2) - 1], [id(3), x(3)]]); // 확정까지 2팀
     else if (preset === "almost") r = seeds([[id(1), x(1)], [id(2), x(2) - 1], [id(3), x(3)]]); // 확정까지 1팀
     else list = list.map((v, i) => (i < 2 ? v : { ...v, pledge: null }));
+    if (preset !== "empty") {
+      // 이미 문턱을 넘긴 가게에는 예약이 몇 팀 더 들어와 있다. 문턱을 넘긴 가게에만 더하므로 확정 묶음 계산은 그대로다.
+      // 골목마다 건수와 인원이 달라, 자치구 비교표가 골목별로 다른 값을 보인다 (시연용 가정)
+      const extra = (n: number, salt: number) => Math.min(Math.max(0, list[n - 1].seats - x(n)), hash(alley, salt) % 4);
+      const more: [string, number][] = [[id(3), extra(3, 31)]];
+      if (preset === "almost") more.push([id(1), extra(1, 11) % 3]);
+      for (const [shopId, count] of more) for (let k = 0; k < count; k++) r.push(seedRes(r.length + 1, shopId));
+      r = r.map((v, k) => ({ ...v, party: 2 + (hash(alley, 500 + k) % 3) }));
+    }
     return { alley, phase: "open", instant: true, shops: list, reservations: r, confirmedShopIds: [], seq: 100, updatedAt: 0 };
   }
   let shops = base();

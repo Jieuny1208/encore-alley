@@ -136,22 +136,34 @@ export const man = (n: number) => {
 };
 
 export type Role = "audience" | "owner";
+const ROLE_EVENT = "encore:role";
 /** 첫 화면에서 고른 역할 (관객 / 사장님). set 을 주면 그 화면에 들어올 때 역할을 그걸로 맞춘다 */
 export function useRole(set?: Role) {
   const [role, setRole] = useState<Role | null>(null);
   useEffect(() => {
     // 폰 틀 안에 끼운 화면은 역할을 저장하지 않는다 (관객·점주 틀이 서로 덮어쓰지 않게)
     if (set && isEmbed()) return setRole(set);
-    if (set) window.localStorage.setItem("encore.role", set);
-    const v = window.localStorage.getItem("encore.role");
-    document.documentElement.dataset.role = v ?? "";
-    setRole(v === "audience" || v === "owner" ? v : null);
+    if (set && window.localStorage.getItem("encore.role") !== set) {
+      window.localStorage.setItem("encore.role", set);
+      window.dispatchEvent(new Event(ROLE_EVENT)); // 먼저 그려진 헤더·하단 메뉴에도 알린다
+    }
+    const read = () => {
+      const v = window.localStorage.getItem("encore.role");
+      document.documentElement.dataset.role = v ?? "";
+      setRole(v === "audience" || v === "owner" ? v : null);
+    };
+    read();
+    // 다른 곳(홈의 「관객 화면으로 바꾸기」, 헤더의 역할 메뉴, 다른 탭)에서 역할을 바꾸면 바로 따라간다
+    window.addEventListener(ROLE_EVENT, read);
+    window.addEventListener("storage", read);
+    return () => { window.removeEventListener(ROLE_EVENT, read); window.removeEventListener("storage", read); };
   }, [set]);
   const choose = (r: Role | null) => {
     if (r) window.localStorage.setItem("encore.role", r);
     else window.localStorage.removeItem("encore.role");
     document.documentElement.dataset.role = r ?? "";
     setRole(r);
+    window.dispatchEvent(new Event(ROLE_EVENT));
   };
   return [role, choose] as const;
 }

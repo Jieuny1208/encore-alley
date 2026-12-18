@@ -8,6 +8,7 @@ import { act, currentAlley, man, useLive, useRole, useStored, withAlley, won } f
 import type { AudienceView, OwnerView } from "@/lib/views";
 import { ProfitCalc } from "@/components/calc";
 import { ShareSheet } from "@/components/share";
+import { josa } from "@/lib/josa";
 import { Icon } from "@/components/icons";
 
 export default function OwnerPage() {
@@ -150,7 +151,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
           text={[
             `사장님, ${data.event.venue} 공연 있는 날 밤에 우리 골목 같이 열어 보실래요?`,
             `「앙코르 골목」이라는 건데, 예약이 미리 모인 날만 여는 거라 손님 없이 불만 켜 둘 일이 없어요.`,
-            `저희 ${shop.name}은 가게 ${shop.pledge?.n ?? 2}곳이 같이 열고 예약이 ${shop.pledge?.x ?? 2}팀 넘으면 열기로 했어요. 지금 ${data.pledgedCount}곳이 약정했고요.`,
+            `저희 ${josa(shop.name, "은/는")} 가게 ${shop.pledge?.n ?? 2}곳이 같이 열고 예약이 ${shop.pledge?.x ?? 2}팀 넘으면 열기로 했어요. 지금 ${data.pledgedCount}곳이 약정했고요.`,
             `조건은 사장님이 직접 정하시면 되고, 안 맞는 날은 안 여셔도 돼요. 아래에서 가게 고르고 손익부터 한번 보세요.`,
           ].join("\n")}
         />
@@ -185,23 +186,23 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
 
         <Card className="order-3">
           <h2 className="text-sm font-bold">손익 카드 · 연장영업 2시간<Help k="실수령" /></h2>
-          <p className="mt-1 text-xs text-dim">내 앙코르 메뉴 {won(card.ticket)} 기준 실수령 · 1팀이 메뉴 하나만 주문한다고 본 가장 적은 금액이에요. 추가 주문은 넣지 않았어요</p>
+          <p className="mt-1 text-xs leading-5 text-dim">실수령을 두 기준으로 나란히 보여 드려요. <b className="text-ink">메뉴만 주문</b>은 1팀이 내 앙코르 메뉴 {won(card.ticket)} 하나만 주문한다고 본 가장 적은 값, <b className="text-ink">상권 평균</b>은 추가 주문까지 포함된 건당 결제액 {won(card.areaTicket)}으로 본 값이에요.</p>
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-dim"><th className="pb-1 font-normal">예약</th><th className="pb-1 text-right font-normal">매출</th><th className="pb-1 text-right font-normal">실수령</th></tr>
+              <tr className="text-left text-xs text-dim"><th className="pb-1 font-normal">예약</th><th className="pb-1 text-right font-normal">메뉴만 주문</th><th className="pb-1 text-right font-normal">상권 평균</th></tr>
             </thead>
             <tbody>
               {card.rows.map((r) => (
                 <tr key={r.teams} className={`border-t border-line ${r.teams === Math.min(data.count, 4) ? "bg-panel2 font-bold" : ""}`}>
                   <td className="py-2 pl-1">{r.teams}팀{r.teams === Math.min(data.count, 4) && <span className="ml-1 text-xs text-glow2">지금</span>}</td>
-                  <td className="py-2 text-right tabular-nums text-dim">{won(r.sales)}</td>
-                  <td className={`py-2 pr-1 text-right tabular-nums ${r.net >= 0 ? "text-ok" : "text-bad"}`}>{man(r.net)}</td>
+                  <td className={`py-2 text-right tabular-nums ${r.net >= 0 ? "text-ok" : "text-bad"}`}>{man(r.net)}</td>
+                  <td className={`py-2 pr-1 text-right tabular-nums ${r.area >= 0 ? "text-ok" : "text-bad"}`}>{man(r.area)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="mt-3 text-xs leading-5 text-dim">
-            권장 문턱: 예약 {card.recommendX}팀 이상 (손익분기). 상권 평균 결제액 {won(card.areaTicket)}(광화문역 상권 21~24시)으로 보면 2팀에 {man(card.areaNet2)}입니다. 비용은 근무자 1명 야간 가산 {won(card.labor)}, 공과금 {won(card.utility)}, 식재료 {Math.round(card.costRate * 100)}%, 수수료 {Math.round(card.feeRate * 100)}%로 계산했어요(가정 포함). 예약 없이 오는 현장 손님 매출은 넣지 않았어요.
+            권장 문턱: 예약 {card.recommendX}팀 이상 (메뉴만 주문 기준 손익분기). 상권 평균 {won(card.areaTicket)}은 광화문역 상권 21~24시 추정매출을 결제 건수로 나눈 값이고, 홈과 사업 모델 화면의 「2팀 {man(card.areaNet2)}」이 이 기준입니다. 비용은 근무자 1명 야간 가산 {won(card.labor)}, 공과금 {won(card.utility)}, 식재료 {Math.round(card.costRate * 100)}%, 수수료 {Math.round(card.feeRate * 100)}%로 계산했어요(가정 포함). 예약 없이 오는 현장 손님 매출은 넣지 않았어요.
           </p>
           {shop.pledge && shop.pledge.x < card.recommendX && (
             <p className="mt-3 rounded-lg bg-bad/10 px-3 py-2 text-xs leading-5 text-bad">
@@ -273,7 +274,13 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
         <Card className={open ? "order-last" : "order-2"}>
           <h2 className="text-sm font-bold">예약 {data.reservations.length}팀</h2>
           {data.reservations.length === 0 && <p className="mt-2 text-sm text-dim">아직 예약이 없어요.</p>}
-          {data.lateCancel > 0 && <p className="mt-2 rounded-lg bg-panel2 px-3 py-2 text-sm text-dim">확정 뒤 취소 <b className="text-ink">{data.lateCancel}건</b> · 공연 시작 전에 알려 와서 자리는 다시 예약을 받습니다.</p>}
+          {data.lateCancel > 0 && (data.belowPledge ? (
+            <p role="alert" className="mt-2 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm leading-6 text-bad">
+              <b>확정 뒤 취소 {data.lateCancel}건</b> · {data.countAtConfirm != null && <>확정 때 {data.countAtConfirm}팀이던 예약이 </>}지금 {data.count}팀으로, 약정한 문턱({shop.pledge?.x}팀) 아래입니다. 지금 팀 수로는 메뉴만 주문 기준 {man(data.netNow)}입니다. 영업 확정은 그대로이고, 빈자리는 공연이 끝날 때까지 다시 예약을 받습니다.
+            </p>
+          ) : (
+            <p className="mt-2 rounded-lg bg-panel2 px-3 py-2 text-sm text-dim">확정 뒤 취소 <b className="text-ink">{data.lateCancel}건</b> · 공연 시작 전에 알려 와서 자리는 다시 예약을 받습니다. 지금 {data.count}팀으로 약정한 문턱은 넘습니다.</p>
+          ))}
           <ul className="mt-2 flex flex-col divide-y divide-line">
             {data.reservations.map((r) => (
               <li key={r.id} className="py-3">

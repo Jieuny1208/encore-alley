@@ -13,7 +13,8 @@ import { Icon } from "@/components/icons";
 import { SiteFooter, SiteHeader, TabBar } from "@/components/site";
 import { ChatHelper } from "@/components/chat";
 import { Alley, Gauge, Qr, Tag } from "@/components/ui";
-import { chooseAlley, currentAlley, useLive, useRole } from "@/lib/client";
+import { chooseAlley, currentAlley, man, useLive, useRole } from "@/lib/client";
+import { FLOOR_TICKET, incomeBoth } from "@/lib/engine";
 import { ALLEYS, STAGE } from "@/lib/seed";
 
 import type { AudienceView } from "@/lib/views";
@@ -57,7 +58,7 @@ const income = [
 const benefits = [
   { t: "손님이 확정된 밤에만 엽니다", d: "정한 팀 수가 모이지 않으면 열지 않습니다. 그때는 비용도 0원입니다." },
   { t: "할인을 강요하지 않습니다", d: "티켓 손님 혜택은 식대 할인이 아니라 웰컴 음료처럼 사장님이 고르는 서비스입니다." },
-  { t: "노쇼는 기록으로 막습니다", d: "오지 않은 예약은 계정에 남습니다. 2번째는 경고, 3번째부터는 보증금을 걸어야 예약할 수 있습니다." },
+  { t: "노쇼는 기록으로 막습니다", d: "오지 않은 예약은 계정에 남습니다. 2번째는 경고, 3번째부터는 보증금을 걸어야 예약할 수 있습니다. 확정 뒤 취소는 공연 시작 전까지만 받고, 사장님에게 바로 알립니다. 시연은 기기별 기록이고, 본 운영은 휴대폰 본인 확인 계정에 기록합니다(계획)." },
 ];
 // 유료 전환 기준. 숫자는 시범 운영 계획의 목표치(확정률 60%, 이행률 90%)를 그대로 쓴 가정이다
 const paidWhen = [
@@ -501,7 +502,8 @@ export function Landing({ view = "home" }: { view?: LandingView }) {
               <div className="rounded-2xl border border-glow/50 bg-gradient-to-b from-[#fff3d6] to-[#fffaf0] p-6">
                 <p className="text-base leading-7">예약 <b>2팀</b>이면 밤 2시간에</p>
                 <p className="mt-1 text-4xl font-extrabold tracking-tight text-glow2">+5.7만 원</p>
-                <p className="mt-3 text-sm leading-6 text-dim">2팀 식대 17.2만 원에서 원가 35%, 수수료 5%, 인건비 3.1만 원, 공과금 1.5만 원을 제외한 금액입니다. 건당 결제액 8.6만 원은 광화문역 상권 21~24시 실제 자료입니다.</p>
+                <p className="mt-3 text-sm leading-6 text-dim">2팀 식대 17.2만 원에서 원가 35%, 수수료 5%, 인건비 3.1만 원, 공과금 1.5만 원을 제외한 금액입니다. 건당 결제액 8.6만 원은 광화문역 상권 21~24시 추정매출을 결제 건수로 나눈 값으로, 추가 주문까지 포함된 상권 평균입니다.</p>
+                <p className="mt-3 border-t border-glow/30 pt-3 text-sm leading-6 text-dim">가장 적게 잡으면: 한 팀이 앙코르 메뉴 하나({(FLOOR_TICKET / 10000).toFixed(0)}만 원, 한식 예시·가정)만 주문할 때 2팀 <b className="text-ink">{man(incomeBoth(2).floor)}</b>, 3팀 <b className="text-ink">{man(incomeBoth(3).floor)}</b>입니다. 사장님 화면의 손익 카드는 이 두 기준을 나란히 보여 줍니다.</p>
                 <Link href="/owner" onClick={() => choose("owner")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">내 가게 조건으로 계산해 보기 <Icon name="arrow" /></Link>
               </div>
               <ul className="grid gap-px overflow-hidden rounded-2xl border border-line/80 bg-line/80 sm:grid-cols-3 lg:grid-cols-1">

@@ -2,6 +2,7 @@ import {
   computeBundle, confirm, countByShop, PERKS, recommend, type Reservation, type State,
 } from "./engine";
 import { makeState, type Preset } from "./seed";
+import { josa } from "./josa";
 
 export type Action =
   | { type: "reserve"; cid: string; nick: string; shopId: string; party: number; ticket?: boolean }
@@ -195,8 +196,23 @@ export function apply(state: State, a: Action, now: number): State {
       if (s.phase !== "confirmed") fail("골목이 확정된 뒤에 쓸 수 있어요.");
       const left = s.reservations.filter((r) => r.status === "confirmed" && !r.checkedIn && !r.paid && !r.noShow);
       if (a.one && left.length === 0) fail("미방문으로 넘길 예약이 없어요.");
-      const ids = new Set((a.one ? left.slice(0, 1) : left).map((r) => r.id));
-      s = { ...s, closed: a.one ? s.closed : true, reservations: s.reservations.map((r) => (ids.has(r.id) ? { ...r, noShow: true } : r)) };
+      if (a.one) {
+        const id = left[0].id;
+        s = { ...s, reservations: s.reservations.map((r) => (r.id === id ? { ...r, noShow: true } : r)) };
+        break;
+      }
+      // 시연에서 미리 넣어 둔 가상 관객(씨앗·가상 관객 버튼)은 다녀간 것으로 정산한다: 앙코르 메뉴 가격으로 식대를 치른다.
+      // 사람이 직접 한 예약만 「오지 않았으면 미방문」이 된다. (가상 관객까지 전부 미방문이 되면 이행률과 매출이 0으로 보인다)
+      const virtual = (r: Reservation) => r.cid === "seed" || r.cid.startsWith("ghost-");
+      const ids = new Set(left.map((r) => r.id));
+      s = {
+        ...s, closed: true,
+        reservations: s.reservations.map((r) => {
+          if (r.status !== "confirmed" || r.noShow) return r;
+          if (virtual(r) && !r.paid) return { ...r, checkedIn: true, bill: r.bill ?? shopOf(r.shopId).menuPrice, paid: true };
+          return ids.has(r.id) ? { ...r, noShow: true } : r;
+        }),
+      };
       break;
     }
     default:
@@ -219,7 +235,7 @@ export function describe(prev: State, next: State, a: Action): string[] {
     case "cancel": out.push(prev.reservations.find((r) => r.id === a.resId)?.status === "confirmed" ? `${name(res(a.resId)?.shopId)} · 확정 예약 1건 취소(공연 시작 전) · 자리 다시 열림` : "예약 1건 취소"); break;
     case "startShow": out.push("공연 시작 · 이제 확정 예약은 취소할 수 없음"); break;
     case "party": out.push(`예약 인원을 ${a.party}명으로 변경`); break;
-    case "move": out.push(`예약을 ${name(a.shopId)}(으)로 옮김`); break;
+    case "move": out.push(`예약을 ${josa(name(a.shopId), "으로/로")} 옮김`); break;
     case "pledge": out.push(`${name(a.shopId)} 약정 · 조건 변경`); break;
     case "unpledge": out.push(`${name(a.shopId)} 약정 철회`); break;
     case "pickup": out.push(`${name(a.shopId)} 포장 픽업 ${a.on ? "참여" : "해제"}`); break;
@@ -227,7 +243,14 @@ export function describe(prev: State, next: State, a: Action): string[] {
     case "bill": out.push(`${name(a.shopId)} · 식대 ${a.amount.toLocaleString("ko-KR")}원 청구`); break;
     case "pay": out.push("관객이 식대 결제"); break;
     case "noshow": out.push(`${name(a.shopId)} · 미방문 처리`); break;
-    case "endNight": out.push(a.one ? "노쇼 1건 발생 · 계정에 기록" : "영업 종료(24시) · 오지 않은 예약은 미방문 정산"); break;
+    case "endNight": {
+      if (a.one) { out.push("노쇼 1건 발생 · 계정에 기록"); break; }
+      const was = new Map(prev.reservations.map((r) => [r.id, r]));
+      const came = next.reservations.filter((r) => r.paid && !was.get(r.id)?.paid).length;
+      const missed = next.reservations.filter((r) => r.noShow && !was.get(r.id)?.noShow).length;
+      out.push(`영업 종료(24시) · 가상 관객 ${came}팀은 다녀간 것으로 정산(시연용 가정) · 오지 않은 예약 ${missed}건은 미방문 기록`);
+      break;
+    }
     case "instant": out.push(`즉시 확정 ${a.on ? "켬" : "끔"}`); break;
     case "confirmNow": out.push("마감 시각으로 넘김"); break;
     case "reset": return ["시연 상태 초기화"];

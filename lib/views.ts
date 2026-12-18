@@ -99,9 +99,14 @@ export function ownerView(s: State, shopId: string) {
     relax: s.phase === "open" ? relaxOptions(s.shops, counts, shop.id).filter((r) => r.field !== "x" || r.to >= breakEvenTeams({ ...CARD, ticket: shop.menuPrice })) : [],
     reservations: list,
     lateCancel: s.reservations.filter((r) => r.shopId === shop.id && r.status === "cancelled" && r.late).length,
+    // 확정되던 순간의 예약 팀 수. 확정 뒤 취소로 약정 문턱 아래가 되면 사장님에게 경고한다
+    countAtConfirm: s.confirmedCounts?.[shop.id] ?? null,
+    belowPledge: s.phase === "confirmed" && s.confirmedShopIds.includes(shop.id) && !!shop.pledge && count < shop.pledge.x,
+    netNow: netIncome(count, mine),
     card: {
       ...mine, recommendX: breakEvenTeams(mine), areaTicket: CARD.ticket, areaNet2: netIncome(2),
-      rows: [0, 1, 2, 3, 4].map((n) => ({ teams: n, sales: n * mine.ticket, net: netIncome(n, mine) })),
+      // net: 내 앙코르 메뉴만 주문(가장 적게 잡은 값), area: 상권 평균 건당 결제액(추가 주문 포함)
+      rows: [0, 1, 2, 3, 4].map((n) => ({ teams: n, sales: n * mine.ticket, net: netIncome(n, mine), area: netIncome(n) })),
     },
     settle: {
       paidTotal, noShowTotal,
@@ -128,6 +133,9 @@ export function adminView(s: State, store: string, reveal = false) {
     shops: s.shops.map((v) => ({
       id: v.id, name: v.name, kind: v.kind, cat: v.cat ?? v.kind, addr: v.addr ?? "", closes: v.closes ?? "", seats: v.seats, pledged: !!v.pledge, pledge: reveal ? v.pledge : null, count: counts[v.id] ?? 0,
       lit: g.lit.includes(v.id), pickup: v.pickup, menuPrice: v.menuPrice,
+      // 확정 근거는 확정되던 순간의 값으로 고정한다. 그 뒤 취소·추가는 따로 센다
+      countAt: s.phase === "confirmed" ? (s.confirmedCounts?.[v.id] ?? null) : null,
+      late: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled" && r.late).length,
       grows: rec.find((x) => x.shopId === v.id)?.grows ?? 0,
       cancelled: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled").length,
       canAdd: (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && s.confirmedShopIds.includes(v.id)) && (counts[v.id] ?? 0) < v.seats,
@@ -150,6 +158,9 @@ export function adminView(s: State, store: string, reveal = false) {
       noShow: confirmedRes.filter((r) => r.noShow).length,
       // 예상 추가 매출: 확정 예약이 앙코르 메뉴를 한 번씩 먹는다고 볼 때 (청구된 식대가 있으면 그 값)
       expected: confirmedRes.filter((r) => !r.noShow).reduce((t, r) => t + (r.bill ?? price(r.shopId)), 0),
+      // 같은 예약을 상권 평균 건당 결제액(추가 주문 포함)으로 본 값. 화면에는 위 값과 함께 기준을 밝혀 보여 준다
+      expectedArea: confirmedRes.filter((r) => !r.noShow).length * CARD.ticket,
+      lateCancel: s.reservations.filter((r) => r.status === "cancelled" && r.late).length,
       closed: !!s.closed, started: !!s.started || !!s.closed,
     },
     log: [...(s.log ?? [])].reverse(),
@@ -196,13 +207,14 @@ export function guView(ids: string[], states: State[]) {
       id, name: ALLEYS[id].name, district: ALLEYS[id].district, area: ALLEYS[id].area, stage: ALLEYS[id].stage, phase: s.phase, need: a.gauge.need,
       shopCount: a.stats.shopCount, pledged: a.stats.pledged, lit: a.stats.lit, reservations: a.stats.reservations, people: a.stats.people,
       checkedIn: a.stats.checkedIn, confirmedCount: a.stats.confirmedCount, paidTotal: a.stats.paidTotal, paidCount: a.stats.paidCount,
+      expected: a.stats.expected,
     };
   });
-  const sum = (k: "shopCount" | "pledged" | "lit" | "reservations" | "people" | "checkedIn" | "confirmedCount" | "paidTotal" | "paidCount") => rows.reduce((t, r) => t + r[k], 0);
+  const sum = (k: "shopCount" | "pledged" | "lit" | "reservations" | "people" | "checkedIn" | "confirmedCount" | "paidTotal" | "paidCount" | "expected") => rows.reduce((t, r) => t + r[k], 0);
   const total = {
     alleys: rows.length, onAlleys: rows.filter((r) => r.lit > 0).length,
     shopCount: sum("shopCount"), pledged: sum("pledged"), lit: sum("lit"), reservations: sum("reservations"), people: sum("people"),
-    checkedIn: sum("checkedIn"), confirmedCount: sum("confirmedCount"), paidTotal: sum("paidTotal"), paidCount: sum("paidCount"),
+    checkedIn: sum("checkedIn"), confirmedCount: sum("confirmedCount"), paidTotal: sum("paidTotal"), paidCount: sum("paidCount"), expected: sum("expected"),
   };
   return { role: "gu" as const, rows, total };
 }
