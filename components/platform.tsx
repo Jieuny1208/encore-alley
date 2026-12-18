@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useLive, won } from "@/lib/client";
+import { useLive, withAlley, won } from "@/lib/client";
 import type { GuView } from "@/lib/views";
 
 const PLATFORM = 0.05;
@@ -12,7 +12,7 @@ export function PlatformRevenue({ live = false, className = "" }: { live?: boole
   const [once, setOnce] = useState<GuView | null>(null);
   useEffect(() => {
     if (live) return;
-    fetch("/api/state?role=gu").then((r) => r.json()).then(setOnce).catch(() => {});
+    fetch(withAlley("/api/state?role=gu")).then((r) => r.json()).then(setOnce).catch(() => {});
   }, [live]);
   const d = live ? polled.data : once;
   const rows = d ? d.rows.filter((r) => r.paidTotal > 0) : [];

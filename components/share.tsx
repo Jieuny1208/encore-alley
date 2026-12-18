@@ -6,9 +6,15 @@ import { Qr, Sheet } from "./ui";
 const enc = encodeURIComponent;
 
 /** 공유 창: 휴대폰의 앱 공유(카카오톡·문자 등)와 앱별 바로가기, 링크 복사, QR 을 한곳에 모은다 */
-export function ShareSheet({ open, onClose, text, url }: { open: boolean; onClose: () => void; text: string; url: string }) {
+export function ShareSheet({ open, onClose, text: initial, url }: { open: boolean; onClose: () => void; text: string; url: string }) {
   const [canNative, setCanNative] = useState(false);
   const [copied, setCopied] = useState(false);
+  // 보내기 전에 내 말투로 고칠 수 있다. 창을 열 때마다 최신 상황으로 다시 채운다
+  const [msg, setMsg] = useState(initial);
+  useEffect(() => {
+    if (open) setMsg(initial);
+  }, [open, initial]);
+  const text = msg.trim() || initial;
   useEffect(() => {
     setCanNative(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, []);
@@ -22,7 +28,7 @@ export function ShareSheet({ open, onClose, text, url }: { open: boolean; onClos
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
+      await navigator.clipboard.writeText(`${text}\n${url}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -40,7 +46,17 @@ export function ShareSheet({ open, onClose, text, url }: { open: boolean; onClos
   ];
   return (
     <Sheet open={open} onClose={onClose} title="공유하기">
-      <p className="rounded-xl bg-panel2 p-3 text-sm leading-6">{text}</p>
+      <p className="mb-1.5 text-xs text-dim">받는 사람에게 이렇게 보여요 · 글을 눌러 내 말투로 고칠 수 있어요</p>
+      <div className="rounded-2xl rounded-tl-sm bg-panel2 p-3">
+        <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={7} maxLength={400} aria-label="보낼 글" className="w-full resize-none rounded-lg border border-transparent bg-transparent text-sm leading-6 focus:border-line focus:bg-panel focus:px-2 focus:py-1" />
+        <div className="mt-2 overflow-hidden rounded-xl border border-line bg-panel">
+          <div className="p-3">
+            <p className="text-sm font-bold">앙코르 골목</p>
+            <p className="mt-0.5 text-xs leading-5 text-dim">공연이 끝나도 골목은 열려 있도록, 예약이 모이면 가게가 함께 문을 엽니다.</p>
+            <p className="mt-1 truncate text-[0.6875rem] text-dim">{url.replace(/^https?:\/\//, "")}</p>
+          </div>
+        </div>
+      </div>
       {canNative && (
         <button type="button" onClick={native} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-glow px-4 text-sm font-bold text-[#1a1200] hover:bg-[#ffbd4d]">
           <Icon name="share" /> 카카오톡 등 다른 앱으로 보내기

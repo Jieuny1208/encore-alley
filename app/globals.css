@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --color-night: #f5f6fb;
   --color-panel: #ffffff;
   --color-panel2: #eef1f8;
@@ -15,13 +15,13 @@
 }
 
 html {
-  background: #f5f6fb;
+  background: var(--color-night);
   color-scheme: light;
 }
 
 body {
-  background: radial-gradient(1100px 520px at 50% -220px, #ffe9bd 0%, #f5f6fb 62%) fixed;
-  color: #151b30;
+  background: radial-gradient(1100px 520px at 50% -220px, var(--halo, #ffe9bd) 0%, var(--color-night) 62%) fixed;
+  color: var(--color-ink);
   font-family: var(--font-sans);
   word-break: keep-all;
   letter-spacing: -0.01em;
@@ -33,6 +33,37 @@ body {
   background: #ffe2a8;
   color: #151b30;
 }
+
+/* 다크 테마: 색 이름은 그대로 두고 값만 바꾼다. data-theme 은 화면이 그려지기 전에 정해진다 */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-night: #0d1224;
+  --color-panel: #171e38;
+  --color-panel2: #1f2848;
+  --color-line: #313c63;
+  --color-ink: #eef1fa;
+  --color-dim: #a3adc9;
+  --color-glow: #f7a51c;
+  --color-glow2: #ffc35a;
+  --color-ok: #3fcf9b;
+  --color-bad: #ff8080;
+  --halo: #3a2a0c;
+}
+/* 밝은 바탕을 전제로 색을 직접 적은 곳 */
+html[data-theme="dark"] .bg-white { background-color: var(--color-panel); }
+html[data-theme="dark"] .bg-white\/95 { background-color: rgb(23 30 56 / 0.95); }
+html[data-theme="dark"] .bg-white\/80 { background-color: rgb(23 30 56 / 0.8); }
+html[data-theme="dark"] .bg-ink { background-color: #34406f; }
+html[data-theme="dark"] .bg-\[\#fff6e0\], html[data-theme="dark"] .bg-\[\#fff3d6\] { background-color: #3a2c10; }
+html[data-theme="dark"] .from-\[\#fff3d6\] { --tw-gradient-from: #3a2c10; }
+html[data-theme="dark"] .to-\[\#fffaf0\] { --tw-gradient-to: #1d2340; }
+html[data-theme="dark"] .bg-\[\#e3e7f2\] { background-color: #262f52; }
+html[data-theme="dark"] .bg-\[\#d3d9e8\], html[data-theme="dark"] .bg-\[\#c5cce0\] { background-color: #3a4570; }
+html[data-theme="dark"] .bg-\[\#232b4a\], html[data-theme="dark"] .bg-\[\#232c4d\], html[data-theme="dark"] .bg-\[\#222c4d\] { background-color: #6f7ba6; }
+html[data-theme="dark"] .border-\[\#151b30\] { border-color: #3a4570; }
+html[data-theme="dark"] .dot-grid { background-image: radial-gradient(rgba(238, 241, 250, 0.1) 1px, transparent 1px); }
+html[data-theme="dark"] a:focus-visible, html[data-theme="dark"] select:focus-visible, html[data-theme="dark"] input:focus-visible, html[data-theme="dark"] textarea:focus-visible { outline-color: #ffc35a; }
+html[data-theme="dark"] .leaflet-tooltip.alley-label { background: #171e38; border-color: #313c63; color: #eef1fa; }
 
 h1, h2, h3 {
   text-wrap: balance;
@@ -58,12 +89,12 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: #d9deec;
+  background: var(--color-line);
 }
 input[type="range"]::-moz-range-track {
   height: 6px;
   border-radius: 999px;
-  background: #d9deec;
+  background: var(--color-line);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;

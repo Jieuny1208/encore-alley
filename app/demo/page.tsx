@@ -1,26 +1,74 @@
 "use client";
-import { PlatformRevenue } from "@/components/platform";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/icons";
+import { ThemeToggle } from "@/components/theme";
+import { PlatformRevenue } from "@/components/platform";
 import { Alley, Btn, Card, Gauge, Loading, Notice, Qr, Tag } from "@/components/ui";
-import { act, useLive } from "@/lib/client";
+import { act, currentAlley, currentRoom, newRoom, useLive, withAlley, won } from "@/lib/client";
 import type { AdminView } from "@/lib/views";
 
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+type Tab = "audience" | "ops" | "owner";
+
 export default function DemoPage() {
-  const { data, error, reload } = useLive<AdminView>("role=admin");
+  const [room, setRoom] = useState<string | null>(null);
+  const { data, error, reload } = useLive<AdminView>(room ? "role=admin" : null);
   const [origin, setOrigin] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [frames, setFrames] = useState(0); // 초기화할 때 양쪽 화면을 새로 띄운다
   const [reveal, setReveal] = useState(false);
-  useEffect(() => setOrigin(window.location.origin), []);
+  const [tab, setTab] = useState<Tab>("ops");
+  const [now, setNow] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [nextRoom] = useState(newRoom); // 「새 방으로 다시 시작」이 갈 방
 
-  if (!data) return <main className="p-6"><Loading error={error} /></main>;
-  const run = async (a: Parameters<typeof act>[0]) => {
-    setMsg(await act(a));
+  // 들어올 때마다 나만 쓰는 시연 방을 만든다. 주소에 방 번호가 있으면 그 방에 함께 들어간다
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    let r = currentRoom();
+    if (!r) {
+      r = newRoom();
+      const a = currentAlley();
+      window.history.replaceState(null, "", `/demo?room=${r}${a ? `&alley=${encodeURIComponent(a)}` : ""}`);
+      currentRoom(); // 이 탭에 방 번호를 기억시킨다
+    }
+    setRoom(r);
+  }, []);
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  if (!data || !room) return <main className="p-6"><Loading error={error} /></main>;
+  const run = async (a: Parameters<typeof act>[0], done?: string, refresh = false) => {
+    setBusy(true);
+    const e = await act(a);
+    setMsg(e);
+    setOk(e ? null : (done ?? null));
     await reload();
+    if (refresh && !e) setFrames((f) => f + 1);
+    setBusy(false);
   };
   const local = /localhost|127\.0\.0\.1/.test(origin);
+  const s = data.stats;
+  const open = data.phase === "open";
+  const waiting = open && data.gauge.need === 0; // 조건은 맞았지만 마감 전
+  const ago = now && data.updatedAt ? Math.max(0, Math.round((now - data.updatedAt) / 1000)) : null;
+  const igniter = data.shops.find((v) => v.grows > 0) ?? data.shops[1];
+  const audienceSrc = withAlley("/audience?embed=1");
+  const ownerSrc = withAlley(`/owner?embed=1&shop=${igniter?.id ?? ""}`);
+  const share = `${origin}${withAlley("/demo")}`;
+
+  const steps = [
+    { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${igniter?.name ?? "가게"}를 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
+    { t: "입장 확인 · 식대 청구", d: "오른쪽 점주 화면의 예약 목록에서 입장 확인 → 식대 청구", done: s.billed > 0, tab: "owner" as Tab },
+    { t: "식대 결제", d: "왼쪽 관객 화면에서 결제하기 (예약금이 빠집니다)", done: s.paidCount > 0, tab: "audience" as Tab },
+    { t: "남는 숫자 확인", d: "아래 자치구 지표와 운영사 수입이 바뀐 것을 확인", done: s.paidCount > 0, tab: "ops" as Tab },
+  ];
+  const cur = steps.findIndex((x) => !x.done);
 
   return (
     <main className="mx-auto w-full max-w-[1500px] px-4 pb-16 pt-4">
@@ -34,19 +82,60 @@ export default function DemoPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Tag tone={data.phase === "confirmed" ? "glow" : data.phase === "failed" ? "bad" : "dim"}>
-            {data.phase === "open" ? "예약·약정 받는 중" : data.phase === "confirmed" ? "확정됨" : "무산됨"}
+            {open ? (waiting ? "조건 충족 · 확정 대기" : "예약·약정 받는 중") : data.phase === "confirmed" ? "확정됨" : "무산됨"}
           </Tag>
+          <Tag tone="ok">시연 방 {room}</Tag>
           <Tag>저장소: {data.store === "supabase" ? "Supabase" : "서버 메모리"}</Tag>
+          <ThemeToggle />
         </div>
       </header>
 
-      <div className="grid gap-4 xl:grid-cols-[400px_1fr_400px]">
-        <Phone title="관객 화면" src="/audience" k={frames} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/80 bg-panel px-4 py-3 text-xs leading-5 text-dim">
+        <p>
+          <b className="text-ink">이 방은 지금 여신 분만 씁니다.</b> 다른 심사위원이 눌러도 이 화면은 바뀌지 않습니다. 방은 마지막 조작 2시간 뒤 지워집니다.
+          {ago !== null && <span className="ml-1 tabular-nums">· 마지막 조작 {ago < 60 ? `${ago}초` : `${Math.floor(ago / 60)}분`} 전</span>}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { navigator.clipboard?.writeText(share).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {}); }} className="min-h-9 rounded-lg border border-line bg-panel px-3 font-medium text-ink hover:border-dim/60">
+            {copied ? "복사했어요" : "이 방 함께 보기 링크 복사"}
+          </button>
+          <a href={`/demo?room=${nextRoom}${currentAlley() ? `&alley=${encodeURIComponent(currentAlley()!)}` : ""}`} className="inline-flex min-h-9 items-center rounded-lg border border-line bg-panel px-3 font-medium text-ink hover:border-dim/60">새 방으로 다시 시작</a>
+        </div>
+      </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+      <div role="tablist" aria-label="보는 화면" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-panel2 p-1 xl:hidden">
+        {([["audience", "관객"], ["ops", "운영"], ["owner", "점주"]] as [Tab, string][]).map(([k, t]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-10 rounded-lg text-sm font-bold ${tab === k ? "bg-panel text-ink shadow-sm" : "text-dim"}`}>{t}</button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-[400px_1fr_400px]">
+        <Phone title="관객 화면" src={audienceSrc} k={frames} show={tab === "audience"} />
+
+        <div className={`min-w-0 flex-col gap-4 xl:flex ${tab === "ops" ? "flex" : "hidden"}`}>
+          <Card>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-bold">1분 따라 하기</h2>
+              <span className="text-xs text-dim">{cur < 0 ? "끝까지 보셨습니다" : `${cur + 1} / ${steps.length} 단계`}</span>
+            </div>
+            <ol className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
+              {steps.map((x, i) => (
+                <li key={x.t} aria-current={i === cur ? "step" : undefined} className={`rounded-xl border p-3 ${i === cur ? "border-glow bg-[#fff6e0]" : "border-line/80 bg-panel2/50"}`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-extrabold ${x.done ? "bg-ok text-white" : i === cur ? "bg-glow text-[#1a1200]" : "bg-line text-dim"}`}>{x.done ? "✓" : i + 1}</span>
+                    <span className={`text-sm font-bold ${x.done ? "text-dim" : ""}`}>{x.t}</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-5 text-dim">{x.d}</p>
+                  {i === cur && x.tab !== "ops" && <button type="button" onClick={() => setTab(x.tab)} className="mt-1 text-xs font-bold text-glow2 underline xl:hidden">{x.tab === "audience" ? "관객" : "점주"} 화면 열기</button>}
+                </li>
+              ))}
+            </ol>
+            {data.phase === "failed" && <p className="mt-3 text-xs text-bad">이번 공연은 무산된 상태입니다. 아래 「확정 직전」을 누르면 다시 시작합니다.</p>}
+          </Card>
+
           <Card glow={data.phase === "confirmed"}>
             <Gauge need={data.gauge.need} have={data.gauge.have} total={data.gauge.total} phase={data.phase} litCount={data.gauge.litCount} />
-            <div className="mt-6"><Alley shops={data.shops.map((s) => ({ ...s, pledged: !!s.pledge }))} big /></div>
+            <div className="mt-6"><Alley shops={data.shops} big pending={waiting} /></div>
             {data.lighters.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {data.lighters.map((l, i) => <Tag key={i} tone="glow"><Icon name="bulb" /> 점등자 {l.nick} · 가게 {l.lit}곳</Tag>)}
@@ -54,62 +143,132 @@ export default function DemoPage() {
             )}
           </Card>
 
-          <Notice text={msg} />
+          <div className="flex flex-col gap-2 empty:hidden">
+            <Notice text={msg} />
+            <Notice text={ok} tone="ok" />
+          </div>
+
+          <Card>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-bold">자치구에 남는 숫자 <span className="font-normal text-dim">· 이 골목 · 실시간</span></h2>
+              <Link href={withAlley("/gu")} className="text-xs text-dim underline">자치구 대시보드</Link>
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line/80 bg-line/80 text-center">
+              <div className="bg-panel2/70 p-3">
+                <dt className="text-[0.6875rem] text-dim">골목 야간 영업률</dt>
+                <dd className={`mt-1 text-lg font-extrabold tabular-nums ${data.phase === "confirmed" ? "text-glow2" : ""}`}>{data.phase === "confirmed" ? pct(s.nightOpenRate) : "0%"}</dd>
+                <dd className="text-[0.6875rem] text-dim">{data.phase === "confirmed" ? `확정 ${s.lit}곳 ÷ ${s.shopCount}곳` : waiting ? `마감 때 ${pct(s.nightOpenRate)} 예정` : "확정 전"}</dd>
+              </div>
+              <div className="bg-panel2/70 p-3">
+                <dt className="text-[0.6875rem] text-dim">점포 확정률</dt>
+                <dd className={`mt-1 text-lg font-extrabold tabular-nums ${data.phase === "confirmed" ? "text-glow2" : ""}`}>{data.phase === "confirmed" ? pct(s.confirmRate) : "0%"}</dd>
+                <dd className="text-[0.6875rem] text-dim">약정 {s.pledged}곳 가운데</dd>
+              </div>
+              <div className="bg-panel2/70 p-3">
+                <dt className="text-[0.6875rem] text-dim">예상 추가 매출</dt>
+                <dd className={`mt-1 text-lg font-extrabold tabular-nums ${s.expected > 0 ? "text-glow2" : ""}`}>{won(s.expected)}</dd>
+                <dd className="text-[0.6875rem] text-dim">확정 예약 {s.confirmedCount - s.noShow}팀 × 앙코르 메뉴</dd>
+              </div>
+            </dl>
+          </Card>
 
           <PlatformRevenue live />
 
           <Card>
             <h2 className="text-sm font-bold">시연 조작</h2>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Btn kind="ghost" onClick={() => { run({ type: "reset", preset: "start" }); setFrames((f) => f + 1); }}>처음부터 (확정까지 3팀)</Btn>
-              <Btn kind="ghost" onClick={() => { run({ type: "reset", preset: "almost" }); setFrames((f) => f + 1); }}>확정 직전 (1팀 남음)</Btn>
-              <Btn kind="ghost" onClick={() => { run({ type: "reset", preset: "empty" }); setFrames((f) => f + 1); }}>예약 열림 직후</Btn>
+              <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "reset", preset: "almost", instant: true }, "확정 직전 상태로 바꿨어요. 즉시 확정이 켜졌습니다.", true)}>확정 직전 (1팀 남음)</Btn>
+              <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "reset", preset: "start", instant: true }, "처음 상태로 바꿨어요. 확정까지 3팀이 필요합니다.", true)}>처음부터 (확정까지 3팀)</Btn>
+              <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "reset", preset: "empty" }, "예약 열림 직후 상태로 바꿨어요. 두 곳만 약정했습니다.", true)}>예약 열림 직후</Btn>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Btn kind={data.instant ? "main" : "ghost"} onClick={() => run({ type: "instant", on: !data.instant })}>
+              <Btn disabled={busy || data.phase === "failed"} onClick={() => run({ type: "ghost" }, "가상 관객 1팀이 예약했어요.")}><Icon name="users" />가상 관객 1팀 추가</Btn>
+              <span className="text-xs leading-5 text-dim">혼자라면 이 버튼으로 나머지 팀을 채우세요. 점화 추천 가게에 2명 예약이 들어갑니다. 가게를 고르려면 아래 표의 「+1팀」.</span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              <Btn kind={data.instant ? "main" : "ghost"} disabled={busy} onClick={() => run({ type: "instant", on: !data.instant }, data.instant ? "즉시 확정을 껐어요. 마감 시각에 한 번에 확정합니다." : "즉시 확정을 켰어요.")}>
                 시연용 즉시 확정: {data.instant ? "켜짐" : "꺼짐"}
               </Btn>
-              <Btn kind="ghost" disabled={data.phase !== "open"} onClick={() => run({ type: "confirmNow" })}>마감 시각으로 넘기기 (전날 18시)</Btn>
+              <Btn kind="ghost" disabled={busy || !open} onClick={() => run({ type: "confirmNow" }, "마감 시각으로 넘겼어요.")}>마감 시각으로 넘기기 (전날 18시)</Btn>
+              <Tag tone={data.instant ? "glow" : "dim"}>{data.instant ? "지금: 조건이 맞는 순간 확정" : "지금: 마감 때 한 번에 확정"}</Tag>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed"} onClick={() => run({ type: "endNight", one: true }, "노쇼 1건이 생겼어요. 예약금은 가게에 지급됩니다.")}>노쇼 1건 발생</Btn>
+              <Btn kind="ghost" disabled={busy || data.phase !== "confirmed" || s.closed} onClick={() => run({ type: "endNight" }, "영업 종료(24시)로 넘겼어요. 오지 않은 예약은 미방문으로 정산됩니다.")}>영업 종료로 넘기기 (24시)</Btn>
+              {s.closed && <Tag>영업 종료 · 미방문 {s.noShow}건</Tag>}
             </div>
             <p className="mt-3 text-xs leading-5 text-dim">
               즉시 확정이 켜져 있으면 조건이 맞는 순간 바로 확정되고 예약금이 결제됩니다(모의). 끄면 실제처럼 마감 시각에 한 번에 확정합니다.
-              초기화하면 이 브라우저의 관객 예약도 새로 시작합니다.
+              「확정 직전」과 「처음부터」는 즉시 확정을 함께 켭니다. 초기화하면 양쪽 화면도 새로 시작합니다.
             </p>
           </Card>
 
           <Card>
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold">가게별 현황</h2>
-              <button onClick={() => setReveal(!reveal)} className="text-xs text-dim underline">{reveal ? "비공개 조건 가리기" : "비공개 조건 보기 (운영자)"}</button>
+              <button type="button" onClick={() => setReveal(!reveal)} className="text-xs text-dim underline">{reveal ? "비공개 조건 가리기" : "비공개 조건 보기 (운영자)"}</button>
             </div>
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-sm">
+              <table className="w-full min-w-[480px] text-sm">
                 <thead>
                   <tr className="text-left text-xs text-dim">
-                    <th className="py-1 font-normal">가게</th><th className="py-1 font-normal">조건 (N곳 / X건)</th><th className="py-1 text-right font-normal">예약</th><th className="py-1 text-right font-normal">상태</th>
+                    <th className="py-1 font-normal">가게</th><th className="py-1 font-normal">조건 (N곳 / X팀)</th><th className="py-1 text-right font-normal">예약</th><th className="py-1 text-right font-normal">상태</th><th className="py-1 text-right font-normal">가상 관객</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.shops.map((s) => (
-                    <tr key={s.id} className="border-t border-line">
-                      <td className="py-2 font-medium">{s.name} <span className="text-xs text-dim">{s.kind}</span></td>
-                      <td className="py-2 tabular-nums text-dim">{!s.pledge ? "약정 전" : reveal ? `${s.pledge.n}곳 / ${s.pledge.x}건` : "비공개"}</td>
-                      <td className="py-2 text-right tabular-nums">{s.count}/{s.seats}팀</td>
-                      <td className="py-2 text-right">{s.lit ? <Tag tone="glow">불 켜짐</Tag> : s.pickup ? <Tag tone="ok">포장 픽업</Tag> : <Tag>꺼짐</Tag>}</td>
+                  {data.shops.map((v) => (
+                    <tr key={v.id} className="border-t border-line">
+                      <td className="py-2 font-medium">{v.name} <span className="text-xs text-dim">{v.kind}</span></td>
+                      <td className="py-2 tabular-nums text-dim">{!v.pledged ? "약정 전" : reveal && v.pledge ? `${v.pledge.n}곳 / ${v.pledge.x}팀` : "비공개"}</td>
+                      <td className="py-2 text-right tabular-nums">{v.count}/{v.seats}팀{data.phase === "failed" && v.cancelled > 0 && <span className="ml-1 text-xs text-bad">취소 {v.cancelled}팀</span>}</td>
+                      <td className="py-2 text-right">
+                        {v.lit ? (open ? <span className="inline-flex rounded-full border border-glow px-2 py-0.5 text-[0.6875rem] font-medium text-glow2">확정 대기</span> : <Tag tone="glow">영업 확정</Tag>) : v.pickup ? <Tag tone="ok">포장 픽업</Tag> : <Tag>{!v.pledged ? "약정 전" : open ? "조건 대기" : "안 열어요"}</Tag>}
+                      </td>
+                      <td className="py-1 text-right">
+                        <button type="button" disabled={busy || !v.canAdd} onClick={() => run({ type: "ghost", shopId: v.id }, `${v.name}에 가상 관객 1팀이 예약했어요.`)} className="min-h-9 rounded-lg border border-line bg-panel px-2.5 text-xs font-bold text-ink hover:border-glow disabled:opacity-35">+1팀</button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {reveal && <p className="mt-2 text-xs leading-5 text-dim">시연이라 조건을 보여 줍니다. 실제 서비스에서는 점주 인증을 거친 본인 조건만 보이고, 묶음 계산은 서버에서만 합니다.</p>}
+          </Card>
+
+          <Card>
+            <h2 className="text-sm font-bold">{data.phase === "confirmed" ? "왜 이 가게들이 확정됐나" : waiting ? "왜 이 가게들이 확정 예정인가" : "확정 근거"} <span className="font-normal text-dim">· 서버가 계산한 묶음</span></h2>
+            {data.gauge.litCount > 0 ? (
+              <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+                {data.shops.filter((v) => v.lit).map((v) => (
+                  <li key={v.id} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg bg-panel2/70 px-3 py-2">
+                    <b>{v.name}</b>
+                    <span className="text-xs tabular-nums text-dim">
+                      {v.pledge ? <>함께 여는 가게 <b className="text-ink">{data.gauge.litCount}곳</b> ≥ 조건 {v.pledge.n}곳 · 예약 <b className="text-ink">{v.count}팀</b> ≥ 조건 {v.pledge.x}팀</> : <>예약 {v.count}팀 · 조건 충족</>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs leading-5 text-dim">아직 조건이 맞는 가게 묶음이 없습니다. 가게마다 「함께 여는 가게 수」와 「내 가게 예약 팀 수」 두 조건이 동시에 맞는 가장 큰 묶음을 서버가 찾습니다.</p>
+            )}
+            <h3 className="mt-4 text-xs font-bold text-dim">최근 기록</h3>
+            {data.log.length === 0 ? <p className="mt-1 text-xs text-dim">아직 조작한 기록이 없습니다.</p> : (
+              <ol className="mt-1.5 flex max-h-56 flex-col gap-1 overflow-y-auto text-xs leading-5">
+                {data.log.map((l, i) => (
+                  <li key={i} className="flex gap-2"><time className="shrink-0 tabular-nums text-dim">{new Date(l.t).toLocaleTimeString("ko-KR", { hour12: false })}</time><span className={/^(확정|무산)/.test(l.text) ? "font-bold text-glow2" : ""}>{l.text}</span></li>
+                ))}
+              </ol>
+            )}
           </Card>
 
           <Card>
             <h2 className="text-sm font-bold">휴대폰으로 직접 해 보기</h2>
+            <p className="mt-1 text-xs text-dim">QR로 열면 이 방({room})에 함께 들어옵니다.</p>
             <div className="mt-3 flex flex-wrap items-start gap-6">
               {origin && (
                 <>
-                  <figure className="flex flex-col items-center gap-1"><Qr text={`${origin}/audience`} size={130} /><figcaption className="text-xs text-dim">관객</figcaption></figure>
-                  <figure className="flex flex-col items-center gap-1"><Qr text={`${origin}/owner`} size={130} /><figcaption className="text-xs text-dim">점주</figcaption></figure>
+                  <figure className="flex flex-col items-center gap-1"><Qr text={origin + withAlley("/audience")} size={130} /><figcaption className="text-xs text-dim">관객 · <a href={withAlley("/audience")} target="_blank" rel="noreferrer" className="font-bold text-glow2 underline">이 기기에서 열기</a></figcaption></figure>
+                  <figure className="flex flex-col items-center gap-1"><Qr text={origin + withAlley("/owner")} size={130} /><figcaption className="text-xs text-dim">점주 · <a href={withAlley("/owner")} target="_blank" rel="noreferrer" className="font-bold text-glow2 underline">이 기기에서 열기</a></figcaption></figure>
                 </>
               )}
               {local && (
@@ -121,18 +280,21 @@ export default function DemoPage() {
           </Card>
         </div>
 
-        <Phone title="점주 화면" src="/owner" k={frames} />
+        <Phone title="점주 화면" src={ownerSrc} k={frames} show={tab === "owner"} />
       </div>
     </main>
   );
 }
 
-function Phone({ title, src, k }: { title: string; src: string; k: number }) {
+function Phone({ title, src, k, show }: { title: string; src: string; k: number; show: boolean }) {
+  // 주소가 바뀌어도(점화 추천 가게가 바뀌어도) 틀을 다시 띄우지 않도록 처음 주소를 붙잡아 둔다
+  const [fixed, setFixed] = useState({ k, src });
+  if (fixed.k !== k) setFixed({ k, src });
   return (
-    <div className="hidden xl:block">
-      <p className="mb-2 text-center text-sm font-bold text-dim">{title}</p>
-      <div className="overflow-hidden rounded-[2rem] border-4 border-[#151b30] bg-night">
-        <iframe key={k} src={src} title={title} className="h-[780px] w-full" />
+    <div className={`xl:block ${show ? "block" : "hidden"}`}>
+      <p className="mb-2 hidden text-center text-sm font-bold text-dim xl:block">{title}</p>
+      <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] border-4 border-[#151b30] bg-night xl:max-w-none">
+        <iframe key={k} src={fixed.src} title={title} className="h-[780px] w-full" />
       </div>
     </div>
   );

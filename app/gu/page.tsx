@@ -23,7 +23,7 @@ export default function GuPage() {
     { k: "골목 야간 영업률", v: pct(s.nightOpenRate), d: `확정 ${s.lit}곳 ÷ 골목 ${s.shopCount}곳`, goal: null },
     { k: "연장 참여 전환율", v: pct(s.joinRate), d: `약정 ${s.pledged}곳 ÷ 안내 ${s.shopCount}곳`, goal: "목표 40% 이상" },
     { k: "점포 확정률", v: pct(s.confirmRate), d: `확정 ${s.lit}곳 ÷ 약정 ${s.pledged}곳`, goal: "목표 60% 이상" },
-    { k: "이행률", v: s.confirmedCount ? pct(s.checkedIn / s.confirmedCount) : "–", d: `입장 ${s.checkedIn}건 ÷ 확정 예약 ${s.confirmedCount}건`, goal: "목표 90% 이상" },
+    { k: "이행률", v: !s.confirmedCount ? "–" : s.closed || s.checkedIn + s.noShow >= s.confirmedCount ? pct(s.checkedIn / s.confirmedCount) : "진행 중", d: s.confirmedCount && !(s.closed || s.checkedIn + s.noShow >= s.confirmedCount) ? `입장 ${s.checkedIn}팀 · 아직 ${s.confirmedCount - s.checkedIn - s.noShow}팀 남음 (영업 종료 뒤 확정)` : `입장 ${s.checkedIn}팀 ÷ 확정 예약 ${s.confirmedCount}팀`, goal: "목표 90% 이상" },
     { k: "예약", v: `${s.reservations}건`, d: `${s.people}명`, goal: "회당 24건 목표" },
     { k: "예약 손님 식대", v: won(s.paidTotal), d: `앱 결제 ${s.paidCount}건 (모의)`, goal: "회당 180만 원 이상" },
   ];
@@ -94,7 +94,7 @@ export default function GuPage() {
               {data.phase === "open" ? "예약·약정 받는 중" : data.phase === "confirmed" ? "연장영업 확정" : "무산"}
             </Tag>
           </div>
-          <Alley shops={data.shops.map((v) => ({ ...v, pledged: !!v.pledge }))} />
+          <Alley shops={data.shops} />
           {data.phase === "confirmed" && (
             <div className="mt-4 rounded-xl border border-glow/50 bg-glow/10 p-4">
               <p className="text-xs font-bold text-glow2">이 공연 한 번의 골목 효과</p>
@@ -125,7 +125,7 @@ export default function GuPage() {
                 <span>{v.name} <span className="text-xs text-dim">{v.kind}</span></span>
                 <span className="flex items-center gap-2 tabular-nums text-dim">
                   예약 {v.count}팀
-                  {v.lit ? <Tag tone="glow">영업</Tag> : v.pledge ? <Tag>약정</Tag> : <Tag>미참여</Tag>}
+                  {v.lit ? <Tag tone="glow">영업</Tag> : v.pledged ? <Tag>약정</Tag> : <Tag>미참여</Tag>}
                 </span>
               </li>
             ))}

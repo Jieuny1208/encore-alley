@@ -4,6 +4,9 @@ import {
 } from "./engine";
 import { ALLEYS, eventOf } from "./seed";
 
+/** 예약번호: 관객 입장 QR과 점주 예약 목록을 짝짓는 번호 */
+export const resNo = (id: string) => (id.startsWith("seed") ? `S-${id.slice(4).padStart(3, "0")}` : `A-${id.replace(/\D/g, "").padStart(3, "0")}`);
+
 const fin = (n: number) => (Number.isFinite(n) ? n : -1); // JSON에는 Infinity가 없어서 -1로 보낸다
 
 function gaugeOf(s: State) {
@@ -24,7 +27,7 @@ const mine = (r: Reservation, s: State) => {
   const shop = s.shops.find((v) => v.id === r.shopId)!;
   const deposit = r.party * DEPOSIT_PER_PERSON;
   return {
-    id: r.id, shopId: r.shopId, shopName: shop.name, menu: shop.menu, nick: r.nick, party: r.party, status: r.status,
+    id: r.id, no: resNo(r.id), shopId: r.shopId, shopName: shop.name, menu: shop.menu, nick: r.nick, party: r.party, status: r.status,
     lit: r.lit, checkedIn: r.checkedIn, bill: r.bill, paid: r.paid, deposit,
     due: r.bill == null ? null : Math.max(0, r.bill - deposit),
     movedFrom: r.movedFrom ? (s.shops.find((v) => v.id === r.movedFrom)?.name ?? null) : null,
@@ -52,6 +55,8 @@ export function audienceView(s: State, cid: string) {
     gauge: { need: g.need, have: g.have, total: g.total, moreNeed: g.moreNeed, litCount: g.lit.length },
     shops,
     mine: s.reservations.filter((r) => r.cid === cid && r.status !== "cancelled").map((r) => mine(r, s)),
+    // 무산됐을 때 취소된 내 예약 (결제 0원으로 남겨 보여 준다)
+    cancelled: s.phase === "failed" ? s.reservations.filter((r) => r.cid === cid && r.status === "cancelled").map((r) => ({ id: r.id, shopName: s.shops.find((v) => v.id === r.shopId)?.name ?? "", party: r.party })) : [],
     lighters: s.reservations.filter((r) => r.lit > 0 && r.status !== "cancelled").map((r) => ({ nick: r.nick, lit: r.lit })),
     updatedAt: s.updatedAt,
   };
@@ -67,11 +72,13 @@ export function ownerView(s: State, shopId: string) {
   const list = s.reservations
     .filter((r) => r.shopId === shop.id && r.status !== "cancelled")
     .map((r) => ({
-      id: r.id, nick: r.nick, party: r.party, status: r.status, checkedIn: r.checkedIn, noShow: r.noShow,
+      id: r.id, no: resNo(r.id), nick: r.nick, party: r.party, status: r.status, checkedIn: r.checkedIn, noShow: r.noShow,
       bill: r.bill, paid: r.paid, deposit: r.party * DEPOSIT_PER_PERSON,
     }));
   const paidTotal = list.filter((r) => r.paid).reduce((t, r) => t + (r.bill ?? 0), 0);
   const noShowTotal = list.filter((r) => r.noShow).reduce((t, r) => t + r.deposit, 0);
+  // 손익은 이 가게 앙코르 메뉴 가격으로 계산한다. 상권 평균(CARD.ticket)은 비교값으로만 싣는다
+  const mine = { ...CARD, ticket: shop.menuPrice > 0 ? shop.menuPrice : CARD.ticket };
   return {
     role: "owner" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant,
     shop: { id: shop.id, name: shop.name, kind: shop.kind, seats: shop.seats, menu: shop.menu, menuPrice: shop.menuPrice, pledge: shop.pledge, pickup: shop.pickup },
@@ -81,8 +88,8 @@ export function ownerView(s: State, shopId: string) {
     relax: s.phase === "open" ? relaxOptions(s.shops, counts, shop.id) : [],
     reservations: list,
     card: {
-      ...CARD, recommendX: breakEvenTeams(),
-      rows: [0, 1, 2, 3, 4].map((n) => ({ teams: n, sales: n * CARD.ticket, net: netIncome(n) })),
+      ...mine, recommendX: breakEvenTeams(mine), areaTicket: CARD.ticket, areaNet2: netIncome(2),
+      rows: [0, 1, 2, 3, 4].map((n) => ({ teams: n, sales: n * mine.ticket, net: netIncome(n, mine) })),
     },
     settle: {
       paidTotal, noShowTotal,
@@ -94,19 +101,24 @@ export function ownerView(s: State, shopId: string) {
 }
 
 /** 운영·시연·자치구 화면: 전체 */
-export function adminView(s: State, store: string) {
+export function adminView(s: State, store: string, reveal = false) {
   const counts = countByShop(s);
   const g = gaugeOf(s);
   const pledged = s.shops.filter((v) => v.pledge).length;
   const active = s.reservations.filter((r) => r.status === "held" || r.status === "confirmed");
   const confirmedRes = s.reservations.filter((r) => r.status === "confirmed");
   const paid = confirmedRes.filter((r) => r.paid);
+  const rec = s.phase === "open" ? recommend(s.shops, counts) : [];
+  const price = (id: string) => s.shops.find((v) => v.id === id)?.menuPrice ?? 0;
   return {
     role: "admin" as const, event: eventOf(s.alley), phase: s.phase, instant: s.instant, store,
     gauge: { need: g.need, have: g.have, total: g.total, moreNeed: g.moreNeed, litCount: g.lit.length },
     shops: s.shops.map((v) => ({
-      id: v.id, name: v.name, kind: v.kind, seats: v.seats, pledge: v.pledge, count: counts[v.id] ?? 0,
-      lit: g.lit.includes(v.id), pickup: v.pickup,
+      id: v.id, name: v.name, kind: v.kind, seats: v.seats, pledged: !!v.pledge, pledge: reveal ? v.pledge : null, count: counts[v.id] ?? 0,
+      lit: g.lit.includes(v.id), pickup: v.pickup, menuPrice: v.menuPrice,
+      grows: rec.find((x) => x.shopId === v.id)?.grows ?? 0,
+      cancelled: s.reservations.filter((r) => r.shopId === v.id && r.status === "cancelled").length,
+      canAdd: (s.phase === "open" ? !!v.pledge : s.phase === "confirmed" && s.confirmedShopIds.includes(v.id)) && (counts[v.id] ?? 0) < v.seats,
     })),
     lighters: s.reservations.filter((r) => r.lit > 0 && r.status !== "cancelled").map((r) => ({ nick: r.nick, lit: r.lit })),
     stats: {
@@ -122,7 +134,13 @@ export function adminView(s: State, store: string) {
       checkedIn: confirmedRes.filter((r) => r.checkedIn).length,
       confirmedCount: confirmedRes.length,
       needMove: s.reservations.filter((r) => r.status === "needs_move").length,
+      billed: confirmedRes.filter((r) => r.bill != null).length,
+      noShow: confirmedRes.filter((r) => r.noShow).length,
+      // 예상 추가 매출: 확정 예약이 앙코르 메뉴를 한 번씩 먹는다고 볼 때 (청구된 식대가 있으면 그 값)
+      expected: confirmedRes.filter((r) => !r.noShow).reduce((t, r) => t + (r.bill ?? price(r.shopId)), 0),
+      closed: !!s.closed,
     },
+    log: [...(s.log ?? [])].reverse(),
     updatedAt: s.updatedAt,
   };
 }

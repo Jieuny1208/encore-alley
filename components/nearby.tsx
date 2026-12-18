@@ -18,6 +18,7 @@ const far = (m: number) => (m < 1000 ? `${Math.max(50, Math.round(m / 50) * 50)}
 export function Nearby({ data, alley, max = 3, title = "오늘 주변에서 열리는 실제 행사" }: { data: EventsData | null; alley: string; max?: number; title?: string }) {
   if (!data) return <p className="mt-3 text-xs text-dim">오늘 주변 행사 불러오는 중…</p>;
   const list = data.byAlley[alley] ?? [];
+  const all = data.totals?.[alley]?.all ?? list.length; // 첫 화면·지도와 같은 기준 (1.5km 안 전체)
   if (!data.ok && list.length === 0) return <p className="mt-3 text-xs text-dim">오늘 주변 행사를 불러오지 못했습니다.</p>;
   if (list.length === 0) return <p className="mt-3 text-xs text-dim">오늘 1.5km 안에서 열리는 등록 행사가 없습니다.</p>;
   return (
@@ -32,7 +33,7 @@ export function Nearby({ data, alley, max = 3, title = "오늘 주변에서 열�
           </li>
         ))}
       </ul>
-      {list.length > max && <p className="mt-1.5 text-[0.6875rem] text-dim">외 {list.length - max}건</p>}
+      <p className="mt-1.5 text-[0.6875rem] text-dim">{all > Math.min(max, list.length) ? `외 ${all - Math.min(max, list.length)}건 · ` : ""}1.5km 안 오늘 모두 {all}건 (전시·낮 행사 포함)</p>
     </div>
   );
 }

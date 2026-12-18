@@ -10,8 +10,12 @@ import { ProfitCalc } from "@/components/calc";
 export default function OwnerPage() {
   useRole("owner");
   const [shopId, setShopId, ready] = useStored("encore.shop" + (currentAlley() ? "." + currentAlley() : ""));
+  // 체험 화면은 ?shop= 으로 가게를 정해 연다. 직접 다른 가게를 고르면 그때부터는 고른 가게를 따른다
+  const [linked, setLinked] = useState<string | null>(null);
+  useEffect(() => setLinked(new URLSearchParams(window.location.search).get("shop")), []);
   if (!ready) return <Shell title="점주 화면"><Loading /></Shell>;
-  return shopId ? <Board shopId={shopId} leave={() => setShopId(null)} /> : <PickShop pick={setShopId} />;
+  const id = linked ?? shopId;
+  return id ? <Board shopId={id} leave={() => { setLinked(null); setShopId(null); }} /> : <PickShop pick={(v) => { setLinked(null); setShopId(v); }} />;
 }
 
 function PickShop({ pick }: { pick: (id: string) => void }) {
@@ -29,9 +33,9 @@ function PickShop({ pick }: { pick: (id: string) => void }) {
           </li>
           {data.shops.map((s) => (
             <li key={s.id}>
-              <button onClick={() => pick(s.id)} className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-line bg-panel px-4 text-left">
+              <button type="button" onClick={() => pick(s.id)} className="flex min-h-14 w-full items-center justify-between rounded-2xl border border-line bg-panel px-4 text-left">
                 <span className="font-bold">{s.name} <span className="ml-1 text-xs font-normal text-dim">{s.kind}</span></span>
-                {s.pledged ? <Tag tone="glow">약정 중</Tag> : <Tag>약정 전</Tag>}
+                {!s.pledged ? <Tag>약정 전</Tag> : data.phase === "confirmed" ? (s.lit ? <Tag tone="glow">영업 확정</Tag> : <Tag>미확정</Tag>) : data.phase === "failed" ? <Tag>무산</Tag> : s.lit ? <Tag tone="glow">조건 충족</Tag> : <Tag tone="ok">약정 중</Tag>}
               </button>
             </li>
           ))}
@@ -102,8 +106,8 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
         : !shop.pledge
           ? { t: "아직 약정 전이에요", d: "아래에서 조건을 정하면 관객 예약을 받을 수 있어요.", glow: false }
           : data.inBundle
-            ? { t: "조건 충족 · 불 켜짐", d: `지금 마감하면 가게 ${data.litCount}곳이 함께 열어요.`, glow: true }
-            : { t: "조건을 기다리는 중", d: `예약 ${data.count}/${shop.pledge.x}건 · 함께 여는 가게 ${data.litCount}/${shop.pledge.n}곳`, glow: false };
+            ? { t: "조건 충족 · 확정 대기", d: `마감(${data.event.deadline}) 때 가게 ${data.litCount}곳이 함께 확정돼요.`, glow: true }
+            : { t: "조건을 기다리는 중", d: `예약 ${data.count}/${shop.pledge.x}팀 · 함께 여는 가게 ${data.litCount}/${shop.pledge.n}곳`, glow: false };
 
   return (
     <Shell title={shop.name} sub={`점주 화면 · ${data.event.venue} ${data.event.title}`}>
@@ -126,7 +130,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
         {data.relax.length > 0 && (
           <Card glow className="order-1">
             <Tag tone="glow">문턱 완화 제안</Tag>
-            <p className="mt-2 text-sm">조건을 1만 낮추면 지금 바로 내 가게가 묶음에 들어가요.</p>
+            <p className="mt-2 text-sm">조건을 한 단계만 낮추면 지금 바로 내 가게가 묶음에 들어가요.</p>
             <div className="mt-3 flex flex-col gap-2">
               {data.relax.map((r) => (
                 <Btn
@@ -139,7 +143,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                     run({ type: "pledge", shopId, ...p }, "조건을 낮췄어요.");
                   }}
                 >
-                  {r.field === "n" ? `함께 여는 가게 ${r.to}곳 이상으로 낮추기` : `내 가게 예약 ${r.to}건 이상으로 낮추기`}
+                  {r.field === "n" ? `함께 여는 가게 ${shop.pledge!.n}곳 → ${r.to}곳으로 낮추기` : `내 가게 예약 ${shop.pledge!.x}팀 → ${r.to}팀으로 낮추기`}
                 </Btn>
               ))}
             </div>
@@ -148,7 +152,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
 
         <Card className="order-3">
           <h2 className="text-sm font-bold">손익 카드 · 연장영업 2시간<Help k="실수령" /></h2>
-          <p className="mt-1 text-xs text-dim">건당 결제액 {won(card.ticket)} (광화문역 상권 21~24시) 기준 실수령</p>
+          <p className="mt-1 text-xs text-dim">내 앙코르 메뉴 {won(card.ticket)} 기준 실수령 · 1팀이 메뉴 하나를 주문한다고 봤어요</p>
           <table className="mt-3 w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-dim"><th className="pb-1 font-normal">예약</th><th className="pb-1 text-right font-normal">매출</th><th className="pb-1 text-right font-normal">실수령</th></tr>
@@ -164,14 +168,19 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
             </tbody>
           </table>
           <p className="mt-3 text-xs leading-5 text-dim">
-            권장 문턱: 예약 {card.recommendX}건 이상 (손익분기). 비용은 근무자 1명 야간 가산 {won(card.labor)}, 공과금 {won(card.utility)}, 식재료 {Math.round(card.costRate * 100)}%, 수수료 {Math.round(card.feeRate * 100)}%로 계산했어요(가정 포함). 예약 없이 오는 현장 손님 매출은 넣지 않았어요.
+            권장 문턱: 예약 {card.recommendX}팀 이상 (손익분기). 상권 평균 결제액 {won(card.areaTicket)}(광화문역 상권 21~24시)으로 보면 2팀에 {man(card.areaNet2)}입니다. 비용은 근무자 1명 야간 가산 {won(card.labor)}, 공과금 {won(card.utility)}, 식재료 {Math.round(card.costRate * 100)}%, 수수료 {Math.round(card.feeRate * 100)}%로 계산했어요(가정 포함). 예약 없이 오는 현장 손님 매출은 넣지 않았어요.
           </p>
+          {shop.pledge && shop.pledge.x < card.recommendX && (
+            <p className="mt-3 rounded-lg bg-bad/10 px-3 py-2 text-xs leading-5 text-bad">
+              지금 약정한 문턱({shop.pledge.x}팀)은 손익분기({card.recommendX}팀)보다 낮아요. 이 메뉴 가격이면 {shop.pledge.x}팀일 때 {man(card.rows[Math.min(shop.pledge.x, 4)].net)}입니다. 문턱을 {card.recommendX}팀으로 올리거나 메뉴 가격을 살펴보세요.
+            </p>
+          )}
         </Card>
 
         <Card className="order-3">
           <h2 className="text-sm font-bold">손익 계산기 · 내 가게 숫자로<Help k="손익분기" /></h2>
-          <p className="mt-1 text-xs text-dim">막대를 움직여 몇 건이 모이면 열 만한지 확인하세요.</p>
-          <ProfitCalc base={card} seats={shop.seats} current={data.count} onUse={(v) => { setX(v); setOk(`예약 건수 조건을 ${v}건으로 맞췄어요. 아래에서 약정을 눌러 등록하세요.`); }} />
+          <p className="mt-1 text-xs text-dim">막대를 움직여 몇 팀이 모이면 열 만한지 확인하세요.</p>
+          <ProfitCalc base={card} seats={shop.seats} current={data.count} onUse={(v) => { setX(v); setOk(`예약 조건을 ${v}팀으로 맞췄어요. 아래에서 약정을 눌러 등록하세요.`); }} />
         </Card>
 
         <Card className="order-3">
@@ -183,7 +192,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
               <Stepper value={n} set={setN} min={1} max={data.shopCount} label="가게 수" />
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm">내 가게 예약이 <b className="text-glow2">{x}건</b> 이상이면 연다<Help k="문턱" /></span>
+              <span className="text-sm">내 가게 예약이 <b className="text-glow2">{x}팀</b> 이상이면 연다<Help k="문턱" /><Help k="팀" /></span>
               <Stepper value={x} set={setX} min={1} max={shop.seats} label="예약 건수" />
             </div>
             <label className="flex flex-col gap-1.5 text-sm">
@@ -221,13 +230,13 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
         )}
 
         <Card className={open ? "order-last" : "order-2"}>
-          <h2 className="text-sm font-bold">예약 {data.reservations.length}건</h2>
+          <h2 className="text-sm font-bold">예약 {data.reservations.length}팀</h2>
           {data.reservations.length === 0 && <p className="mt-2 text-sm text-dim">아직 예약이 없어요.</p>}
           <ul className="mt-2 flex flex-col divide-y divide-line">
             {data.reservations.map((r) => (
               <li key={r.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold">{r.nick} · {r.party}명</span>
+                  <span className="text-sm font-bold"><span className="mr-1.5 rounded bg-panel2 px-1.5 py-0.5 text-xs font-medium tabular-nums text-dim">{r.no}</span>{r.nick} · {r.party}명</span>
                   <span className="flex gap-1">
                     {r.status === "held" && <Tag>확정 전</Tag>}
                     {r.status === "needs_move" && <Tag tone="bad">변경 안내 중</Tag>}
@@ -249,12 +258,13 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
                           inputMode="numeric"
                           className="min-h-11 w-28 rounded-xl border border-line bg-night px-3 text-right text-base tabular-nums"
                         />
-                        <Btn disabled={busy} onClick={() => run({ type: "bill", shopId, resId: r.id, amount: Number(bills[r.id] ?? r.bill ?? card.ticket) }, "식대를 청구했어요. 관객 화면에 결제 버튼이 떠요.")}>
+                        <Btn disabled={busy || !r.checkedIn} onClick={() => run({ type: "bill", shopId, resId: r.id, amount: Number(bills[r.id] ?? r.bill ?? card.ticket) }, "식대를 청구했어요. 관객 화면에 결제 버튼이 떠요.")}>
                           {r.bill == null ? "식대 청구" : "다시 청구"}
                         </Btn>
                       </>
                     )}
                     {!r.checkedIn && <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "noshow", shopId, resId: r.id })}>{r.noShow ? "미방문 취소" : "미방문"}</Btn>}
+                    {!r.checkedIn && !r.noShow && <p className="w-full text-xs text-dim">식대 청구는 입장을 확인한 뒤에 할 수 있어요.</p>}
                   </div>
                 )}
               </li>

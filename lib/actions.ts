@@ -1,5 +1,5 @@
 import {
-  computeBundle, confirm, countByShop, type Reservation, type State,
+  computeBundle, confirm, countByShop, recommend, type Reservation, type State,
 } from "./engine";
 import { makeState, type Preset } from "./seed";
 
@@ -16,7 +16,11 @@ export type Action =
   | { type: "noshow"; shopId: string; resId: string }
   | { type: "confirmNow" }
   | { type: "instant"; on: boolean }
-  | { type: "reset"; preset: Preset };
+  | { type: "reset"; preset: Preset; instant?: boolean }
+  // 시연용: 가상 관객 1팀을 넣는다 (가게를 안 고르면 점화 추천 가게로)
+  | { type: "ghost"; shopId?: string }
+  // 시연용: 영업 종료(24시). 오지 않은 확정 예약을 미방문으로 넘긴다. one 이면 한 건만
+  | { type: "endNight"; one?: boolean };
 
 export class ActionError extends Error {}
 const fail = (m: string): never => {
@@ -129,7 +133,8 @@ export function apply(state: State, a: Action, now: number): State {
       const r = resOf(a.resId);
       if (r.shopId !== a.shopId || r.status !== "confirmed") fail("확정된 예약이 아니에요.");
       if (r.paid) fail("이미 결제된 예약이에요.");
-      patchRes(r.id, { bill: int(a.amount, 1000, 2000000, "식대"), checkedIn: true, noShow: false });
+      if (!r.checkedIn) fail("입장을 확인한 뒤에 식대를 청구할 수 있어요.");
+      patchRes(r.id, { bill: int(a.amount, 1000, 2000000, "식대") });
       break;
     }
     case "noshow": {
@@ -148,7 +153,28 @@ export function apply(state: State, a: Action, now: number): State {
       s = { ...s, instant: !!a.on };
       break;
     case "reset":
-      return { ...makeState(["start", "almost", "empty"].includes(a.preset) ? a.preset : "start", s.alley), instant: s.instant, updatedAt: now };
+      return { ...makeState(["start", "almost", "empty"].includes(a.preset) ? a.preset : "start", s.alley), instant: typeof a.instant === "boolean" ? a.instant : s.instant, updatedAt: now };
+    case "ghost": {
+      if (s.phase === "failed") fail("이번 공연은 연장영업이 성사되지 않았어요.");
+      const counts = countByShop(s);
+      const free = (id: string) => shopOf(id).seats - (counts[id] ?? 0) > 0;
+      const target = a.shopId
+        ? shopOf(a.shopId).id
+        : s.phase === "open"
+          ? (recommend(s.shops, counts)[0]?.shopId ?? s.shops.find((v) => v.pledge && free(v.id))?.id)
+          : s.confirmedShopIds.find(free);
+      if (!target) fail("가상 관객을 넣을 가게가 없어요.");
+      const n = s.reservations.filter((r) => r.cid.startsWith("ghost-")).length + 1;
+      return apply(s, { type: "reserve", cid: `ghost-${s.seq + 1}`, nick: `가상 관객 ${n}`, shopId: target!, party: 2 }, now);
+    }
+    case "endNight": {
+      if (s.phase !== "confirmed") fail("골목이 확정된 뒤에 쓸 수 있어요.");
+      const left = s.reservations.filter((r) => r.status === "confirmed" && !r.checkedIn && !r.paid && !r.noShow);
+      if (a.one && left.length === 0) fail("미방문으로 넘길 예약이 없어요.");
+      const ids = new Set((a.one ? left.slice(0, 1) : left).map((r) => r.id));
+      s = { ...s, closed: a.one ? s.closed : true, reservations: s.reservations.map((r) => (ids.has(r.id) ? { ...r, noShow: true } : r)) };
+      break;
+    }
     default:
       fail("알 수 없는 요청이에요.");
   }
@@ -156,4 +182,35 @@ export function apply(state: State, a: Action, now: number): State {
   // 시연용 즉시 확정: 조건이 맞는 순간 바로 확정하고 예약금을 결제한다
   if (s.phase === "open" && s.instant && computeBundle(s.shops, countByShop(s)).length > 0) s = confirm(s);
   return s;
+}
+
+/** 방금 한 조작을 한 줄 기록으로. 확정·무산처럼 골목 상태가 바뀌면 그 근거도 함께 적는다 */
+export function describe(prev: State, next: State, a: Action): string[] {
+  const name = (id?: string) => next.shops.find((v) => v.id === id)?.name ?? "가게";
+  const res = (id: string) => next.reservations.find((r) => r.id === id) ?? prev.reservations.find((r) => r.id === id);
+  const out: string[] = [];
+  switch (a.type) {
+    case "reserve": out.push(`${a.nick || "관객"} · ${name(a.shopId)} ${a.party}명 예약`); break;
+    case "ghost": { const r = next.reservations[next.reservations.length - 1]; if (r) out.push(`${r.nick} · ${name(r.shopId)} ${r.party}명 예약`); break; }
+    case "cancel": out.push("예약 1건 취소"); break;
+    case "move": out.push(`예약을 ${name(a.shopId)}(으)로 옮김`); break;
+    case "pledge": out.push(`${name(a.shopId)} 약정 · 조건 변경`); break;
+    case "unpledge": out.push(`${name(a.shopId)} 약정 철회`); break;
+    case "pickup": out.push(`${name(a.shopId)} 포장 픽업 ${a.on ? "참여" : "해제"}`); break;
+    case "checkin": out.push(`${name(a.shopId)} · ${res(a.resId)?.nick ?? "관객"} 입장 확인`); break;
+    case "bill": out.push(`${name(a.shopId)} · 식대 ${a.amount.toLocaleString("ko-KR")}원 청구`); break;
+    case "pay": out.push("관객이 식대 결제 (예약금 차감)"); break;
+    case "noshow": out.push(`${name(a.shopId)} · 미방문 처리`); break;
+    case "endNight": out.push(a.one ? "노쇼 1건 발생 · 예약금은 가게에 지급" : "영업 종료(24시) · 오지 않은 예약은 미방문 정산"); break;
+    case "instant": out.push(`즉시 확정 ${a.on ? "켬" : "끔"}`); break;
+    case "confirmNow": out.push("마감 시각으로 넘김"); break;
+    case "reset": return ["시연 상태 초기화"];
+  }
+  if (prev.phase === "open" && next.phase === "confirmed") {
+    const c = countByShop(next);
+    const lit = next.confirmedShopIds;
+    out.push(`확정 · 가게 ${lit.length}곳: ${lit.map((id) => `${name(id)} ${c[id] ?? 0}팀`).join(", ")} — 각 가게의 「함께 여는 가게 수」와 「예약 팀 수」 조건이 모두 맞음`);
+  }
+  if (prev.phase === "open" && next.phase === "failed") out.push("무산 · 조건이 맞는 가게 묶음이 없어 예약 전부 자동 취소 (결제 0원)");
+  return out;
 }

@@ -4,9 +4,23 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { Help } from "./term";
+import { isEmbed } from "@/lib/client";
 import { SiteFooter, SiteHeader, TabBar } from "./site";
 
 export function Shell({ title, sub, children, action }: { title: string; sub?: string; children: React.ReactNode; back?: string | null; action?: React.ReactNode }) {
+  const [embed, setEmbed] = useState(false);
+  useEffect(() => setEmbed(isEmbed()), []);
+  // 체험 화면의 폰 틀 안: 메뉴 없이 내용만
+  if (embed)
+    return (
+      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-5">
+        <div className="mb-5">
+          <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          {sub && <p className="mt-1 text-sm text-dim">{sub}</p>}
+        </div>
+        {children}
+      </main>
+    );
   return (
     <>
       <SiteHeader />
@@ -65,19 +79,20 @@ export function Tag({ children, tone = "dim" }: { children: React.ReactNode; ton
 }
 
 /** 골목 그림: 조건이 맞은 가게에 불이 켜진다 */
-export function Alley({ shops, big = false }: { shops: { id: string; name: string; lit: boolean; pledged?: boolean }[]; big?: boolean }) {
+/** pending: 조건은 맞았지만 마감 전(확정 대기). 불은 켜지 않고 테두리만 주황으로 */
+export function Alley({ shops, big = false, pending = false }: { shops: { id: string; name: string; lit: boolean; pledged?: boolean }[]; big?: boolean; pending?: boolean }) {
   return (
     <div className={`grid gap-1.5 ${big ? (shops.length <= 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4 sm:grid-cols-8") : shops.length <= 6 ? "grid-cols-6" : "grid-cols-8"}`} role="img" aria-label={`가게 ${shops.length}곳 중 ${shops.filter((s) => s.lit).length}곳에 불이 켜짐`}>
       {shops.map((s) => (
         <div key={s.id} className="flex flex-col items-center gap-1">
           <div
             className={`relative w-full overflow-hidden rounded-t-md border-x border-t ${big ? "h-24" : "h-11"} ${
-              s.lit ? "lit-on border-glow bg-gradient-to-b from-[#ffd98a] to-[#ff9d1f] shadow-[0_0_24px_rgba(255,181,58,0.75)]" : "border-line bg-[#e3e7f2]"
+              s.lit ? (pending ? "border-2 border-glow bg-[#fff3d6]" : "lit-on border-glow bg-gradient-to-b from-[#ffd98a] to-[#ff9d1f] shadow-[0_0_24px_rgba(255,181,58,0.75)]") : "border-line bg-[#e3e7f2]"
             }`}
           >
-            <div className={`absolute inset-x-0 top-0 ${big ? "h-3" : "h-1.5"} ${s.lit ? "bg-[#b3530a]" : "bg-[#c5cce0]"}`} />
+            <div className={`absolute inset-x-0 top-0 ${big ? "h-3" : "h-1.5"} ${s.lit ? (pending ? "bg-[#f0c070]" : "bg-[#b3530a]") : "bg-[#c5cce0]"}`} />
             <div
-              className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-sm ${big ? "h-10 w-6" : "h-4 w-2.5"} ${s.lit ? "bg-[#7a3a05]" : s.pledged === false ? "bg-[#d3d9e8]" : "bg-[#222c4d]"}`}
+              className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-sm ${big ? "h-10 w-6" : "h-4 w-2.5"} ${s.lit && !pending ? "bg-[#7a3a05]" : s.pledged === false ? "bg-[#d3d9e8]" : "bg-[#222c4d]"}`}
             />
           </div>
           {big && <span className={`w-full truncate text-center text-[0.6875rem] ${s.lit ? "font-bold text-glow2" : "text-dim"}`}>{s.name}</span>}
@@ -97,7 +112,7 @@ export function Gauge({ need, have, total, phase, litCount }: { need: number; ha
       : phase === "failed"
         ? "이번 공연은 성사되지 않았어요"
         : need === 0
-          ? `조건 충족 · 지금 가게 ${litCount}곳이 켜져요`
+          ? `조건 충족 · 마감 때 가게 ${litCount}곳 확정 예정`
           : need < 0
             ? "약정한 가게를 기다리는 중"
             : `확정까지 ${need}팀`;
@@ -105,7 +120,7 @@ export function Gauge({ need, have, total, phase, litCount }: { need: number; ha
     <div>
       <div className="mb-2 flex items-end justify-between">
         <span className={`text-2xl font-extrabold ${lit && phase !== "failed" ? "text-glow2" : "text-ink"}`}>{label}{phase === "open" && need > 0 && <Help k="확정까지" />}</span>
-        {phase === "open" && need > 0 && <span className="text-xs text-dim">{have}/{total}팀</span>}
+        {phase === "open" && need > 0 && <span className="shrink-0 text-xs text-dim">첫 점등 묶음 {have}/{total}팀<Help k="첫 점등 묶음" /></span>}
       </div>
       <div className="h-3 overflow-hidden rounded-full bg-panel2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="점등 게이지">
         <div
@@ -147,7 +162,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       <div role="dialog" aria-modal="true" aria-label={title} className="rise max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-line bg-panel p-5 md:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-bold">{title}</h2>
-          <button onClick={onClose} aria-label="닫기" className="grid h-9 w-9 place-items-center rounded-full bg-panel2 text-dim"><Icon name="close" /></button>
+          <button type="button" onClick={onClose} aria-label="닫기" className="grid h-9 w-9 place-items-center rounded-full bg-panel2 text-dim"><Icon name="close" /></button>
         </div>
         {children}
       </div>
@@ -171,9 +186,9 @@ export function Loading({ error }: { error?: string | null }) {
 export function Stepper({ value, set, min, max, label }: { value: number; set: (n: number) => void; min: number; max: number; label: string }) {
   return (
     <div className="flex items-center gap-3">
-      <button aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => set(value - 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel2 text-xl">−</button>
+      <button type="button" aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => set(value - 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel2 text-xl">−</button>
       <span className="w-10 text-center text-2xl font-extrabold tabular-nums" aria-live="polite">{value}</span>
-      <button aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => set(value + 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel2 text-xl">+</button>
+      <button type="button" aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => set(value + 1)} className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel2 text-xl">+</button>
     </div>
   );
 }

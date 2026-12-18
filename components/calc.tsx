@@ -10,7 +10,7 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
   const [ticket, setTicket] = useState(base.ticket);
   const [staff, setStaff] = useState(1);
   const [cost, setCost] = useState(Math.round(base.costRate * 100));
-  const [teams, setTeams] = useState(Math.max(1, Math.min(current, 8)));
+  const [teams, setTeams] = useState(Math.min(current, 8));
 
   const perTeam = ticket * (1 - cost / 100 - base.feeRate);
   const fixed = base.labor * staff + base.utility;
@@ -19,10 +19,10 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
   const usable = even !== null && even <= seats;
 
   const rows = [
-    { k: "예약 한 건의 결제액", v: won(ticket), min: 20000, max: 200000, step: 2000, val: ticket, set: setTicket },
+    { k: "예약 한 팀의 결제액", v: won(ticket), min: 20000, max: 200000, step: 2000, val: ticket, set: setTicket },
     { k: "연장 시간 근무자", v: `${staff}명 · ${won(base.labor * staff)}`, min: 1, max: 4, step: 1, val: staff, set: setStaff },
     { k: "식재료 원가율", v: `${cost}%`, min: 20, max: 60, step: 1, val: cost, set: setCost },
-    { k: "들어온 예약", v: `${teams}건`, min: 0, max: 12, step: 1, val: teams, set: setTeams },
+    { k: "모일 예약 (가정)", v: `${teams}팀`, min: 0, max: 12, step: 1, val: teams, set: setTeams },
   ];
   return (
     <div>
@@ -45,13 +45,13 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
         </div>
         <div className="rounded-xl bg-panel2 p-3">
           <p className="text-[0.6875rem] text-dim">손익분기</p>
-          <p className="mt-0.5 text-xl font-extrabold tabular-nums">{even === null ? "–" : `예약 ${even}건`}</p>
+          <p className="mt-0.5 text-xl font-extrabold tabular-nums">{even === null ? "–" : `예약 ${even}팀`}</p>
           <p className="mt-0.5 text-[0.6875rem] text-dim">{even === null ? "이 조건에서는 남지 않아요" : "이만큼 모이면 손해가 없어요"}</p>
         </div>
       </div>
       {usable && (
         <Btn className="mt-3 w-full" onClick={() => onUse(even)}>
-          내 조건을 예약 {even}건 이상으로 맞추기
+          내 조건을 예약 {even}팀 이상으로 맞추기
         </Btn>
       )}
       {even !== null && !usable && <p className="mt-3 text-xs text-bad">손익분기가 내 가게 좌석({seats}팀)보다 많아요. 근무자 수나 결제액을 다시 살펴보세요.</p>}

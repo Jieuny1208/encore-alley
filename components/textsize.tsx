@@ -29,6 +29,3 @@ export function TextSize() {
     </button>
   );
 }
-
-/** 화면이 그려지기 전에 저장된 글자 크기를 적용한다 (깜빡임 방지) */
-export const TEXT_SIZE_BOOT = `try{var s=[100,115,130][Number(localStorage.getItem("${KEY}"))||0];if(s&&s!==100)document.documentElement.style.fontSize=s+"%"}catch(e){}`;

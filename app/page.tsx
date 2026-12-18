@@ -235,7 +235,7 @@ export default function Home() {
               <div className="bg-panel2/70 p-4">
                 <dt className="text-xs font-medium text-dim">오늘 주변에서 열리는 행사</dt>
                 <dd className="mt-1 text-2xl font-extrabold tracking-tight">{near === undefined ? "–" : `${near}건`}</dd>
-                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">1.5km 안, 서울시 문화행사 정보(실시간)</dd>
+                <dd className="mt-0.5 text-[0.6875rem] leading-5 text-dim">1.5km 안 전체(전시·낮 행사 포함), 서울시 문화행사 정보(실시간)</dd>
               </div>
               <div className="bg-panel2/70 p-4">
                 <dt className="text-xs font-medium text-dim">운영 계획</dt>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRole } from "@/lib/client";
 import { Icon, Mark } from "./icons";
 import { TextSize } from "./textsize";
+import { ThemeToggle } from "./theme";
 
 const MINE = {
   audience: { href: "/audience", t: "예약", icon: "ticket" },
@@ -48,6 +49,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <TextSize />
           {role ? (
             <Link href="/?role=choose" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">

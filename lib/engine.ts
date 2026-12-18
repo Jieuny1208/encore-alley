@@ -46,6 +46,8 @@ export type State = {
   confirmedShopIds: string[];
   seq: number;
   updatedAt: number;
+  closed?: boolean; // 시연에서 '영업 종료'로 넘겼는지
+  log?: { t: number; text: string }[]; // 최근 기록 (확정 근거를 보여 주는 데 쓴다)
 };
 
 export const DEPOSIT_PER_PERSON = 5000;

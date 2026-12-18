@@ -20,10 +20,27 @@ export const chooseAlley = (id: string) => {
     window.localStorage.setItem(ALLEY_KEY, id);
   } catch {}
 };
-/** 다른 골목을 보고 있으면 주소에 골목을 붙인다 */
+const ROOM_KEY = "encore.room";
+/** 시연 방. 주소의 ?room= 이 먼저이고, 없으면 이 탭에서 마지막으로 쓴 방. 없으면 null(모두가 함께 쓰는 골목) */
+export const currentRoom = () => {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search).get("room");
+  const ok = (v: string | null) => (v && /^[A-Z0-9]{4,8}$/.test(v) ? v : null);
+  try {
+    if (ok(q)) window.sessionStorage.setItem(ROOM_KEY, q!);
+    return ok(q) ?? ok(window.sessionStorage.getItem(ROOM_KEY));
+  } catch {
+    return ok(q);
+  }
+};
+export const newRoom = () => Array.from({ length: 4 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+/** 폰 틀 안에 끼워 넣은 화면인지 (/demo 의 관객·점주 화면) */
+export const isEmbed = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("embed") === "1";
+
+/** 다른 골목이나 시연 방을 보고 있으면 주소에 붙인다 */
 export const withAlley = (path: string) => {
-  const a = currentAlley();
-  return a ? `${path}${path.includes("?") ? "&" : "?"}alley=${encodeURIComponent(a)}` : path;
+  const add = (p: string, k: string, v: string | null) => (v ? `${p}${p.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(v)}` : p);
+  return add(add(path, "alley", currentAlley()), "room", currentRoom());
 };
 
 /** 서버 상태를 1.2초마다 다시 읽는다 */
@@ -32,12 +49,16 @@ export function useLive<T>(query: string | null) {
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
 
+  const seq = useRef(0);
+
   const load = useCallback(async () => {
     if (!query) return;
+    const mine = ++seq.current;
     try {
       const r = await fetch(withAlley(`/api/state?${query}`), { cache: "no-store" });
       const j = await r.json();
-      if (!alive.current) return;
+      // 늦게 도착한 옛 응답은 버린다 (버튼을 누른 직후 화면이 되돌아가지 않게)
+      if (!alive.current || mine !== seq.current) return;
       if (!r.ok) setError(j.error ?? "불러오지 못했어요.");
       else {
         setData(j as T);
@@ -51,10 +72,14 @@ export function useLive<T>(query: string | null) {
   useEffect(() => {
     alive.current = true;
     load();
-    const t = setInterval(load, 1200);
+    // 탭이 가려져 있으면 쉬고, 다시 보이면 바로 읽는다
+    const tick = () => { if (!document.hidden) load(); };
+    const t = setInterval(tick, 1200);
+    document.addEventListener("visibilitychange", tick);
     return () => {
       alive.current = false;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, [load]);
 
@@ -67,7 +92,7 @@ export async function act(action: Action): Promise<string | null> {
     const r = await fetch("/api/action", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...action, alley: currentAlley() ?? undefined }),
+      body: JSON.stringify({ ...action, alley: currentAlley() ?? undefined, room: currentRoom() ?? undefined }),
     });
     if (r.ok) return null;
     const j = await r.json().catch(() => ({}));
@@ -113,6 +138,8 @@ export type Role = "audience" | "owner";
 export function useRole(set?: Role) {
   const [role, setRole] = useState<Role | null>(null);
   useEffect(() => {
+    // 폰 틀 안에 끼운 화면은 역할을 저장하지 않는다 (관객·점주 틀이 서로 덮어쓰지 않게)
+    if (set && isEmbed()) return setRole(set);
     if (set) window.localStorage.setItem("encore.role", set);
     const v = window.localStorage.getItem("encore.role");
     setRole(v === "audience" || v === "owner" ? v : null);
