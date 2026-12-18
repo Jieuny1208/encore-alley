@@ -45,8 +45,9 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
     window.addEventListener("resize", check);
     return () => { window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
   }, [night]);
-  const [role] = useRole();
+  const [role, choose] = useRole();
   const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState(false); // 역할 바꾸기 메뉴
   const items = [INFO[0], ...navFor(role), INFO[1], INFO[2]];
   return (
     <header className={`sticky top-0 z-30 border-b border-line/70 bg-white/80 backdrop-blur-md transition-colors duration-300 ${night && over ? "night-scope" : ""}`}>
@@ -69,14 +70,37 @@ export function SiteHeader({ night = false }: { night?: boolean }) {
           <ThemeToggle />
           <TextSize />
           {role ? (
-            <Link href="/?role=choose" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
-              <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
-              {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
-            </Link>
+            <div className="relative">
+              {/* 누르면 그 자리에서 관객 / 사장님을 고른다 */}
+              <button type="button" aria-haspopup="menu" aria-expanded={pick} aria-label={`지금 ${role === "owner" ? "사장님" : "관객"} 화면 · 역할 바꾸기`} onClick={() => { setPick(!pick); setOpen(false); }} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-xs font-medium">
+                <Icon name={role === "owner" ? "store" : "ticket"} className="text-glow2" />
+                {role === "owner" ? "사장님" : "관객"} <span className="hidden text-dim sm:inline">· 바꾸기</span>
+                <span aria-hidden="true" className="text-dim">▾</span>
+              </button>
+              {pick && (
+                <>
+                  <button type="button" aria-label="역할 고르기 닫기" onClick={() => setPick(false)} className="fixed inset-0 z-30 cursor-default" />
+                  <ul role="menu" aria-label="역할 바꾸기" className="absolute right-0 top-full z-40 mt-2 w-60 rounded-2xl border border-line bg-panel p-1.5 shadow-[0_14px_40px_rgba(10,14,30,0.25)]">
+                    {([["audience", "ticket", "관객으로 보기", "공연 뒤에 갈 가게 예약", "/audience"], ["owner", "store", "사장님으로 보기", "내 가게 조건·예약 확인", "/owner"]] as const).map(([r, icon, t, d, href]) => (
+                      <li key={r} role="none">
+                        <Link role="menuitem" href={href} aria-current={role === r ? "true" : undefined} onClick={() => { choose(r); setPick(false); }} className={`flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 ${role === r ? "bg-panel2" : "hover:bg-panel2"}`}>
+                          <Icon name={icon} size={20} className="shrink-0 text-glow2" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-bold text-ink">{t}</span>
+                            <span className="block text-xs text-dim">{d}</span>
+                          </span>
+                          {role === r && <span className="shrink-0 text-xs font-bold text-glow2">지금</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
           ) : (
             <Link href="/#start" className="hidden rounded-lg bg-ink px-3.5 py-2 text-sm font-bold text-white hover:bg-[#232c4d] sm:inline-block">시작하기</Link>
           )}
-          <button type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-panel text-ink lg:hidden">
+          <button type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} onClick={() => { setOpen(!open); setPick(false); }} className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-panel text-ink lg:hidden">
             {open ? <Icon name="close" size={20} /> : (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             )}
