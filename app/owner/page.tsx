@@ -7,6 +7,8 @@ import { Btn, Card, Loading, Notice, Qr, Shell, Stepper, Tag } from "@/component
 import { act, currentAlley, man, useLive, useRole, useStored, withAlley, won } from "@/lib/client";
 import type { AudienceView, OwnerView } from "@/lib/views";
 import { ProfitCalc } from "@/components/calc";
+import { ShareSheet } from "@/components/share";
+import { Icon } from "@/components/icons";
 
 export default function OwnerPage() {
   useRole("owner");
@@ -60,6 +62,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
   const [busy, setBusy] = useState(false);
   const [origin, setOrigin] = useState("");
   const [bills, setBills] = useState<Record<string, string>>({});
+  const [inviting, setInviting] = useState(false); // 옆 가게 초대 창
   const loaded = useRef(false);
   const checkin = useRef<string | null>(null);
 
@@ -125,6 +128,32 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
             <Stat k="조건 맞은 가게" v={`${data.litCount}곳`} />
           </div>
         </Card>
+
+        {/* 옆 가게 초대: 여러 가게가 같이 열어야 성사되므로, 약정한 사장님이 이웃 가게에 직접 권할 수 있게 한다 */}
+        {shop.pledge && data.phase === "open" && (
+          <Card className="order-1">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-bold">옆 가게 사장님 초대하기</h2>
+                <p className="mt-1 text-sm leading-6 text-dim">
+                  함께 여는 가게가 <b className="text-ink">{shop.pledge.n}곳</b> 모여야 내 가게도 열려요. 지금 약정한 가게는 {data.pledgedCount}곳입니다. 이웃 사장님께 초대 글을 보내 보세요.
+                </p>
+              </div>
+              <Btn onClick={() => setInviting(true)}><Icon name="share" /> 초대 글 보내기</Btn>
+            </div>
+          </Card>
+        )}
+        <ShareSheet
+          open={inviting}
+          onClose={() => setInviting(false)}
+          url={origin + withAlley("/owner")}
+          text={[
+            `사장님, ${data.event.venue} 공연 있는 날 밤에 우리 골목 같이 열어 보실래요?`,
+            `「앙코르 골목」이라는 건데, 예약이 미리 모인 날만 여는 거라 손님 없이 불만 켜 둘 일이 없어요.`,
+            `저희 ${shop.name}은 가게 ${shop.pledge?.n ?? 2}곳이 같이 열고 예약이 ${shop.pledge?.x ?? 2}팀 넘으면 열기로 했어요. 지금 ${data.pledgedCount}곳이 약정했고요.`,
+            `조건은 사장님이 직접 정하시면 되고, 안 맞는 날은 안 여셔도 돼요. 아래에서 가게 고르고 손익부터 한번 보세요.`,
+          ].join("\n")}
+        />
 
         <div className="order-1 flex flex-col gap-2 empty:hidden">
           <Notice text={msg} />

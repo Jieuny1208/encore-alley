@@ -1,6 +1,7 @@
 import { HaechiCredit } from "@/components/haechi";
 import { Card, Shell, Tag } from "@/components/ui";
 import { REAL_MENU_COUNT, REAL_MENUS_AT } from "@/lib/realMenus";
+import { REAL_WALK_AT } from "@/lib/realWalk";
 
 const rows = [
   { name: "서울 실시간 도시데이터", id: "OA-21285", from: "서울 열린데이터광장", use: "열린 골목 지도의 실시간 인구와 혼잡도 (화면에서 API를 직접 호출)", live: true },
@@ -13,6 +14,7 @@ const rows = [
   { name: "공개 영업시간 조사", id: "2026.12.4. · 12.18.", from: "팀 자체 조사", use: "지도 서비스에 공개된 영업시간을 도로명별로 확인해 22시 이전 종료 비율을 집계. 12.4. 4개 골목 452곳, 12.18. 8개 골목 615곳(둘 다 금요일 기준, 영업시간이 적히지 않은 가게 제외)", live: false },
   { name: "화면에 나오는 가게 264곳", id: "2026.12.18.", from: "팀 자체 조사", use: "위 조사와 같은 방법으로 확인한 실제 가게의 상호·업종·도로명 주소·공개 영업 종료 시각. 골목마다 평소 일찍 닫는 24곳을 선정함. 대형 프랜차이즈와 쇼핑몰 입점 매장은 제외함. 모두 제휴 전이며, 약정 조건·예약·앙코르 세트(예약 손님용 세트)의 구성과 가격은 시연용 가정", live: false },
   { name: "가게 메뉴와 가격", id: REAL_MENUS_AT, from: "팀 자체 조사", use: `지도 서비스의 공개 장소 정보에 등록된 메뉴판을 가게별로 확인함. 264곳 가운데 메뉴가 공개된 ${REAL_MENU_COUNT}곳만 표시하고, 공개된 메뉴가 없는 가게는 비워 둠. 실제 가격은 가게에서 달라질 수 있음`, live: false },
+  { name: "공연장에서 가게까지 도보 시간", id: REAL_WALK_AT, from: "팀 자체 계산", use: "공연장과 가게의 위치는 지도 서비스의 공개 장소 정보에서 확인하고, 걷는 길은 OpenStreetMap 길 자료(© OpenStreetMap 기여자)의 도보 경로로 계산함. 시간은 걷는 길 거리를 시속 4km로 나눈 값이며, 지도 앱의 길 안내와 1~2분 다를 수 있음", live: false },
 ];
 
 export default function SourcesPage() {

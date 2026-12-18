@@ -128,6 +128,8 @@ export function useStored(key: string, make?: () => string) {
 
 export const newId = () => "c" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 export const won = (n: number) => n.toLocaleString("ko-KR") + "원";
+/** 걷는 거리 표기: 1km 미만은 m, 그 이상은 km(소수 한 자리) */
+export const meters = (m: number | null | undefined) => (m == null ? "" : m < 1000 ? `${m}m` : `${(m / 1000).toFixed(1)}km`);
 export const man = (n: number) => {
   const v = Math.round(n / 1000) / 10;
   return (v > 0 ? "+" : "") + v.toLocaleString("ko-KR") + "만 원";

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { HaechiGuide } from "@/components/haechi";
 import { Icon } from "@/components/icons";
 import { Btn, Card, Loading, Notice, Shell, Stepper, Tag } from "@/components/ui";
-import { act, currentRoom, newId, useLive, useStored, won } from "@/lib/client";
+import { act, currentRoom, meters, newId, useLive, useStored, won } from "@/lib/client";
 import type { MyView } from "@/lib/views";
 
 type Item = MyView["list"][number];
@@ -94,7 +94,7 @@ export default function MyPage() {
                     <dd className="font-medium">{r.district} {r.alleyName}</dd>
                     <dt className="text-dim">공연</dt>
                     <dd className="font-medium">{r.event.venue} · {r.event.title}</dd>
-                    {r.walk != null && <><dt className="text-dim">가는 길</dt><dd className="font-medium">공연장에서 걸어서 약 {r.walk}분 <span className="text-xs font-normal text-dim">(직선거리 어림)</span></dd></>}
+                    {r.walk != null && <><dt className="text-dim">가는 길</dt><dd className="font-medium">공연장에서 도보 {r.walk}분 <span className="font-normal text-dim">· {meters(r.walkM)}</span></dd></>}
                     <dt className="text-dim">여는 시간</dt>
                     <dd className="font-medium tabular-nums">{r.event.openHours}</dd>
                     <dt className="text-dim">예약번호</dt>
