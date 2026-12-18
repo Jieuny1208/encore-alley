@@ -38,6 +38,23 @@ const roles = [
   { href: "/gu", icon: "chart", t: "자치구", d: "문을 연 가게 수로 보는 야간경제", li: ["골목별 야간 영업률", "참여 전환율, 점포 확정률, 이행률", "예약 손님 식대"], cta: "대시보드 보기" },
 ];
 
+// 사업화 구역. 수치는 예선 기획안 7장의 것이며, 가정·가설은 화면에 그대로 밝힌다.
+const income = [
+  { icon: "store", who: "점주", v: "예약 식대의 8%", d: "플랫폼 5% + 결제 3%. 골목이 확정된 밤에, 앱으로 결제된 예약 식대에만 냅니다. 확정되지 않으면 비용이 없습니다.", s: "요율은 가정 · 플랫폼 5%는 배달앱 중개 수수료 2.0~7.8% 범위 안" },
+  { icon: "chart", who: "자치구", v: "연 1,200만 원", d: "골목별 야간 영업률, 참여 전환율, 확정률, 이행률을 보는 대시보드 이용료입니다.", s: "계획가 · 지자체 관광분석 솔루션 2,000만~5,000만 원(KT)보다 낮게 책정" },
+  { icon: "ticket", who: "티켓 예매사", v: "패키지 수수료 배분", d: "예매 완료 화면과 공연 당일 알림에 점등 게이지를 띄우고, 공연과 식사를 묶은 패키지를 함께 팝니다.", s: "협력 희망 단계 · 아직 맺은 계약은 없음" },
+];
+const scale = [
+  { v: "4.6조 원", k: "서울 외식업 21~24시 연간 결제액", s: "서울 열린데이터광장 추정매출 2025, 자체 집계" },
+  { v: "약 140억 원", k: "150골목 운영 때 연 거래액 (수수료 약 7.0억 원)", s: "가설: 연 50밤 × 20곳 × 확정률 60% × 이행률 90% × 17.2만 원" },
+  { v: "46억 원", k: "가장 보수적으로 잡은 연 거래액", s: "단기 공연만 + 서울 평균 단가 5.1만 원 적용" },
+];
+const road = [
+  { y: "2027", t: "광화문·종로 10골목", d: "1~2월 12곳 수기 운영, 6월 4주 본 시범(무상). 서울시·SBA 시정 PoC 연계 추진, 하반기 시드 3억 원 유치 목표(가정)" },
+  { y: "2028", t: "DDP·한강·잠실·성수", d: "행사장 배후 골목으로 확대. 흑자 전환 목표(가정)" },
+  { y: "2029", t: "다른 지자체", d: "공연장·경기장을 가진 도시로 확산. 식사와 2차를 묶는 골목 연합 패스" },
+];
+
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-3 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-glow2"><span className="h-px w-6 bg-glow" />{children}</p>
 );
@@ -258,6 +275,63 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        {/* 사업화 */}
+        <section id="business" className="scroll-mt-20 border-y border-line/70 bg-panel/60">
+          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+            <Eyebrow>사업 모델</Eyebrow>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-[2rem]">확정된 밤에만 돈을 받습니다</h2>
+            <p className="mt-3 max-w-2xl leading-7 text-dim">관객은 식대 말고는 내는 돈이 없습니다. 점주는 손님이 확정된 밤에만 수수료를 내므로, 가입해서 잃을 것이 없습니다.</p>
+
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {income.map((c) => (
+                <div key={c.who} className="flex flex-col rounded-2xl border border-line/80 bg-panel p-6 shadow-[0_1px_2px_rgba(21,27,48,0.05)]">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-glow/15 text-glow2"><Icon name={c.icon} size={22} /></span>
+                    <span className="text-sm font-bold text-dim">{c.who}</span>
+                  </div>
+                  <p className="mt-5 text-2xl font-extrabold tracking-tight">{c.v}</p>
+                  <p className="mt-2 flex-1 text-sm leading-7 text-ink/80">{c.d}</p>
+                  <p className="mt-4 border-t border-line/70 pt-3 text-[0.6875rem] leading-5 text-dim">{c.s}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.35fr]">
+              <div className="rounded-2xl border border-glow/50 bg-gradient-to-b from-[#fff3d6] to-[#fffaf0] p-6">
+                <p className="text-sm font-bold text-glow2">점주가 가입하는 이유</p>
+                <p className="mt-3 text-[0.9375rem] leading-7">예약 <b>2팀</b>(17.2만 원)이면 연장 2시간의 실수령이</p>
+                <p className="mt-1 text-4xl font-extrabold tracking-tight text-glow2">+5.2만 원</p>
+                <p className="mt-3 text-xs leading-5 text-dim">원가 35%, 수수료 8%, 근무자 1명 야간 가산 3.1만 원, 공과금 1.5만 원을 뺀 금액. 건당 결제액은 광화문역 상권 21~24시 실제 자료(8.6만 원)입니다.</p>
+                <Link href="/owner" onClick={() => choose("owner")} className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-glow2 hover:underline">내 조건으로 계산해 보기 <Icon name="arrow" /></Link>
+              </div>
+              <dl className="grid gap-px overflow-hidden rounded-2xl border border-line/80 bg-line/80 sm:grid-cols-3">
+                {scale.map((c) => (
+                  <div key={c.k} className="bg-panel p-5">
+                    <dd className="text-[1.75rem] font-extrabold tracking-tight">{c.v}</dd>
+                    <dt className="mt-2 text-sm font-medium leading-6">{c.k}</dt>
+                    <dd className="mt-2 text-[0.6875rem] leading-5 text-dim">{c.s}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {road.map((r, i) => (
+                <li key={r.y} className="rounded-2xl border border-line/80 bg-panel p-6">
+                  <div className="flex items-center gap-3">
+                    <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${i === 0 ? "bg-ink text-white" : "bg-panel2 text-dim"}`}>{r.y}</span>
+                    <span className="h-px flex-1 bg-line" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold">{r.t}</h3>
+                  <p className="mt-2 text-sm leading-7 text-dim">{r.d}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-xs leading-5 text-dim">「가정」「가설」「계획가」로 적은 값은 시범 운영 전의 추정이며, 2027년 시범에서 확정률·이행률·매출 변화를 재서 다시 계산합니다.</p>
+          </div>
+        </section>
+        <div className="h-16 md:h-24" />
 
         {/* 마무리 안내 */}
         <section className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6">

@@ -96,6 +96,7 @@ export function SiteFooter() {
             {NAV.map((n) => (
               <li key={n.href}><Link href={n.href} className="text-white/85 hover:text-[#ffd98a]">{n.t}</Link></li>
             ))}
+            <li><Link href="/#business" className="text-white/85 hover:text-[#ffd98a]">사업 모델</Link></li>
             <li><Link href="/sources" className="text-white/85 hover:text-[#ffd98a]">데이터 출처</Link></li>
             <li><Link href="/inquiry" className="text-white/85 hover:text-[#ffd98a]">문의·기능 요청</Link></li>
           </ul>

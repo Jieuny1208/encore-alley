@@ -1,5 +1,6 @@
 "use client";
 import { HaechiGuide } from "@/components/haechi";
+import { ShareSheet } from "@/components/share";
 import Link from "next/link";
 import { Help } from "@/components/term";
 import { useEffect, useRef, useState } from "react";
@@ -26,7 +27,7 @@ export default function AudiencePage() {
   const [origin, setOrigin] = useState("");
   const events = useEvents();
   const [alley, setAlley] = useState("gwanghwamun");
-  const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const prevPhase = useRef<string | null>(null);
   const wanted = useRef<string | null>(null);
 
@@ -71,20 +72,8 @@ export default function AudiencePage() {
   );
   const ev = data.event;
 
-  const share = async () => {
-    const url = origin + withAlley("/audience");
-    const text = data.gauge.need > 0 ? `${ev.alley} 불 켜기까지 ${data.gauge.need}팀! 공연 끝나고 같이 가요.` : `${ev.alley}에 불이 켜졌어요. 공연 끝나고 같이 가요.`;
-    try {
-      if (navigator.share) await navigator.share({ title: "앙코르 골목", text, url });
-      else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      /* 공유를 취소한 경우 */
-    }
-  };
+  const shareUrl = origin + withAlley("/audience");
+  const shareText = data.gauge.need > 0 ? `${ev.alley} 불 켜기까지 ${data.gauge.need}팀! 공연 끝나고 같이 가요.` : `${ev.alley}에 불이 켜졌어요. 공연 끝나고 같이 가요.`;
 
   return (
     <Shell title={ev.alley} sub={`${ev.venue} · ${ev.title} ${ev.endsAt} 종료 · ${ev.note}`}>
@@ -109,7 +98,7 @@ export default function AudiencePage() {
               <br />
               {data.phase === "open" ? `확정 마감: ${ev.deadline}` : data.phase === "confirmed" ? "확정된 가게의 남은 자리를 예약할 수 있어요" : "예약은 모두 미결제로 취소됐어요"}
             </p>
-            <Btn kind="ghost" onClick={share} className="shrink-0">{copied ? "복사했어요" : "공유하기"}</Btn>
+            <Btn kind="ghost" onClick={() => setSharing(true)} className="shrink-0"><Icon name="share" />공유하기</Btn>
           </div>
           {data.phase === "open" && data.gauge.need === 0 && data.gauge.moreNeed > 0 && (
             <p className="mt-2 text-xs text-glow2">가게 한 곳을 더 켜기까지 {data.gauge.moreNeed}팀</p>
@@ -179,6 +168,7 @@ export default function AudiencePage() {
         </p>
       </div>
 
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} text={shareText} url={shareUrl} />
       <Sheet open={!!pick} onClose={() => setPick(null)} title={pick ? `${pick.name} 앙코르 예약` : ""}>
         {pick && (
           <form
