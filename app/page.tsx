@@ -1,4 +1,5 @@
 "use client";
+import { NightHero } from "@/components/hero";
 import { TicketMockButton } from "@/components/ticket";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -111,10 +112,11 @@ export default function Home() {
     <>
       <SiteHeader />
       <main className="pb-24 md:pb-0">
-        {/* 첫 화면 */}
+        <NightHero />
+        {/* 지금 골목 상태와 역할 선택 */}
         <section className="relative">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-12 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.05fr_1fr]">
           <div>
             <label className="inline-flex items-center gap-2 rounded-full border border-line bg-panel py-1 pl-3 pr-1 text-xs font-medium text-glow2">
               <span className="h-1.5 w-1.5 rounded-full bg-glow" />
@@ -130,11 +132,11 @@ export default function Home() {
                 ))}
               </select>
             </label>
-            <h1 className="mt-5 text-[2.5rem] font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.5rem]">
-              공연이 끝난 밤,
+            <h2 className="mt-5 text-3xl font-extrabold leading-[1.2] tracking-tight sm:text-4xl">
+              오늘 밤,
               <br />
-              <span className="bg-gradient-to-r from-[#e8870a] to-[#b25500] bg-clip-text text-transparent">골목에 불을 켭니다</span>
-            </h1>
+              <span className="bg-gradient-to-r from-[#e8870a] to-[#b25500] bg-clip-text text-transparent">어느 골목을 켤까요?</span>
+            </h2>
             <p className="mt-5 max-w-xl text-base leading-8 text-dim sm:text-lg">
               <b className="font-bold text-ink">앙코르 골목</b>은 공연이 끝난 뒤에 갈 식당과 주점을 미리 예약으로 모아, 원래 일찍 닫던 가게들이 그날 밤만 함께 문을 열게 하는 서비스입니다.
             </p>

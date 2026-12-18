@@ -175,3 +175,46 @@ button:disabled {
 .leaflet-container {
   font-family: inherit;
 }
+
+/* 첫 화면 밤 골목: 테마와 상관없이 항상 밤 */
+.night-hero {
+  background: radial-gradient(900px 420px at 78% -8%, #3b2a66 0%, transparent 60%), linear-gradient(180deg, #080c1e 0%, #111838 58%, #1a1f47 100%);
+}
+.night-hero-glow {
+  background: radial-gradient(60% 70% at 50% 100%, rgba(255, 176, 25, 0.28), transparent 70%);
+  animation: hero-pool 9s ease-in-out infinite;
+  animation-delay: 1.6s;
+}
+.hero-title {
+  background: linear-gradient(92deg, #ffd978 0%, #ffab1a 45%, #ff7a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(255, 171, 26, 0.45));
+}
+.hero-cta {
+  box-shadow: 0 0 0 0 rgba(255, 176, 25, 0.6), 0 14px 40px rgba(255, 150, 20, 0.35);
+  animation: hero-ring 2.4s ease-out infinite;
+  transition: transform 0.15s;
+}
+.hero-cta:hover { transform: translateY(-2px) scale(1.03); }
+.hero-talk { animation: hero-bob 3.2s ease-in-out infinite; }
+@keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.hero-dot { animation: hero-twinkle 1.6s ease-in-out infinite; }
+.hero-star { opacity: 0.5; animation: hero-twinkle 3.5s ease-in-out infinite; }
+.hero-win { fill: #232c55; animation: hero-win 9s ease-in-out infinite; }
+.hero-door { fill: #141a38; animation: hero-door 9s ease-in-out infinite; }
+.hero-awning { fill: #2a3463; animation: hero-awning 9s ease-in-out infinite; }
+.hero-pool { fill: #ffb019; opacity: 0; filter: blur(10px); animation: hero-pool 9s ease-in-out infinite; }
+.hero-sign { font-size: 11px; font-weight: 800; fill: #ffd58a; opacity: 0; animation: hero-pool-text 9s ease-in-out infinite; }
+@keyframes hero-win { 0%, 6% { fill: #232c55; } 12%, 84% { fill: #ffc24d; } 92%, 100% { fill: #232c55; } }
+@keyframes hero-door { 0%, 6% { fill: #141a38; } 12%, 84% { fill: #ff9d1a; } 92%, 100% { fill: #141a38; } }
+@keyframes hero-awning { 0%, 6% { fill: #2a3463; } 12%, 84% { fill: #e2571f; } 92%, 100% { fill: #2a3463; } }
+@keyframes hero-pool { 0%, 6% { opacity: 0; } 14%, 84% { opacity: 0.55; } 92%, 100% { opacity: 0; } }
+@keyframes hero-pool-text { 0%, 6% { opacity: 0; } 14%, 84% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes hero-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes hero-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 176, 25, 0.55), 0 14px 40px rgba(255, 150, 20, 0.35); } 70%, 100% { box-shadow: 0 0 0 18px rgba(255, 176, 25, 0), 0 14px 40px rgba(255, 150, 20, 0.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .night-hero-glow, .hero-cta, .hero-talk, .hero-dot, .hero-star, .hero-win, .hero-door, .hero-awning, .hero-pool, .hero-sign { animation: none; }
+  .hero-win { fill: #ffc24d; } .hero-door { fill: #ff9d1a; } .hero-awning { fill: #e2571f; } .hero-pool { opacity: 0.55; } .hero-sign { opacity: 1; }
+}
