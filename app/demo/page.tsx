@@ -27,11 +27,16 @@ export default function DemoPage() {
   const [auto, setAuto] = useState<string | null>(null); // 자동 시연이 지금 하는 일
   const [focus, setFocus] = useState<Tab | null>(null); // 자동 시연 중 지금 봐야 할 화면
   const [autoShop, setAutoShop] = useState<string | null>(null);
+  const [easy, setEasy] = useState(true); // 쉬운 보기: 설명 한 칸과 화면 하나만
+  const [who, setWho] = useState<"audience" | "owner">("audience"); // 쉬운 보기에서 보이는 화면
+  const [scene, setScene] = useState(0); // 쉬운 보기 다섯 장면 가운데 지금
+  const [watched, setWatched] = useState(false);
   const [nextRoom] = useState(newRoom); // 「새 방으로 다시 시작」이 갈 방
 
   // 들어올 때마다 나만 쓰는 시연 방을 만든다. 주소에 방 번호가 있으면 그 방에 함께 들어간다
   useEffect(() => {
     setOrigin(window.location.origin);
+    setEasy(window.localStorage.getItem("encore.demoView") !== "full");
     let r = currentRoom();
     if (!r) {
       r = newRoom();
@@ -65,9 +70,11 @@ export default function DemoPage() {
     const get = (q: string) => fetch(withAlley(`/api/state?${q}`), { cache: "no-store" }).then((r) => r.json());
     // 관객 화면(같은 브라우저)의 손님 번호를 쓰면 그 화면에 「내 예약」으로 나온다
     const cid = window.localStorage.getItem("encore.cid") || `auto-${room}`;
-    const show = (who: Tab, label: string) => {
-      setFocus(who);
-      setTab(who);
+    const show = (to: Tab, label: string, n: number) => {
+      setFocus(to);
+      setTab(to);
+      if (to !== "ops") setWho(to);
+      setScene(n);
       setAuto(label);
     };
     const doAct = async (a: Parameters<typeof act>[0]) => {
@@ -76,10 +83,12 @@ export default function DemoPage() {
       if (e) throw new Error(e);
     };
     setBusy(true);
+    // 좁은 화면의 쉬운 보기에서는 폰 화면이 설명 아래에 있으므로 그쪽으로 내려 준다
+    if (easy && window.innerWidth < 1024) document.getElementById("demo-phones")?.scrollIntoView({ behavior: "smooth", block: "start" });
     setMsg(null);
     setOk(null);
     try {
-      show("ops", "준비 · 한 팀만 더 오면 켜지는 상태로 맞추는 중");
+      show("ops", "준비 · 한 팀만 더 오면 켜지는 상태로 맞추는 중", 0);
       const e0 = await act({ type: "reset", preset: "almost", instant: true });
       if (e0) throw new Error(e0);
       await reload();
@@ -90,30 +99,31 @@ export default function DemoPage() {
       setFrames((f) => f + 1);
       await wait(1500);
 
-      show("audience", `1/5 · 관객 화면 — 지금은 불이 꺼져 있습니다. 곧 ${shop.name}에 2명을 예약합니다`);
+      show("audience", `1/5 · 손님 화면 — 지금은 불이 꺼져 있습니다. 곧 ${shop.name}에 2명을 예약합니다`, 1);
       await wait(3000);
       await doAct({ type: "reserve", cid, nick: "자동 시연", shopId: shop.id, party: 2 });
-      show("audience", "1/5 · 관객 화면 — 예약 한 건으로 골목이 확정되어 불이 켜졌습니다");
+      show("audience", "1/5 · 손님 화면 — 예약 한 건으로 골목이 확정되어 불이 켜졌습니다", 2);
       await wait(4000);
 
       const mine = ((await get(`cid=${cid}`)) as { mine: { id: string; shopId?: string }[] }).mine.find((m) => !m.shopId || m.shopId === shop.id);
       if (!mine) throw new Error("예약을 찾지 못했어요.");
-      show("owner", `2/5 · 사장님 화면 — ${shop.name}에 예약이 들어왔고 영업이 확정됐습니다`);
+      show("owner", `2/5 · 사장님 화면 — ${shop.name}에 예약이 들어왔고 영업이 확정됐습니다`, 2);
       await wait(4000);
       await doAct({ type: "checkin", shopId: shop.id, resId: mine.id });
-      show("owner", "3/5 · 사장님 화면 — 손님이 도착해 입장을 확인했습니다");
+      show("owner", "3/5 · 사장님 화면 — 손님이 도착해 입장을 확인했습니다", 3);
       await wait(2500);
       await doAct({ type: "bill", shopId: shop.id, resId: mine.id, amount: shop.menuPrice });
-      show("owner", `3/5 · 사장님 화면 — 식대 ${won(shop.menuPrice)}을 청구했습니다`);
+      show("owner", `3/5 · 사장님 화면 — 식대 ${won(shop.menuPrice)}을 청구했습니다`, 3);
       await wait(2500);
 
-      show("audience", "4/5 · 관객 화면 — 식대 청구가 도착했습니다. 예약금을 뺀 금액을 결제합니다");
+      show("audience", "4/5 · 손님 화면 — 식대 청구가 도착했습니다. 예약금을 뺀 금액을 결제합니다", 4);
       await wait(2000);
       await doAct({ type: "pay", cid, resId: mine.id });
       await wait(2000);
 
-      show("ops", "5/5 · 가운데 — 자치구 지표와 운영사 수입이 늘었습니다");
+      show("ops", "5/5 · 구청에 남는 기록과 운영사 수입이 늘었습니다", 5);
       await wait(3000);
+      setWatched(true);
       setOk("자동 시연이 끝났어요. 아래 「자치구에 남는 숫자」와 「운영사 수입」을 확인해 보세요.");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "자동 시연을 끝내지 못했어요.");
@@ -131,6 +141,18 @@ export default function DemoPage() {
   const audienceSrc = withAlley("/audience?embed=1");
   const ownerSrc = withAlley(`/owner?embed=1&shop=${autoShop ?? igniter?.id ?? ""}`);
   const share = `${origin}${withAlley("/demo")}`;
+
+  const pickView = (v: boolean) => {
+    setEasy(v);
+    window.localStorage.setItem("encore.demoView", v ? "easy" : "full");
+  };
+  const scenes = [
+    "손님이 공연 뒤에 갈 가게를 미리 예약해요",
+    "예약이 모이면 가게들이 오늘 밤 문을 열기로 확정해요",
+    "사장님이 손님 도착을 확인하고 음식값을 청구해요",
+    "손님은 미리 낸 예약금을 뺀 금액만 결제해요",
+    "구청에는 「밤에 몇 곳이 열었는지」 기록이 남아요",
+  ];
 
   const steps = [
     { t: "예약해서 골목 켜기", d: `왼쪽 관객 화면에서 「점화 추천」이 붙은 ${igniter?.name ?? "가게"}를 예약`, done: data.phase === "confirmed", tab: "audience" as Tab },
@@ -156,11 +178,16 @@ export default function DemoPage() {
           </Tag>
           <Tag tone="ok">시연 방 {room}</Tag>
           <Tag>저장소: {data.store === "supabase" ? "Supabase" : "서버 메모리"}</Tag>
+          <div role="group" aria-label="보기 방식" className="flex rounded-full border border-line bg-panel p-0.5 text-xs font-bold">
+            {([[true, "쉬운 보기"], [false, "자세히 보기"]] as [boolean, string][]).map(([v, t]) => (
+              <button key={t} type="button" aria-pressed={easy === v} disabled={!!auto} onClick={() => pickView(v)} className={`min-h-8 rounded-full px-3 ${easy === v ? "bg-ink text-panel" : "text-dim"}`}>{t}</button>
+            ))}
+          </div>
           <ThemeToggle />
         </div>
       </header>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/80 bg-panel px-4 py-3 text-xs leading-5 text-dim">
+      <div className={`mb-4 flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/80 bg-panel px-4 py-3 text-xs leading-5 text-dim ${easy ? "hidden" : "flex"}`}>
         <p>
           <b className="text-ink">이 방은 지금 여신 분만 씁니다.</b> 다른 심사위원이 눌러도 이 화면은 바뀌지 않습니다. 방은 마지막 조작 2시간 뒤 지워집니다.
           {ago !== null && <span className="ml-1 tabular-nums">· 마지막 조작 {ago < 60 ? `${ago}초` : `${Math.floor(ago / 60)}분`} 전</span>}
@@ -173,16 +200,55 @@ export default function DemoPage() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="보는 화면" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-panel2 p-1 xl:hidden">
+      <div role="tablist" aria-label="보는 화면" className={`mb-4 grid-cols-3 gap-1 rounded-xl bg-panel2 p-1 xl:hidden ${easy ? "hidden" : "grid"}`}>
         {([["audience", "관객"], ["ops", "운영"], ["owner", "점주"]] as [Tab, string][]).map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-10 rounded-lg text-sm font-bold ${tab === k ? "bg-panel text-ink shadow-sm" : "text-dim"}`}>{t}</button>
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[400px_1fr_400px]">
-        <Phone title="관객 화면" src={audienceSrc} k={frames} show={tab === "audience"} focus={focus ? focus === "audience" : null} />
+      <div className={easy ? "mx-auto grid max-w-5xl items-start gap-4 lg:grid-cols-[1fr_420px]" : "grid gap-4 xl:grid-cols-[400px_1fr_400px]"}>
+        {easy && (
+          <Card>
+            <p className="text-xs font-bold text-glow2">처음 보시는 분께</p>
+            <h2 className="mt-1 text-2xl font-extrabold leading-9">공연 뒤에 갈 가게를 미리 예약하면,<br />일찍 닫던 골목 가게가 그날 밤 문을 엽니다.</h2>
+            <p className="mt-2 text-sm leading-6 text-dim">아래 버튼을 한 번만 누르세요. 30초 동안 손님 화면과 사장님 화면을 차례로 보여 드립니다. 직접 누를 것은 없습니다.</p>
+            <div className="mt-4">
+              <Btn disabled={busy} onClick={runAuto} className="w-full text-base"><Icon name="play" />{auto ? "보여 드리는 중…" : watched ? "다시 보기 (30초)" : "30초 시연 보기"}</Btn>
+            </div>
+            <p aria-live="polite" className={`mt-3 rounded-xl p-3 text-sm font-bold leading-6 ${auto ? "bg-[#fff6e0] text-glow2" : "hidden"}`}>{auto}</p>
+            <ol className="mt-4 flex flex-col gap-2">
+              {scenes.map((t, i) => {
+                const on = !!auto && scene === i + 1;
+                const done = (!!auto && scene > i + 1) || (!auto && watched);
+                return (
+                  <li key={t} aria-current={on ? "step" : undefined} className={`flex items-center gap-3 rounded-xl border p-3 text-sm leading-6 ${on ? "border-glow bg-[#fff6e0] font-bold" : "border-line/80"}`}>
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold ${done ? "bg-ok text-white" : on ? "bg-glow text-[#1a1200]" : "bg-line text-dim"}`}>{done ? "✓" : i + 1}</span>
+                    <span className={done ? "text-dim" : ""}>{t}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            <Notice text={msg} />
+            {watched && !auto && (
+              <div className="mt-4 rounded-xl bg-panel2/60 p-4 text-sm leading-6">
+                <b>방금 본 것:</b> 예약 한 건이 더해지자 가게 {data.gauge.litCount}곳이 오늘 밤 22시부터 24시까지 문을 열기로 확정됐습니다. 예약이 모자라면 아무도 열지 않고, 손님 예약금도 결제되지 않습니다.
+              </div>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-dim">화면 바꿔 보기</span>
+              {([["audience", "손님 화면"], ["owner", "사장님 화면"]] as ["audience" | "owner", string][]).map(([k, t]) => (
+                <button key={k} type="button" aria-pressed={who === k} disabled={!!auto} onClick={() => setWho(k)} className={`min-h-9 rounded-lg border px-3 font-bold ${who === k ? "border-glow bg-[#fff6e0] text-ink" : "border-line bg-panel text-dim"}`}>{t}</button>
+              ))}
+              <button type="button" disabled={!!auto} onClick={() => pickView(false)} className="ml-auto min-h-9 font-bold text-glow2 underline">직접 눌러 보려면 · 자세히 보기</button>
+            </div>
+            <p className="mt-3 text-xs leading-5 text-dim">가게와 공연 일정은 시연용 가상 자료이고, 예약과 결제는 실제 돈이 오가지 않는 모의입니다.</p>
+          </Card>
+        )}
+        {easy && auto && <p className="fixed inset-x-3 top-3 z-40 rounded-xl border border-glow bg-[#fff6e0] p-3 text-sm font-bold leading-6 text-glow2 shadow-lg lg:hidden">{auto}</p>}
+        <span id="demo-phones" className={easy ? "block scroll-mt-20 lg:hidden" : "hidden"} />
+        <Phone title={easy ? "손님 화면" : "관객 화면"} src={audienceSrc} k={frames} show={easy ? who === "audience" : tab === "audience"} solo={easy} focus={easy ? (focus === "audience" ? true : null) : focus ? focus === "audience" : null} />
 
-        <div className={`min-w-0 flex-col gap-4 xl:flex ${tab === "ops" ? "flex" : "hidden"}`}>
+        <div className={easy ? "hidden" : `min-w-0 flex-col gap-4 xl:flex ${tab === "ops" ? "flex" : "hidden"}`}>
           <Card>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-sm font-bold">1분 따라 하기</h2>
@@ -190,7 +256,7 @@ export default function DemoPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-glow/60 bg-[#fff6e0] p-3">
               <Btn disabled={busy} onClick={runAuto}><Icon name="play" />{auto ? "자동 시연 중…" : "30초 자동 시연"}</Btn>
-              <p aria-live="polite" className="min-w-0 flex-1 text-sm leading-6">{auto ? <b className="text-glow2">{auto}</b> : <span className="text-dim">한 번만 누르세요. 관객 화면 → 사장님 화면 → 관객 화면 순서로, 봐야 할 화면만 밝혀서 차례로 보여 줍니다.</span>}</p>
+              <p aria-live="polite" className="min-w-0 flex-1 text-sm leading-6">{auto ? <b className="text-glow2">{auto}</b> : <span className="text-dim">한 번만 누르세요. 손님 화면 → 사장님 화면 → 손님 화면 순서로, 봐야 할 화면만 밝혀서 차례로 보여 줍니다.</span>}</p>
             </div>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2 2xl:grid-cols-4">
               {steps.map((x, i) => (
@@ -359,19 +425,19 @@ export default function DemoPage() {
           </Card>
         </div>
 
-        <Phone title="점주 화면" src={ownerSrc} k={frames} show={tab === "owner"} focus={focus ? focus === "owner" : null} />
+        <Phone title={easy ? "사장님 화면" : "점주 화면"} src={ownerSrc} k={frames} show={easy ? who === "owner" : tab === "owner"} solo={easy} focus={easy ? (focus === "owner" ? true : null) : focus ? focus === "owner" : null} />
       </div>
     </main>
   );
 }
 
-function Phone({ title, src, k, show, focus }: { title: string; src: string; k: number; show: boolean; focus: boolean | null }) {
+function Phone({ title, src, k, show, focus, solo }: { title: string; src: string; k: number; show: boolean; focus: boolean | null; solo?: boolean }) {
   // 주소가 바뀌어도(점화 추천 가게가 바뀌어도) 틀을 다시 띄우지 않도록 처음 주소를 붙잡아 둔다
   const [fixed, setFixed] = useState({ k, src });
   if (fixed.k !== k) setFixed({ k, src });
   return (
-    <div className={`transition-opacity duration-500 xl:block ${show ? "block" : "hidden"} ${focus === false ? "pointer-events-none opacity-25" : ""}`}>
-      <p className={`mb-2 hidden text-center text-sm font-bold xl:block ${focus ? "text-glow2" : "text-dim"}`}>{title}{focus && " · 지금 여기를 보세요"}</p>
+    <div className={`transition-opacity duration-500 ${solo ? "" : "xl:block"} ${show ? "block" : "hidden"} ${focus === false ? "pointer-events-none opacity-25" : ""}`}>
+      <p className={`mb-2 text-center text-sm font-bold ${solo ? "block" : "hidden xl:block"} ${focus ? "text-glow2" : "text-dim"}`}>{title}{focus && " · 지금 여기를 보세요"}</p>
       <div className={`mx-auto max-w-md overflow-hidden rounded-[2rem] border-4 bg-night transition-shadow duration-500 xl:max-w-none ${focus ? "border-glow shadow-[0_0_0_6px_rgba(255,184,77,0.35)]" : "border-[#151b30]"}`}>
         <iframe key={k} src={fixed.src} title={title} className="h-[780px] w-full" />
       </div>
