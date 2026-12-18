@@ -17,6 +17,8 @@
 html {
   background: var(--color-night);
   color-scheme: light;
+  /* 멘토 피드백: 글자가 전반적으로 작다 → 모든 화면을 한 단계 키운다(16px → 17px) */
+  font-size: 106.25%;
 }
 
 body {

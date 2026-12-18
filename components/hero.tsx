@@ -112,10 +112,11 @@ export function NightHero() {
             <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
             서울 야간경제 · 공연이 끝난 뒤의 골목
           </p>
-          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-[3.3rem]">
-            <span className="hero-off">밤 10시, 골목의 불이 꺼집니다.</span>
+          {/* 멘토 피드백: 서비스 설명이 아니라 손님이 겪는 일에서 시작한다 */}
+          <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.15] tracking-tight sm:text-6xl lg:text-[3.3rem]">
+            <span className="hero-off">가려던 가게, 벌써 닫았나요?</span>
             <br />
-            <span className="hero-title">앙코르 골목이 다시 켭니다.</span>
+            <span className="hero-title">예약하면 오늘 밤 엽니다.</span>
           </h1>
         </div>
 
@@ -129,11 +130,11 @@ export function NightHero() {
             {step === "ask" && (
               <>
                 <h2 className="mt-4 text-2xl font-extrabold leading-8 sm:text-[1.7rem] sm:leading-9">오늘 밤,<br />어디서 나오세요?</h2>
-                <p className="mt-1 text-sm font-bold text-white/55">공연·전시가 끝나는 곳을 눌러 보세요</p>
+                <p className="mt-1 text-sm font-bold text-white/60">누르면 그 골목의 지금 모습이 나와요</p>
                 <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
                   {VENUES.map((v, i) => (
                     <button key={v.id} type="button" onClick={() => { setPick(v.id); setStep("dark"); }} className="hero-ticket text-left" style={{ animationDelay: `${i * 0.35}s` }}>
-                      <span className="block text-[10px] font-extrabold tracking-widest text-[#ffb019]">TICKET · {v.k}</span>
+                      <span className="block text-xs font-extrabold tracking-wide text-[#ffb019]">{v.k}</span>
                       <span className="mt-0.5 block text-[0.9375rem] font-extrabold leading-5">{v.t}</span>
                     </button>
                   ))}
@@ -154,12 +155,12 @@ export function NightHero() {
                     <p className="mt-2 text-base font-extrabold text-white">공연이 끝나면 어디로 가실 건가요?</p>
                   </>
                 )}
-                <p className="mt-2 text-[11px] leading-4 text-white/45">
-                  {live ? `공개된 영업시간 기준 · 팀 조사 ${live.n}곳 · ${CURVE_AT}` : `22시 전에 닫는 비율 · 팀 조사 ${close.n}곳 · ${close.at}`}
-                  {near?.[pick]?.all ? ` · 오늘 주변 실제 행사 ${near[pick].all}건(서울시 문화행사 정보)` : ""}
+                <p className="mt-2 text-xs leading-5 text-white/50">
+                  팀이 조사한 가게 {live ? live.n : close.n}곳 기준 ({live ? CURVE_AT : close.at})
+                  {near?.[pick]?.all ? ` · 오늘 주변 행사 ${near[pick].all}건` : ""}
                 </p>
                 <div className="mt-auto pt-4">
-                  <p className="mb-2 text-xs font-bold text-[#ffd58a]">확정까지 딱 1팀 남았습니다 <span className="font-medium text-white/45">(예시)</span></p>
+                  <p className="mb-2 text-sm font-bold text-[#ffd58a]">딱 1팀만 더 모이면 열려요 <span className="font-medium text-white/45">(예시)</span></p>
                   <button type="button" onClick={() => setStep("lit")} className="hero-cta flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffb019] px-4 text-base font-extrabold text-[#1a1200]">
                     <span aria-hidden="true">🔥</span> 내 예약 1건으로 불 켜기
                   </button>
@@ -183,19 +184,21 @@ export function NightHero() {
               </>
             )}
           </div>
-          <p className="mt-3 border-t border-white/10 pt-2 text-[10px] leading-4 text-white/35">예약 수와 골목 그림은 설명을 위한 예시입니다. 실제로는 가게가 정한 예약 수가 모여야 확정됩니다.</p>
+          <p className="mt-3 border-t border-white/10 pt-2 text-xs leading-5 text-white/45">설명을 위한 예시 화면입니다.</p>
         </div>
 
         <div>
-          <p className="mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
-            공연이 끝나고 갈 가게를 <b className="font-bold text-white">미리 예약</b>하면, 일찍 닫던 골목 가게들이 그날 밤만 <b className="font-bold text-white">함께 문을 엽니다.</b> 예약이 모자라면 아무도 손해 보지 않습니다.
+          <p className="mt-6 max-w-2xl text-lg font-bold leading-8 text-white/85 sm:text-xl">
+            예약이 모이면 일찍 닫던 가게가 <b className="font-extrabold text-[#ffc24d]">밤 12시까지</b> 엽니다. 안 모이면 <b className="font-extrabold text-[#ffc24d]">0원.</b>
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/demo" className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-base font-extrabold text-[#1a1200]">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            <Link href="/audience" className="hero-cta inline-flex min-h-14 items-center gap-2 rounded-full bg-[#ffb019] px-7 text-lg font-extrabold text-[#1a1200]">
+              오늘 밤 갈 가게 고르기 <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/demo" className="inline-flex min-h-14 items-center gap-2 rounded-full border border-white/25 bg-white/[0.06] px-6 text-base font-bold text-white hover:bg-white/[0.12]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
               30초 시연 보기
             </Link>
-            <a href="#start" className="inline-flex min-h-14 items-center rounded-full border border-white/25 bg-white/[0.06] px-6 text-base font-bold text-white hover:bg-white/[0.12]">예약하러 가기</a>
           </div>
           <ul aria-label="공연이 끝난 관객의 한마디" className="mt-7 flex flex-wrap gap-2">
             {TALK.map((t, i) => (
@@ -255,13 +258,13 @@ export function NightHero() {
       </div>
       <dl className="hero-stats relative grid grid-cols-3 text-white">
         {[
-          ["74%", "새문안로5길 가게가 밤 10시 전에 닫음"],
-          ["1,067곳", "팀이 직접 조사한 골목 가게 영업시간"],
-          ["0원", "골목이 안 열리면 관객·점주 비용"],
+          ["74%", "광화문 뒤 골목, 밤 10시 전에 닫는 가게"],
+          ["1,067곳", "팀이 직접 조사한 가게"],
+          ["0원", "안 열리면 내는 돈"],
         ].map(([n, t]) => (
           <div key={n} className="border-l border-white/10 px-3 py-6 text-center first:border-l-0 sm:py-8">
             <dt className="text-2xl font-extrabold tabular-nums text-[#ffc24d] sm:text-4xl">{n}</dt>
-            <dd className="mx-auto mt-1 max-w-[16rem] text-[11px] leading-4 text-white/65 sm:text-sm sm:leading-5">{t}</dd>
+            <dd className="mx-auto mt-1 max-w-[16rem] text-xs font-medium leading-5 text-white/75 sm:text-base sm:leading-6">{t}</dd>
           </div>
         ))}
       </dl>

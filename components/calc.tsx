@@ -39,14 +39,14 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-panel2 p-3">
-          <p className="text-[0.6875rem] text-dim">2시간 실수령</p>
+          <p className="text-xs text-dim">2시간 실수령</p>
           <p className={`mt-0.5 text-xl font-extrabold tabular-nums ${net >= 0 ? "text-ok" : "text-bad"}`}>{man(net)}</p>
-          <p className="mt-0.5 text-[0.6875rem] text-dim">매출 {won(teams * ticket)}</p>
+          <p className="mt-0.5 text-xs text-dim">매출 {won(teams * ticket)}</p>
         </div>
         <div className="rounded-xl bg-panel2 p-3">
-          <p className="text-[0.6875rem] text-dim">손익분기</p>
+          <p className="text-xs text-dim">손익분기</p>
           <p className="mt-0.5 text-xl font-extrabold tabular-nums">{even === null ? "–" : `예약 ${even}팀`}</p>
-          <p className="mt-0.5 text-[0.6875rem] text-dim">{even === null ? "이 조건에서는 남지 않아요" : "이만큼 모이면 손해가 없어요"}</p>
+          <p className="mt-0.5 text-xs text-dim">{even === null ? "이 조건에서는 남지 않아요" : "이만큼 모이면 손해가 없어요"}</p>
         </div>
       </div>
       {usable && (
@@ -55,7 +55,7 @@ export function ProfitCalc({ base, seats, current, onUse }: { base: Base; seats:
         </Btn>
       )}
       {even !== null && !usable && <p className="mt-3 text-xs text-bad">손익분기가 내 가게 좌석({seats}팀)보다 많아요. 근무자 수나 결제액을 다시 살펴보세요.</p>}
-      <p className="mt-3 text-[0.6875rem] leading-5 text-dim">
+      <p className="mt-3 text-xs leading-5 text-dim">
         수수료 {Math.round(base.feeRate * 100)}%, 공과금 {won(base.utility)}, 근무자 1명 {won(base.labor)}(2시간, 야간 가산)은 가정값입니다. 버튼을 누르면 아래 약정 조건의 예약 건수만 바뀌고, 약정은 직접 눌러야 등록됩니다.
       </p>
     </div>

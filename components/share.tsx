@@ -53,7 +53,7 @@ export function ShareSheet({ open, onClose, text: initial, url }: { open: boolea
           <div className="p-3">
             <p className="text-sm font-bold">앙코르 골목</p>
             <p className="mt-0.5 text-xs leading-5 text-dim">공연이 끝나도 골목은 열려 있도록, 예약이 모이면 가게가 함께 문을 엽니다.</p>
-            <p className="mt-1 truncate text-[0.6875rem] text-dim">{url.replace(/^https?:\/\//, "")}</p>
+            <p className="mt-1 truncate text-xs text-dim">{url.replace(/^https?:\/\//, "")}</p>
           </div>
         </div>
       </div>
@@ -76,7 +76,7 @@ export function ShareSheet({ open, onClose, text: initial, url }: { open: boolea
         <Qr text={url} size={96} />
         <p className="text-xs leading-5 text-dim"><span className="block text-sm font-bold text-ink">옆 사람에게 보여 주기</span>카메라로 찍으면 이 골목의 예약 화면이 바로 열립니다.</p>
       </div>
-      {!canNative && <p className="mt-3 text-[0.6875rem] leading-5 text-dim">휴대폰에서 열면 카카오톡을 포함해 설치된 앱으로 바로 보낼 수 있습니다.</p>}
+      {!canNative && <p className="mt-3 text-xs leading-5 text-dim">휴대폰에서 열면 카카오톡을 포함해 설치된 앱으로 바로 보낼 수 있습니다.</p>}
     </Sheet>
   );
 }

@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 const STEPS = [
   { pct: 100, t: "보통" },
-  { pct: 115, t: "크게" },
-  { pct: 130, t: "아주 크게" },
+  { pct: 120, t: "크게" },
+  { pct: 135, t: "아주 크게" },
 ];
 const KEY = "encore.text";
 
@@ -19,7 +19,7 @@ export function TextSize() {
     const n = (i + 1) % STEPS.length;
     setI(n);
     window.localStorage.setItem(KEY, String(n));
-    document.documentElement.style.fontSize = STEPS[n].pct + "%";
+    document.documentElement.style.fontSize = n === 0 ? "" : STEPS[n].pct + "%"; // 보통은 기본 크기(globals.css)로 돌아간다
   };
   return (
     <button type="button" onClick={next} aria-label={`글자 크기: 지금 ${STEPS[i].t}. 누르면 바뀝니다`} title={`글자 크기 · ${STEPS[i].t}`} className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-line bg-panel px-2.5 text-xs font-bold hover:border-dim/60">

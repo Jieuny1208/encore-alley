@@ -25,19 +25,19 @@ export function PlatformRevenue({ live = false, className = "" }: { live?: boole
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line/80 bg-line/80 text-center">
         <div className="bg-panel2/70 p-3">
-          <dt className="text-[0.6875rem] text-dim">결제된 예약 식대</dt>
+          <dt className="text-xs text-dim">결제된 예약 식대</dt>
           <dd className="mt-1 text-lg font-extrabold tabular-nums">{d ? won(total) : "–"}</dd>
-          <dd className="text-[0.6875rem] text-dim">{d ? `${d.total.paidCount}건` : ""}</dd>
+          <dd className="text-xs text-dim">{d ? `${d.total.paidCount}건` : ""}</dd>
         </div>
         <div className="bg-[#fff6e0] p-3">
-          <dt className="text-[0.6875rem] text-glow2">플랫폼 수수료 5%</dt>
+          <dt className="text-xs text-glow2">플랫폼 수수료 5%</dt>
           <dd className="mt-1 text-lg font-extrabold tabular-nums text-glow2">{d ? won(Math.round(total * PLATFORM)) : "–"}</dd>
-          <dd className="text-[0.6875rem] text-dim">우리 수입</dd>
+          <dd className="text-xs text-dim">우리 수입</dd>
         </div>
         <div className="bg-panel2/70 p-3">
-          <dt className="text-[0.6875rem] text-dim">결제 수수료 3%</dt>
+          <dt className="text-xs text-dim">결제 수수료 3%</dt>
           <dd className="mt-1 text-lg font-extrabold tabular-nums">{d ? won(Math.round(total * PG)) : "–"}</dd>
-          <dd className="text-[0.6875rem] text-dim">결제대행사 몫</dd>
+          <dd className="text-xs text-dim">결제대행사 몫</dd>
         </div>
       </dl>
       {d && rows.length === 0 && <p className="mt-3 text-xs leading-5 text-dim">아직 결제된 식대가 없습니다. 골목이 확정된 뒤 사장님 화면에서 식대를 청구하고 관객이 결제하면 여기에 쌓입니다.</p>}
@@ -51,7 +51,7 @@ export function PlatformRevenue({ live = false, className = "" }: { live?: boole
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[0.6875rem] leading-5 text-dim">요율은 가정입니다. 골목이 확정되지 않은 밤에는 점주도 운영사도 받는 돈이 없습니다.</p>
+      <p className="mt-3 text-xs leading-5 text-dim">요율은 가정입니다. 골목이 확정되지 않은 밤에는 점주도 운영사도 받는 돈이 없습니다.</p>
     </section>
   );
 }

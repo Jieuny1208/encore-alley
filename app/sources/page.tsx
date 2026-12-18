@@ -27,7 +27,7 @@ export default function SourcesPage() {
             <p className="mt-2 text-sm leading-6">{r.use}</p>
           </Card>
         ))}
-        <p className="mt-2 text-center text-[0.6875rem] leading-5 text-dim">
+        <p className="mt-2 text-center text-xs leading-5 text-dim">
           「사전 분석」은 미리 계산한 결과를 서비스 기준값으로 쓴 데이터입니다.
           <br />
           예약·약정에 쓰는 공연 일정과 점포는 시연용 가상 자료입니다. 지도: © OpenStreetMap 기여자.

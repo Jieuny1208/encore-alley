@@ -40,7 +40,7 @@ function PickShop({ pick }: { pick: (id: string) => void }) {
               </button>
             </li>
           ))}
-          <p className="mt-2 text-center text-[0.6875rem] text-dim">시연용이라 로그인 없이 가게를 고릅니다. 실제 서비스에서는 점주 인증을 거쳐요.</p>
+          <p className="mt-2 text-center text-xs text-dim">시연용이라 로그인 없이 가게를 고릅니다. 실제 서비스에서는 점주 인증을 거쳐요.</p>
         </ul>
       )}
     </Shell>
@@ -163,7 +163,7 @@ function Board({ shopId, leave }: { shopId: string; leave: () => void }) {
             <tbody>
               {card.rows.map((r) => (
                 <tr key={r.teams} className={`border-t border-line ${r.teams === Math.min(data.count, 4) ? "bg-panel2 font-bold" : ""}`}>
-                  <td className="py-2 pl-1">{r.teams}팀{r.teams === Math.min(data.count, 4) && <span className="ml-1 text-[0.6875rem] text-glow2">지금</span>}</td>
+                  <td className="py-2 pl-1">{r.teams}팀{r.teams === Math.min(data.count, 4) && <span className="ml-1 text-xs text-glow2">지금</span>}</td>
                   <td className="py-2 text-right tabular-nums text-dim">{won(r.sales)}</td>
                   <td className={`py-2 pr-1 text-right tabular-nums ${r.net >= 0 ? "text-ok" : "text-bad"}`}>{man(r.net)}</td>
                 </tr>
@@ -312,7 +312,7 @@ function Stat({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-xl bg-night/60 px-2 py-2">
       <div className="text-base font-extrabold tabular-nums">{v}</div>
-      <div className="text-[0.6875rem] text-dim">{k}</div>
+      <div className="text-xs text-dim">{k}</div>
     </div>
   );
 }

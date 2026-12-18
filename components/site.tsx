@@ -109,7 +109,7 @@ export function TabBar() {
           const on = path === n.href;
           return (
             <li key={n.href}>
-              <Link href={n.href} aria-current={on ? "page" : undefined} className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] ${on ? "font-bold text-glow2" : "text-dim"}`}>
+              <Link href={n.href} aria-current={on ? "page" : undefined} className={`flex h-14 flex-col items-center justify-center gap-0.5 text-xs ${on ? "font-bold text-glow2" : "text-dim"}`}>
                 <Icon name={n.icon} size={20} />
                 {n.t}
               </Link>

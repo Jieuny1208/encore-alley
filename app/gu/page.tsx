@@ -7,7 +7,7 @@ import { Alley, Card, Loading, Shell, Tag } from "@/components/ui";
 import { currentAlley, useLive, won } from "@/lib/client";
 import type { AdminView, GuView } from "@/lib/views";
 import { Tonight } from "@/components/tonight";
-import { CloseVsCrowd } from "@/components/guchart";
+import { CloseVsCrowd, MonthlyTrend } from "@/components/guchart";
 
 const pct = (v: number) => Math.round(v * 100) + "%";
 
@@ -43,11 +43,12 @@ export default function GuPage() {
                 <Card key={t.k}>
                   <p className="text-xs text-dim">{t.k}<Help k={t.k} /></p>
                   <p className="mt-1 text-2xl font-extrabold tabular-nums">{t.v}</p>
-                  <p className="mt-1 text-[0.6875rem] text-dim">{t.d}</p>
+                  <p className="mt-1 text-xs text-dim">{t.d}</p>
                 </Card>
               ))}
             </div>
             <Tonight rows={all.rows} />
+            <MonthlyTrend />
             <CloseVsCrowd />
             <Card>
               <h2 className="text-sm font-bold">골목별 비교</h2>
@@ -103,7 +104,7 @@ export default function GuPage() {
               <p className="mt-1 text-lg font-extrabold leading-7">
                 오늘 밤 {s.lit}곳 점등 · 확정 예약 {s.confirmedCount}건 · 예상 추가 매출 {won(s.confirmedCount * CARD.ticket)}
               </p>
-              <p className="mt-1 text-[0.6875rem] leading-5 text-dim">
+              <p className="mt-1 text-xs leading-5 text-dim">
                 예상 추가 매출 = 확정 예약 {s.confirmedCount}건 × 건당 결제액 {won(CARD.ticket)}(광화문역 상권 21~24시, 서울 열린데이터광장 추정매출 기준). 다른 골목에도 같은 값을 적용한 추정이며, 예약 없이 오는 현장 손님은 넣지 않았습니다. 예약금 결제 {won(s.deposits)}(모의).
               </p>
             </div>
@@ -114,8 +115,8 @@ export default function GuPage() {
             <Card key={t.k}>
               <p className="text-xs text-dim">{t.k}<Help k={t.k} /></p>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">{t.v}</p>
-              <p className="mt-1 text-[0.6875rem] text-dim">{t.d}</p>
-              {t.goal && <p className="mt-1 text-[0.6875rem] text-glow2">{t.goal}</p>}
+              <p className="mt-1 text-xs text-dim">{t.d}</p>
+              {t.goal && <p className="mt-1 text-xs text-glow2">{t.goal}</p>}
             </Card>
           ))}
         </div>
@@ -133,7 +134,7 @@ export default function GuPage() {
             ))}
           </ul>
         </Card>
-        <p className="text-center text-[0.6875rem] leading-5 text-dim">
+        <p className="text-center text-xs leading-5 text-dim">
           목표치는 시범 운영 계획의 성과 지표입니다. 점주별 조건은 자치구에도 공개하지 않고 집계만 보여 줍니다. 모든 골목의 일정과 점포는 시연용 가상 자료입니다.
         </p>
       </div>

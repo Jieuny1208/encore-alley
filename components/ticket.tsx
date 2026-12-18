@@ -22,7 +22,7 @@ export function TicketMockButton({ className = "" }: { className?: string }) {
         <p className="mb-3 rounded-lg bg-panel2 px-3 py-2 text-xs leading-5 text-dim">제휴 전 예시 화면입니다. 실제 예매사와 계약된 것은 아니며, 아래 게이지는 지금 이 골목의 실제 상태를 보여 줍니다.</p>
         <div className="overflow-hidden rounded-2xl border border-line">
           <div className="bg-panel2 px-4 py-3">
-            <p className="text-[0.6875rem] font-bold text-dim">티켓 예매처 화면 (예시)</p>
+            <p className="text-xs font-bold text-dim">티켓 예매처 화면 (예시)</p>
             <p className="mt-1 text-base font-extrabold">예매가 완료되었습니다</p>
             <p className="mt-1 text-xs leading-5 text-dim">{data ? `${data.event.venue} · ${data.event.title} · ${data.event.endsAt} 종료` : "공연 정보를 불러오는 중…"} · 2매</p>
           </div>

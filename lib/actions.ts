@@ -6,6 +6,8 @@ import { makeState, type Preset } from "./seed";
 export type Action =
   | { type: "reserve"; cid: string; nick: string; shopId: string; party: number; ticket?: boolean }
   | { type: "cancel"; cid: string; resId: string }
+  // 예약한 뒤 인원 바꾸기 (확정 전에만)
+  | { type: "party"; cid: string; resId: string; party: number }
   | { type: "move"; cid: string; resId: string; shopId: string }
   | { type: "pay"; cid: string; resId: string }
   | { type: "pledge"; shopId: string; n: number; x: number; menu?: string; menuPrice?: number; perk?: string }
@@ -75,6 +77,13 @@ export function apply(state: State, a: Action, now: number): State {
       if (r.status === "confirmed") fail("확정된 예약은 취소할 수 없어요. 예약금이 결제됐어요.");
       if (r.status === "cancelled") break;
       patchRes(r.id, { status: "cancelled" });
+      break;
+    }
+    case "party": {
+      const r = resOf(a.resId);
+      if (r.cid !== a.cid) fail("내 예약이 아니에요.");
+      if (r.status !== "held") fail("확정된 뒤에는 인원을 바꿀 수 없어요. 가게에 알려 주세요.");
+      patchRes(r.id, { party: int(a.party, 1, 8, "인원") });
       break;
     }
     case "move": {
@@ -194,6 +203,7 @@ export function describe(prev: State, next: State, a: Action): string[] {
     case "reserve": out.push(`${a.nick || "관객"} · ${name(a.shopId)} ${a.party}명 예약`); break;
     case "ghost": { const r = next.reservations[next.reservations.length - 1]; if (r) out.push(`${r.nick} · ${name(r.shopId)} ${r.party}명 예약`); break; }
     case "cancel": out.push("예약 1건 취소"); break;
+    case "party": out.push(`예약 인원을 ${a.party}명으로 변경`); break;
     case "move": out.push(`예약을 ${name(a.shopId)}(으)로 옮김`); break;
     case "pledge": out.push(`${name(a.shopId)} 약정 · 조건 변경`); break;
     case "unpledge": out.push(`${name(a.shopId)} 약정 철회`); break;

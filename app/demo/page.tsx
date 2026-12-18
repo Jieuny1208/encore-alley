@@ -295,19 +295,19 @@ export default function DemoPage() {
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line/80 bg-line/80 text-center">
               <div className="bg-panel2/70 p-3">
-                <dt className="text-[0.6875rem] text-dim">골목 야간 영업률</dt>
+                <dt className="text-xs text-dim">골목 야간 영업률</dt>
                 <dd className={`mt-1 text-lg font-extrabold tabular-nums ${data.phase === "confirmed" ? "text-glow2" : ""}`}>{data.phase === "confirmed" ? pct(s.nightOpenRate) : "0%"}</dd>
-                <dd className="text-[0.6875rem] text-dim">{data.phase === "confirmed" ? `확정 ${s.lit}곳 ÷ ${s.shopCount}곳` : waiting ? `마감 때 ${pct(s.nightOpenRate)} 예정` : "확정 전"}</dd>
+                <dd className="text-xs text-dim">{data.phase === "confirmed" ? `확정 ${s.lit}곳 ÷ ${s.shopCount}곳` : waiting ? `마감 때 ${pct(s.nightOpenRate)} 예정` : "확정 전"}</dd>
               </div>
               <div className="bg-panel2/70 p-3">
-                <dt className="text-[0.6875rem] text-dim">점포 확정률</dt>
+                <dt className="text-xs text-dim">점포 확정률</dt>
                 <dd className={`mt-1 text-lg font-extrabold tabular-nums ${data.phase === "confirmed" ? "text-glow2" : ""}`}>{data.phase === "confirmed" ? pct(s.confirmRate) : "0%"}</dd>
-                <dd className="text-[0.6875rem] text-dim">약정 {s.pledged}곳 가운데</dd>
+                <dd className="text-xs text-dim">약정 {s.pledged}곳 가운데</dd>
               </div>
               <div className="bg-panel2/70 p-3">
-                <dt className="text-[0.6875rem] text-dim">예상 추가 매출</dt>
+                <dt className="text-xs text-dim">예상 추가 매출</dt>
                 <dd className={`mt-1 text-lg font-extrabold tabular-nums ${s.expected > 0 ? "text-glow2" : ""}`}>{won(s.expected)}</dd>
-                <dd className="text-[0.6875rem] text-dim">확정 예약 {s.confirmedCount - s.noShow}팀 × 앙코르 메뉴</dd>
+                <dd className="text-xs text-dim">확정 예약 {s.confirmedCount - s.noShow}팀 × 앙코르 메뉴</dd>
               </div>
             </dl>
           </Card>
@@ -362,7 +362,7 @@ export default function DemoPage() {
                       <td className="py-2 tabular-nums text-dim">{!v.pledged ? "약정 전" : reveal && v.pledge ? `${v.pledge.n}곳 / ${v.pledge.x}팀` : "비공개"}</td>
                       <td className="py-2 text-right tabular-nums">{v.count}/{v.seats}팀{data.phase === "failed" && v.cancelled > 0 && <span className="ml-1 text-xs text-bad">취소 {v.cancelled}팀</span>}</td>
                       <td className="py-2 text-right">
-                        {v.lit ? (open ? <span className="inline-flex rounded-full border border-glow px-2 py-0.5 text-[0.6875rem] font-medium text-glow2">확정 대기</span> : <Tag tone="glow">영업 확정</Tag>) : v.pickup ? <Tag tone="ok">포장 픽업</Tag> : <Tag>{!v.pledged ? "약정 전" : open ? "조건 대기" : "안 열어요"}</Tag>}
+                        {v.lit ? (open ? <span className="inline-flex rounded-full border border-glow px-2 py-0.5 text-xs font-medium text-glow2">확정 대기</span> : <Tag tone="glow">영업 확정</Tag>) : v.pickup ? <Tag tone="ok">포장 픽업</Tag> : <Tag>{!v.pledged ? "약정 전" : open ? "조건 대기" : "안 열어요"}</Tag>}
                       </td>
                       <td className="py-1 text-right">
                         <button type="button" disabled={busy || !v.canAdd} onClick={() => run({ type: "ghost", shopId: v.id }, `${v.name}에 가상 관객 1팀이 예약했어요.`)} className="min-h-9 rounded-lg border border-line bg-panel px-2.5 text-xs font-bold text-ink hover:border-glow disabled:opacity-35">+1팀</button>

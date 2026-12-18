@@ -16,7 +16,7 @@ type MineV = AudienceView["mine"][number];
 export default function AudiencePage() {
   useRole("audience");
   const [cid, , ready] = useStored("encore.cid", newId);
-  const [nick, setNick] = useStored("encore.nick");
+  const [nick] = useStored("encore.nick");
   const [tk, setTk] = useStored("encore.ticket");
   const ticket = tk === "1";
   const { data, error, reload } = useLive<AudienceView>(ready && cid ? `role=audience&cid=${cid}` : null);
@@ -30,6 +30,7 @@ export default function AudiencePage() {
   const events = useEvents();
   const [alley, setAlley] = useState("gwanghwamun");
   const [sharing, setSharing] = useState(false);
+  const [kind, setKind] = useState("전체"); // 음식 종류로 가게 고르기
   const [embed, setEmbed] = useState(false);
   const prevPhase = useRef<string | null>(null);
   const wanted = useRef<string | null>(null);
@@ -105,6 +106,7 @@ export default function AudiencePage() {
             : s.seatsLeft <= 0 ? "자리 마감"
               : my ? "예약은 1건만 가능" : "예약 불가";
   const ev = data.event;
+  const kinds = ["전체", ...Array.from(new Set(data.shops.map((s) => s.kind)))];
 
   const shareUrl = origin + withAlley("/audience");
   // 공유 글: 받는 사람이 "왜 지금 같이 가야 하는지"를 알 수 있게 내 예약·남은 팀 수·결제 조건을 담는다
@@ -135,34 +137,28 @@ export default function AudiencePage() {
             <Alley shops={data.shops} pending={waiting} />
           </div>
           <div className="mt-3 flex items-center justify-between gap-2">
-            <p className="text-xs text-dim">
-              {ev.alley} · {ev.openHours} 연장영업
+            <p className="text-sm leading-6 text-dim">
+              <b className="text-ink">{ev.openHours}</b> 문을 열어요
               <br />
-              {data.phase === "open" ? `확정 마감: ${ev.deadline}` : data.phase === "confirmed" ? "확정된 가게의 남은 자리를 예약할 수 있어요" : "예약은 모두 미결제로 취소됐어요"}
+              {data.phase === "open" ? `마감 ${ev.deadline}` : data.phase === "confirmed" ? "남은 자리를 예약할 수 있어요" : "예약은 모두 결제 없이 취소됐어요"}
             </p>
             <Btn kind="ghost" onClick={() => setSharing(true)} className="shrink-0"><Icon name="share" />공유하기</Btn>
           </div>
-          {data.phase === "open" && <p className="mt-3 rounded-lg bg-ok/10 px-3 py-2 text-xs leading-5"><b className="text-ok">골목이 안 열리면 예약금은 100% 돌려받아요.</b> 확정 전에는 결제되지 않아 낼 돈이 0원입니다.</p>}
+          {data.phase === "open" && <p className="mt-3 rounded-lg bg-ok/10 px-3 py-2 text-sm font-bold leading-6 text-ok">골목이 안 열리면 0원 · 확정 전에는 결제되지 않아요</p>}
           {data.phase === "open" && data.gauge.need === 0 && data.gauge.moreNeed > 0 && (
-            <p className="mt-2 text-xs text-glow2">가게 한 곳을 더 켜기까지 {data.gauge.moreNeed}팀</p>
+            <p className="mt-2 text-sm text-glow2">가게 한 곳을 더 켜기까지 {data.gauge.moreNeed}팀</p>
           )}
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-bold">오늘 이 골목 주변 행사</h2>
-          <p className="mt-0.5 text-xs text-dim">이 행사를 보고 나오는 관객이 앙코르 골목의 손님입니다.</p>
-          <Nearby data={events} alley={alley} max={3} title="오늘 열리는 실제 행사" />
         </Card>
 
         <Card glow={ticket}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-sm font-bold">🎭 오늘 공연·전시 티켓이 있으신가요?</h2>
-              <p className="mt-1 text-xs leading-5 text-dim">{ticket ? "티켓 인증 완료. 아래 가게마다 받을 수 있는 서비스가 표시됩니다." : "티켓을 인증하면 가게가 직접 고른 서비스를 받습니다."}</p>
+              <h2 className="text-base font-bold">🎭 오늘 티켓이 있나요?</h2>
+              <p className="mt-0.5 text-sm leading-6 text-dim">{ticket ? "인증 완료 · 가게마다 서비스가 보여요" : "인증하면 가게가 고른 서비스를 받아요"}</p>
             </div>
             <Btn kind={ticket ? "ghost" : "main"} onClick={() => setTk(ticket ? null : "1")} className="shrink-0">{ticket ? "인증 취소" : "티켓 인증하기"}</Btn>
           </div>
-          <p className="mt-2 text-[0.6875rem] leading-5 text-dim">예시 화면입니다. 지금은 누르기만 하면 인증된 것으로 봅니다. 실제로는 예매 내역으로 확인하며, 예매사와는 아직 제휴 전입니다.</p>
+          <p className="mt-2 text-xs leading-5 text-dim">예시 화면 · 예매사와 제휴 전이라 누르면 바로 인증됩니다.</p>
         </Card>
 
         <Notice text={msg} />
@@ -187,9 +183,15 @@ export default function AudiencePage() {
           </Card>
         )}
 
-        {groups.filter((g) => g.list.length > 0).map((g) => (
+        <div role="group" aria-label="음식 종류 고르기" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {kinds.map((k) => (
+            <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-base ${kind === k ? "border-glow bg-glow font-extrabold text-[#1a1200]" : "border-line bg-panel font-medium text-dim hover:text-ink"}`}>{k}</button>
+          ))}
+        </div>
+
+        {groups.map((g) => ({ ...g, list: g.list.filter((s) => kind === "전체" || s.kind === kind) })).filter((g) => g.list.length > 0).map((g) => (
         <div key={g.t} className="flex flex-col gap-3">
-        <h2 className="mt-1 text-sm font-bold text-dim">{g.t}</h2>
+        <h2 className="mt-1 text-base font-bold text-dim">{g.t}</h2>
         <ul className="flex flex-col gap-3">
           {g.list.map((s) => (
             <li key={s.id}>
@@ -197,15 +199,15 @@ export default function AudiencePage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="text-base font-bold">{s.name}</h3>
+                      <h3 className="text-lg font-extrabold">{s.name}</h3>
                       <Tag>{s.kind}</Tag>
                       {s.lit && <Tag tone="glow">{data.phase === "confirmed" ? "영업 확정" : "조건 충족 · 확정 대기"}</Tag>}
                       {s.pickup && <Tag tone="ok">포장 픽업</Tag>}
                     </div>
-                    <p className="mt-1 text-sm text-dim">{s.menu} · {won(s.menuPrice)}</p>
-                    {s.perk && <p className={`mt-1 text-xs ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? "티켓 인증 혜택" : "티켓을 인증하면"} · {s.perk}</p>}
-                    <p className="mt-1 text-xs text-dim">
-                      {s.pledged ? `예약 ${s.count}팀 · 남은 자리 ${s.seatsLeft}팀` : "아직 약정 전이에요"}
+                    <p className="mt-1.5 text-base font-bold leading-6">{s.menu} <span className="ml-1 whitespace-nowrap font-extrabold text-glow2">{won(s.menuPrice)}</span></p>
+                    {s.perk && <p className={`mt-1 text-sm ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? "티켓 혜택" : "티켓 인증하면"} · {s.perk}</p>}
+                    <p className="mt-1 text-sm text-dim">
+                      {s.pledged ? <>남은 자리 <b className="text-ink">{s.seatsLeft}팀</b> · 예약 {s.count}팀</> : "아직 참여 전이에요"}
                     </p>
                   </div>
                   {s.canReserve && !my ? (
@@ -218,11 +220,11 @@ export default function AudiencePage() {
                 </div>
                 {data.phase === "open" && !my && s.grows > 0 && (
                   <p className="mt-3 rounded-lg bg-glow/15 px-3 py-2 text-sm font-medium text-glow2">
-                    <Icon name="flame" /> 점화 추천 · 여기 1팀만 예약하면 가게 {s.grows}곳에 불이 켜져요
+                    <Icon name="flame" /> 여기 1팀만 예약하면 가게 {s.grows}곳이 열려요
                   </p>
                 )}
                 {data.phase === "open" && !my && s.grows === 0 && s.closer && (
-                  <p className="mt-3 rounded-lg bg-panel2 px-3 py-2 text-sm text-glow2">점화 추천 · 여기 예약하면 골목 점등이 1팀 가까워져요</p>
+                  <p className="mt-3 rounded-lg bg-panel2 px-3 py-2 text-sm text-glow2">여기 예약하면 골목이 열리기까지 1팀 줄어요</p>
                 )}
               </Card>
             </li>
@@ -231,7 +233,12 @@ export default function AudiencePage() {
         </div>
         ))}
 
-        <p className="mt-2 text-center text-[0.6875rem] leading-5 text-dim">
+        <Card>
+          <h2 className="text-base font-bold">오늘 이 골목 주변 행사</h2>
+          <Nearby data={events} alley={alley} max={3} title="오늘 열리는 실제 행사" />
+        </Card>
+
+        <p className="mt-2 text-center text-xs leading-5 text-dim">
           {ev.note}. 결제는 모두 모의 결제이며 실제로 청구되지 않아요.
           <br />
           <Link href="/sources" className="underline">데이터 출처 보기</Link>
@@ -246,27 +253,28 @@ export default function AudiencePage() {
             onSubmit={async (e) => {
               e.preventDefault();
               const n = name.trim() || "관객";
-              setNick(n);
               if (await run({ type: "reserve", cid, nick: n, shopId: pick.id, party, ticket })) setPick(null);
             }}
           >
-            <p className="text-sm text-dim">{pick.menu} · {won(pick.menuPrice)}</p>
-            {pick.perk && <p className={`text-xs ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? `티켓 인증 혜택 · ${pick.perk}` : `티켓을 인증하고 예약하면 · ${pick.perk}`}</p>}
-            <label className="flex flex-col gap-1.5 text-sm">
-              별명
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={12} placeholder="점등자 기록에 보여요" className="min-h-11 rounded-xl border border-line bg-night px-3 text-base" />
-            </label>
+            <p className="text-base font-bold">{pick.menu} <span className="ml-1 text-glow2">{won(pick.menuPrice)}</span></p>
+            {pick.perk && <p className={`text-sm ${ticket ? "font-bold text-glow2" : "text-dim"}`}>🎫 {ticket ? `티켓 혜택 · ${pick.perk}` : `티켓 인증하면 · ${pick.perk}`}</p>}
             <div className="flex items-center justify-between">
-              <span className="text-sm">인원</span>
+              <span className="text-base font-bold">몇 명이 오세요?</span>
               <Stepper value={party} set={setParty} min={1} max={8} label="인원" />
             </div>
+            <p className="-mt-2 text-sm text-dim">{ev.openHours} 사이에 오시면 됩니다. 인원은 확정 전까지 바꿀 수 있어요.</p>
             <div className="rounded-xl bg-panel2 p-3 text-sm">
               <div className="flex justify-between"><span className="text-dim">예약금 (1인 {won(data.deposit)})<Help k="예약금" /></span><b>{won(party * data.deposit)}</b></div>
-              <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-xs leading-5">
-                <li><b className="text-ok">골목이 안 열리면 100% 돌려받아요.</b> <span className="text-dim">{data.phase === "open" ? "지금은 결제 예약만 걸리고, 조건이 안 맞아 무산되면 예약이 자동 취소돼 결제 자체가 되지 않습니다(0원)." : "이 골목은 이미 영업이 확정돼, 예약하면 예약금이 바로 결제됩니다."}</span></li>
-                <li><b>확정 전에는 언제든 무료로 취소</b><span className="text-dim">할 수 있어요.</span></li>
-                <li><b>확정되면 예약금이 결제</b><span className="text-dim">되고, 가게에서 식대를 낼 때 그만큼 빠집니다. 확정 뒤에는 취소·환불이 안 되고, 오지 않으면 예약금은 가게에 지급됩니다.</span></li>
+              <ul className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3 text-sm leading-6">
+                {data.phase === "open"
+                  ? <li><b className="text-ok">지금은 0원.</b> 안 열리면 결제되지 않고, 확정 전에는 무료로 취소돼요.</li>
+                  : <li><b>이미 확정된 골목이라 예약금이 바로 결제돼요.</b></li>}
+                <li><b>확정되면 결제</b>되고 식대에서 그만큼 빠져요. 확정 뒤에는 환불되지 않아요.</li>
               </ul>
+              <details className="mt-2 text-xs leading-5 text-dim">
+                <summary className="cursor-pointer font-bold underline underline-offset-2">자세히 보기</summary>
+                <p className="mt-1.5">{data.phase === "open" ? "지금은 결제 예약만 걸립니다. 조건이 안 맞아 무산되면 예약이 자동 취소돼 결제 자체가 되지 않습니다(0원)." : "이 골목은 이미 영업이 확정됐습니다."} 확정되면 예약금이 결제되고, 가게에서 식대를 낼 때 그만큼 빠집니다. 확정 뒤에는 취소·환불이 안 되고, 오지 않으면 예약금은 가게에 지급됩니다.</p>
+              </details>
             </div>
             <Notice text={msg} />
             <Btn type="submit" disabled={busy}>{data.phase === "open" ? "결제예약 하기 (모의)" : "예약하고 결제 (모의)"}</Btn>
@@ -319,6 +327,10 @@ function Mine({ my, data, origin, busy, run, cid, onShare }: { my: MineV; data: 
           {data.gauge.need > 0 ? `골목이 켜지려면 ${data.gauge.need}팀이 더 필요해요. 일행에게 공유하면 더 빨리 켜져요.` : `조건이 맞았어요. 마감(${data.event.deadline}) 때 가게 ${data.gauge.litCount}곳이 함께 확정돼요.`}
         </p>
         {my.lit > 0 && <p className="mt-2 text-sm font-bold text-glow2"><Icon name="bulb" /> 내 예약으로 가게 {my.lit}곳의 조건이 맞았어요</p>}
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel2 px-3 py-2">
+          <span className="text-sm font-bold">인원 바꾸기</span>
+          <Stepper value={my.party} set={(n) => { if (!busy) run({ type: "party", cid, resId: my.id, party: n }); }} min={1} max={8} label="인원" />
+        </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Btn disabled={busy} onClick={onShare}><Icon name="share" />일행에게 공유</Btn>
           <Btn kind="ghost" disabled={busy} onClick={() => run({ type: "cancel", cid, resId: my.id })}>예약 취소</Btn>

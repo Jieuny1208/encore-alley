@@ -15,7 +15,7 @@ export function Haechi({ pose = "basic", height = 160, className = "" }: { pose?
 
 export function HaechiCredit({ className = "" }: { className?: string }) {
   if (!SHOW_HAECHI) return null;
-  return <p className={`text-[0.6875rem] leading-5 text-dim ${className}`}>{HAECHI_CREDIT}</p>;
+  return <p className={`text-xs leading-5 text-dim ${className}`}>{HAECHI_CREDIT}</p>;
 }
 
 /**

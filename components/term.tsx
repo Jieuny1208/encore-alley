@@ -51,7 +51,7 @@ export function Help({ k }: { k: string }) {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className="ml-1 grid h-[1.15rem] w-[1.15rem] place-items-center rounded-full border border-dim/50 bg-panel text-[0.6875rem] font-bold leading-none text-dim hover:border-glow2 hover:text-glow2"
+        className="ml-1 grid h-[1.15rem] w-[1.15rem] place-items-center rounded-full border border-dim/50 bg-panel text-xs font-bold leading-none text-dim hover:border-glow2 hover:text-glow2"
       >
         ?
       </button>

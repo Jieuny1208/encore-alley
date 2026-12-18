@@ -46,7 +46,7 @@ export default function MapPage() {
               document.getElementById("alley-" + id)?.scrollIntoView({ behavior: "smooth", block: "center" });
             }}
           />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-3 text-[0.6875rem] text-dim">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-3 text-xs text-dim">
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-glow" />불이 켜진 골목</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#8f9ab8]" />예약 모으는 중</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#3b6fd4]" />오늘 주변 행사{dots.length > 0 && ` ${dots.length}건`}</span>
@@ -84,7 +84,7 @@ export default function MapPage() {
               </li>
             );
           })}
-          <li className="text-[0.6875rem] leading-5 text-dim">
+          <li className="text-xs leading-5 text-dim">
             예약·약정에 쓰는 공연 일정과 점포는 시연용 가상 자료입니다. 「오늘 주변에서 열리는 실제 행사」는 서울 열린데이터광장 「서울시 문화행사 정보」(OA-15486)의 오늘 자료이며, 골목 중심에서 1.5km 안의 행사를 보여 줍니다. 지도: © OpenStreetMap 기여자.
             실시간 인구: 서울 열린데이터광장 「서울 실시간 도시데이터」(OA-21285).
             {crowd?.sampleKey && " 지금은 공개 시험용 키라서 광화문·덕수궁만 표시됩니다. 인증키를 넣으면 나머지도 표시됩니다."}

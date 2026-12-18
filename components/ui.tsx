@@ -27,7 +27,7 @@ export function Shell({ title, sub, children, action }: { title: string; sub?: s
       <SiteHeader night />
       <div className="night-hero night-vars page-band is-lit">
         <div className="mx-auto w-full max-w-6xl px-4 pb-7 pt-7 sm:px-6 md:pb-9 md:pt-10">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[0.6875rem] font-bold tracking-wide text-[#ffd58a]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-bold tracking-wide text-[#ffd58a]">
             <span className="hero-dot h-1.5 w-1.5 rounded-full bg-[#ffb93d]" />
             앙코르 골목 · 공연 뒤 한 시간 더
           </p>
@@ -88,7 +88,7 @@ export function Btn({
 
 export function Tag({ children, tone = "dim" }: { children: React.ReactNode; tone?: "dim" | "glow" | "ok" | "bad" }) {
   const t = { dim: "bg-panel2 text-dim", glow: "bg-glow/20 text-glow2", ok: "bg-ok/15 text-ok", bad: "bg-bad/15 text-bad" }[tone];
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium ${t}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
 }
 
 /** 골목 그림: 조건이 맞은 가게에 불이 켜진다 */
@@ -108,7 +108,7 @@ export function Alley({ shops, big = false, pending = false }: { shops: { id: st
               className={`absolute bottom-0 left-1/2 -translate-x-1/2 rounded-t-sm ${big ? "h-10 w-6" : "h-4 w-2.5"} ${s.lit && !pending ? "bg-[#7a3a05]" : s.pledged === false ? "bg-[#d3d9e8]" : "bg-[#222c4d]"}`}
             />
           </div>
-          {big && <span className={`w-full truncate text-center text-[0.6875rem] ${s.lit ? "font-bold text-glow2" : "text-dim"}`}>{s.name}</span>}
+          {big && <span className={`w-full truncate text-center text-xs ${s.lit ? "font-bold text-glow2" : "text-dim"}`}>{s.name}</span>}
         </div>
       ))}
     </div>
