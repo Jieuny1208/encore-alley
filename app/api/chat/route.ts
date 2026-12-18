@@ -73,7 +73,13 @@ ${alleyFacts()}${live}`;
       { timeout: 25000, maxRetries: 1 },
     );
     if (res.stop_reason === "refusal") return canned();
-    const text = res.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("").trim();
+    // 모델 출력에 드물게 섞이는 내부 표식(antml:… 꼴)은 화면에 내보내지 않는다
+    const text = res.content
+      .flatMap((c) => (c.type === "text" ? [c.text] : []))
+      .join("")
+      .replace(/<\/?antml:[^>\n]*>/g, "")
+      .replace(/(^|\s)antml:[A-Za-z_]+/g, "$1")
+      .trim();
     return text ? Response.json({ answer: text, ai: true }) : canned();
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) console.error("chat: rate limited");
