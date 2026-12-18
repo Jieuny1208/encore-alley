@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="앙코르 골목 · 공연이 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫히던 골목에 불이 켜집니다" width="100%">
+<img src="docs/banner-home.png" alt="앙코르 골목 · 공연이 끝난 밤, 관객 예약과 점주 약정이 맞으면 닫히던 골목에 불이 켜집니다" width="100%">
 
 <br>
 
